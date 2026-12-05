@@ -146,7 +146,7 @@ Afternoon:
 - Any feature the 90-second video cannot show
 - A global, trust-everyone reputation registry (shared records are opt-in feeds only)
 - Refunds or on-chain dispute
-- Any chart, any graph drawing, any `gr_` API
+- Any chart, any graph drawing (SERV Graph Sharding calls go only through `src/graph.js`, see CLAUDE.md rule 8)
 - Mainnet, USDC, live card
 - Automating the passkey approval
 
@@ -159,7 +159,9 @@ Afternoon:
 - [x] Owner: build both graphs in console.openserv.ai (`gr_52b765a72a3180bf`, `gr_1ccd8c966328cdd5`)
 - [ ] Owner: set `TARE_GRAPH_READ` / `TARE_GRAPH_VERIFY` on Render
 - [x] Run `node scripts/graph_check.mjs` until every line passes (5 Dec: all PASS)
-- [ ] One console run on testnet through both graphs, then publish
-- [ ] Owner: CLAUDE.md rule 8 / 10 wording for Graph Sharding
-- [ ] X post with console screenshots (graphs, Runs panel, receipt page) and the form
+- [x] One testnet run through both graphs, then publish (5 Dec)
+- [x] Owner: CLAUDE.md rule 8 / 10 wording for Graph Sharding
+- [ ] Owner: console screenshots on desktop (graphs, Runs panel, receipt page) → README
+- [ ] Graph Sharding demo video
+- [ ] X post and the form
 

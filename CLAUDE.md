@@ -20,11 +20,14 @@ fact by running something, add it to `MEMORY.md`. When you finish a plan item, t
 5. **A blocklisted origin never reaches `kpass`.**
 6. **Never automate the passkey approval.**
 7. **Testnet only.** No mainnet, no USDC, no live card. Never write "mainnet" in user-facing copy.
-8. No graph drawing, no chart, no `gr_` / graph-sharding API calls.
+8. No graph drawing, no chart. SERV Graph Sharding (`gr_` ids) is called only through `src/graph.js`
+   (Expansion Round, owner's decision, 5 Dec 2026): graphs read and cross-check, Tare's code decides, and
+   the rows never go to a graph. Graph specs live in `graphs/`.
 9. Shared seller records are in scope **only after the live-run gate in `PLAN.md` passes**, and only
    as opt-in feeds the operator chooses to trust. Never a global blacklist. Scope guard is in `PLAN.md`.
-10. Do not include any AI model identifier in commits, code comments or docs other than the SERV
-    model id `gpt-5.4-mini-serv-multipath`.
+10. Do not include any AI model identifier in commits, code comments or docs other than SERV models:
+    the model id `gpt-5.4-mini-serv-multipath` and the SERV catalog models chosen for graph nodes
+    (listed in `graphs/README.md`).
 
 ## Conventions
 

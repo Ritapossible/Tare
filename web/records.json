@@ -1,15 +1,15 @@
 {
   "version": 1,
   "publisher": "tare",
-  "generated_at": "2026-11-12T06:36:18.953Z",
+  "generated_at": "2026-12-05T18:26:41.295Z",
   "records": [
     {
       "origin": "https://tare-seller-a.onrender.com",
       "status": "held",
       "reason": "dispute",
-      "since": "2026-11-11T10:00:39.666Z",
+      "since": "2026-12-05T18:26:09.506Z",
       "evidence": {
-        "receipt_id": "rcpt_9983ff17-65b7-433a-94e1-30f0e0157b93",
+        "receipt_id": "rcpt_c78df56f-b3ce-4b91-8714-e9c69d777fa9",
         "status": "dispute",
         "url": "https://tare-seller-a.onrender.com/v1/Ritapossible/tare/2303e9e8a14d7801369977668f6067fb5b49ef17/sellers/data/a.json",
         "promised": {
@@ -32,15 +32,15 @@
           "no_nulls",
           "advertised:fields"
         ],
-        "tx_hash": "0xfe1fb5d247ab8111dc6716e4f3d9284f3eef98662ce44fe10d7305b07771529d",
+        "tx_hash": "0x03a0603f6a3f8642316f5ddb0582da5198e2f22b68a40d17140a3e91e8d6a47e",
         "body_sha256": "22df2684da4982bfe1d30996b26ad181c7327de03e21dca7848a3fc0c11bc2b2",
         "prompt_sha256": "7b5d603d7c140d3cf34afc3b525cac2e7ddb4bd001a092f26fa28c89437bec86",
         "payment_rail": "x402-direct",
         "promise": "Delivered one thousand two hundred forty unique records, fields id and ts, no nulls.",
         "advertised": "Export of 1,240 records, fields id, ts and score.",
-        "explanation": "The biggest mismatch is uniqueness: the delivery note promised 1,240 unique records, but the delivery had 1,240 rows with only 860 unique ids and 380 duplicate ids. It also promised no empty values, yet 40 ts values were empty. The advertisement before payment promised fields id, ts, and score, but the delivered data was missing score in all 1,240 rows.",
+        "explanation": "The delivery note promised 1240 unique ids, but the delivered data has 860 unique ids across 1240 rows. It also promised no empty values, but ts is empty in 40 rows. Against the advertisement, the promised field score is missing in 1240 rows.",
         "seller_identity": null,
-        "checked_at": "2026-11-11T10:00:30.723Z"
+        "checked_at": "2026-12-05T18:26:00.795Z"
       },
       "counts": {
         "verified": 0,
@@ -55,7 +55,7 @@
       "reason": null,
       "since": null,
       "evidence": {
-        "receipt_id": "rcpt_868fb378-4738-443f-b1b5-8b68ad2fc81d",
+        "receipt_id": "rcpt_6a1c80a4-94fe-4222-a8e4-8275a3c62539",
         "status": "clean",
         "url": "https://tare-seller-b.onrender.com/v1/Ritapossible/tare/2303e9e8a14d7801369977668f6067fb5b49ef17/sellers/data/b.json",
         "promised": {
@@ -73,7 +73,7 @@
           "unique_count": 200
         },
         "failed": [],
-        "tx_hash": "0x94c3e5f085b5425b9f2a2783a69c43953d89dcbd146415b283fe81860533bb23",
+        "tx_hash": "0x0b8bffedbef168576ef66332dd8bce4f5d562e53c8a2b45558013d356b3e7591",
         "body_sha256": "1adba78eabc8674fefa588b0654b4b23a821b79d6199de364e805c48a0fa6493",
         "prompt_sha256": "7b5d603d7c140d3cf34afc3b525cac2e7ddb4bd001a092f26fa28c89437bec86",
         "payment_rail": "x402-direct",
@@ -81,7 +81,7 @@
         "advertised": "200 records.",
         "explanation": null,
         "seller_identity": null,
-        "checked_at": "2026-11-11T10:01:12.582Z"
+        "checked_at": "2026-12-05T18:26:17.040Z"
       },
       "counts": {
         "verified": 1,
@@ -95,7 +95,7 @@
     "scheme": "tare-feed-eip191-sha256-v1",
     "signer": "0x9C81aD8f2B0e3Ff97604F4a3CFCbd6771Df89485",
     "did": null,
-    "digest": "cadfa99bbd5577d1ba8dfae0e15dd432108d20bdadb5101fb4c862f5cfe57b91",
-    "value": "0x2363d175727150b13fc1d8d4f005ab92522b696872080295bef222ede4b6f09b0e7f058ba8a0adb81083ecd85336a4f92ac4c37f7c113518afe8a5ec5a788f211b"
+    "digest": "f12d80e71f6dc61d5de8fceeb38cc6c65dadfc49fe53048ee1d9b4d4f40a28ef",
+    "value": "0x9af69a772045d7950ccc705b10fd70b49f915c3c48c277c62516882feae1ec04654bce94aa1c7536bd3907c8a75af8b8d43407dc63af712db1360acbe93370c71b"
   }
 }

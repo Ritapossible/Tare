@@ -117,9 +117,9 @@ All of it, from 8 Nov 2026:
 Real Kite testnet settlements, 0.001 pieUSD each, verified on-chain:
 
 - Seller A, dispute (the delivery note failed count, unique and no_nulls; the 402 advertisement, "Export of 1,240 records, fields id, ts and score.", failed fields: no score arrived):
-  `0xfe1fb5d247ab8111dc6716e4f3d9284f3eef98662ce44fe10d7305b07771529d`
+  `0x03a0603f6a3f8642316f5ddb0582da5198e2f22b68a40d17140a3e91e8d6a47e`
 - Seller A again: stopped, no payment attempted, no hash.
-- Seller B, verified: `0x94c3e5f085b5425b9f2a2783a69c43953d89dcbd146415b283fe81860533bb23`
+- Seller B, verified: `0x0b8bffedbef168576ef66332dd8bce4f5d562e53c8a2b45558013d356b3e7591`
 - A second, fresh agent trusting the published feed: seller A refused before payment, zero payment
   attempts.
 

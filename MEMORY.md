@@ -254,6 +254,14 @@ Anyone (human or agent) picking this up should read this file and `SPEC.md` firs
   `rows_missing_field` / `empty_values` are lists of {name, count}. `scripts/graph_check.mjs`, all PASS:
   A dispute [count, unique, no_nulls], agrees with check(), explanation accepted (run
   72087d28-de01-47f2-bfec-830069ac176c, 6.1 s); B clean, no model call (run 50fb9fa4-fd5e-42f5-8230-412fd73163df, 0.5 s).
+- 2026-12-05: **First testnet run through both graphs** (CLI, x402-direct, store reset; previous store
+  copied aside), verified on Kite testnet: A dispute `0x03a0603f6a3f8642316f5ddb0582da5198e2f22b68a40d17140a3e91e8d6a47e`
+  (block 22045822; count, unique, no_nulls, advertised:fields; read runs e7afa794-24bf-4545-a2db-692bb85262b3
+  and 08dd590c-d67c-4593-9744-537c4d1412e4, verify run b973ef59-5ae6-492e-ae5f-f3629c3f1ec1, graph agreed,
+  explanation from the graph accepted by code), A refused, B clean
+  `0x0b8bffedbef168576ef66332dd8bce4f5d562e53c8a2b45558013d356b3e7591` (block 22045823; verify run
+  cfa55c0e-366a-415b-baca-080d37f4710a, clean path, agreed). Published (signed). README, docs and write-up
+  now cite these; the demo video still shows the 11 Nov run. CLAUDE.md rules 8 and 10 updated at the owner's request.
 
 ## Open questions
 

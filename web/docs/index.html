@@ -192,7 +192,7 @@ node scripts/buy.mjs b    # verified</pre>
       "promised": { "claimed_count": 1240, "unique": true, ... },
       "delivered": { "count": 1240, "unique_count": 860 },
       "failed": ["count", "unique", "no_nulls", "advertised:fields"],
-      "tx_hash": "0xfe1fb5d2...7771529d",
+      "tx_hash": "0x03a0603f...e8d6a47e",
       "body_sha256": "...", "prompt_sha256": "...",
       "promise": "...", "advertised": "...", "payment_rail": "x402-direct",
       "seller_identity": null
@@ -231,8 +231,8 @@ TARE_FEEDS=https://tare-agent.vercel.app/records.json#did:kite:&lt;controller&gt
         </table>
         <p><strong>The published run.</strong> Kite Passport currently pays only sellers in Kite's service catalog; for Tare's sellers it returned <code>host_not_in_executable_catalog</code> on 10 Nov 2026. So the published run used <code>x402-direct</code>: payer <code>0x7979989aD2A57dC6bBf28fFB120b18aC0aB10895</code> (Tare's testnet key), payee <code>0x9Ef47eA89403c6a2637271B655b0C5b99c68C447</code> (the owner's Passport wallet). Its settlements, verified on Kite testnet:</p>
         <ul>
-          <li>Seller A, dispute: <span class="hash">0xfe1fb5d247ab8111dc6716e4f3d9284f3eef98662ce44fe10d7305b07771529d</span></li>
-          <li>Seller B, verified: <span class="hash">0x94c3e5f085b5425b9f2a2783a69c43953d89dcbd146415b283fe81860533bb23</span></li>
+          <li>Seller A, dispute: <span class="hash">0x03a0603f6a3f8642316f5ddb0582da5198e2f22b68a40d17140a3e91e8d6a47e</span></li>
+          <li>Seller B, verified: <span class="hash">0x0b8bffedbef168576ef66332dd8bce4f5d562e53c8a2b45558013d356b3e7591</span></li>
         </ul>
         <p>Asset: pieUSD <code>0x38129cf4CE5E183eFF248F42A7D345Bb1B47621A</code> (18 decimals), network <code>eip155:2368</code>, facilitator <code>https://facilitator.pieverse.io/v2</code>.</p>
 

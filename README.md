@@ -122,8 +122,8 @@ So the published run used `x402-direct`:
 
 Real Kite testnet settlements from the published run, verified on-chain, 0.001 pieUSD each:
 
-- Seller A, dispute: `0xfe1fb5d247ab8111dc6716e4f3d9284f3eef98662ce44fe10d7305b07771529d`
-- Seller B, verified: `0x94c3e5f085b5425b9f2a2783a69c43953d89dcbd146415b283fe81860533bb23`
+- Seller A, dispute: `0x03a0603f6a3f8642316f5ddb0582da5198e2f22b68a40d17140a3e91e8d6a47e`
+- Seller B, verified: `0x0b8bffedbef168576ef66332dd8bce4f5d562e53c8a2b45558013d356b3e7591`
 
 No Passport payment hash exists for this run, and none is shown.
 
