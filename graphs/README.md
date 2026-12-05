@@ -7,7 +7,7 @@ field code computed.
 
 | # | Graph | Env var | Runs | Nodes (SCRIPT / DECISION / AGENT) |
 |---|---|---|---|---|
-| 1 | `tare-read-claims` | `TARE_GRAPH_READ` | twice per buy: the 402 advertisement (before payment), the delivery note (after) | 6 (2 / 2 / 2) |
+| 1 | `tare-read-claims` (`gr_52b765a72a3180bf`) | `TARE_GRAPH_READ` | twice per buy: the 402 advertisement (before payment), the delivery note (after) | 6 (2 / 2 / 2) |
 | 2 | `tare-verify-delivery` | `TARE_GRAPH_VERIFY` | once per buy, after payment | 5 (3 / 1 / 1) |
 
 Spec files: [`tare-read-claims.prompt.md`](tare-read-claims.prompt.md),
