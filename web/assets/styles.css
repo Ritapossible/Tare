@@ -626,6 +626,8 @@ dl.facts dd { margin: 4px 0 0; overflow-wrap: anywhere; }
 
 /* the promise, word for word */
 .promise-card { margin-bottom: 16px; }
+.graph-card { margin-bottom: 16px; overflow-x: auto; }
+.graph-card .hash { word-break: break-all; }
 .promise { margin: 0 0 14px; }
 .promise figcaption { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin-bottom: 8px; }
 .promise figcaption .k { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--orange); }

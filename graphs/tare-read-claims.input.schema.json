@@ -1,0 +1,20 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "prose",
+    "source"
+  ],
+  "properties": {
+    "prose": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "advertisement",
+        "delivery_note"
+      ]
+    }
+  }
+}

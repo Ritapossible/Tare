@@ -1,0 +1,230 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "seller",
+    "shape_ok",
+    "note",
+    "advertisement"
+  ],
+  "properties": {
+    "seller": {
+      "type": "string"
+    },
+    "shape_ok": {
+      "type": "boolean"
+    },
+    "note": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "claims",
+        "measured"
+      ],
+      "properties": {
+        "claims": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "claimed_count",
+            "unique",
+            "fields",
+            "no_nulls",
+            "max_age_hours"
+          ],
+          "properties": {
+            "claimed_count": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "unique": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "fields": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "string"
+              }
+            },
+            "no_nulls": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "max_age_hours": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          }
+        },
+        "measured": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "rows",
+            "unique_ids",
+            "duplicate_ids",
+            "rows_missing_field",
+            "empty_values",
+            "rows_outside_window"
+          ],
+          "properties": {
+            "rows": {
+              "type": "integer"
+            },
+            "unique_ids": {
+              "type": "integer"
+            },
+            "duplicate_ids": {
+              "type": "integer"
+            },
+            "rows_missing_field": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": {
+                "type": "integer"
+              }
+            },
+            "empty_values": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": {
+                "type": "integer"
+              }
+            },
+            "rows_outside_window": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "advertisement": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "claims",
+        "measured"
+      ],
+      "properties": {
+        "claims": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "claimed_count",
+            "unique",
+            "fields",
+            "no_nulls",
+            "max_age_hours"
+          ],
+          "properties": {
+            "claimed_count": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "unique": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "fields": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "string"
+              }
+            },
+            "no_nulls": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "max_age_hours": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          }
+        },
+        "measured": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "rows",
+            "unique_ids",
+            "duplicate_ids",
+            "rows_missing_field",
+            "empty_values",
+            "rows_outside_window"
+          ],
+          "properties": {
+            "rows": {
+              "type": "integer"
+            },
+            "unique_ids": {
+              "type": "integer"
+            },
+            "duplicate_ids": {
+              "type": "integer"
+            },
+            "rows_missing_field": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": {
+                "type": "integer"
+              }
+            },
+            "empty_values": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": {
+                "type": "integer"
+              }
+            },
+            "rows_outside_window": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

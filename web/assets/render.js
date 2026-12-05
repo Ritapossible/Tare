@@ -304,6 +304,7 @@ export function receiptNotes(r) {
     ...(r?.feed_notes ?? []).map((n) => ["Trusted feed", n]),
     ...(r?.body_notes ?? []).map((n) => ["Body hash", n]),
     ...(r?.identity_notes ?? []).map((n) => ["Kite identity", n]),
+    ...(r?.graph_notes ?? []).map((n) => ["SERV graph", n]),
   ];
 }
 
@@ -350,7 +351,24 @@ export function identityCell(r) {
 // SERV's plain-English explanation of a dispute (written from the measured evidence; display only).
 export function explanationHTML(r) {
   if (!r?.explanation) return "";
+  const byGraph = (r.explanation_notes ?? []).some((n) => /verify graph/.test(n));
+  const who = byGraph ? "Written by the explain step of Tare's tare-verify-delivery graph (SERV Graph Sharding)" : "Written by SERV Reasoning";
   return `<div class="card explain-card"><h2>In plain English</h2><p class="explain">${esc(r.explanation)}</p>
-    <p class="faint explain-note">Written by SERV Reasoning from the numbers Tare's code measured. Code checked that every number in it is in the evidence. It does not change the verdict.</p></div>`;
+    <p class="faint explain-note">${who} from the numbers Tare's code measured. Code checked that every number in it is in the evidence. It does not change the verdict.</p></div>`;
+}
+
+// The SERV Graph Sharding runs behind a receipt: which graph, its run id (find it in the console's
+// Runs panel), how long it took, which branch it took, and whether the verify graph agreed with code.
+export function graphRunsHTML(r) {
+  const runs = r?.graph_runs ?? [];
+  if (!runs.length) return "";
+  const row = (g) => `<tr><td><code>${esc(g.graph)}</code></td><td>${g.run_id ? `<span class="hash">${esc(g.run_id)}</span>` : `<span class="faint">none</span>`}</td>
+    <td>${g.error ? `<span class="faint">failed: ${esc(g.error)}</span>` : `${esc(g.path ?? "-")}${Number.isFinite(g.ms) ? ` <span class="faint">${esc(g.ms)} ms</span>` : ""}`}</td></tr>`;
+  const c = r.graph_check;
+  const agree = !c ? "" : c.agrees
+    ? `<p class="faint">The verify graph reached the same verdict as Tare's code: ${esc(c.verdict)}${c.failed?.length ? ` (${esc(c.failed.join(", "))})` : ""}.</p>`
+    : `<p class="faint">The verify graph said ${esc(c.verdict ?? "nothing")}${c.failed?.length ? ` (${esc(c.failed.join(", "))})` : ""}. Tare's code verdict stands; graphs never decide.</p>`;
+  return `<div class="card graph-card"><h2>SERV graph runs</h2>
+    <table class="rules"><thead><tr><th>Graph</th><th>Run id</th><th>Branch</th></tr></thead><tbody>${runs.map(row).join("")}</tbody></table>${agree}</div>`;
 }
 

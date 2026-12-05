@@ -1,0 +1,50 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "verdict",
+    "failed",
+    "hold",
+    "explanation",
+    "explanation_note",
+    "path"
+  ],
+  "properties": {
+    "verdict": {
+      "type": "string",
+      "enum": [
+        "clean",
+        "dispute",
+        "unverifiable"
+      ]
+    },
+    "failed": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "hold": {
+      "type": "boolean"
+    },
+    "explanation": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "explanation_note": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "path": {
+      "type": "string",
+      "enum": [
+        "clean",
+        "explain"
+      ]
+    }
+  }
+}

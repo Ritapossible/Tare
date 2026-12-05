@@ -12,6 +12,7 @@ import { PROMPT_SHA256 } from "./prompt.js";
 import { createFeedChecker, parseFeedList } from "./feeds.js";
 import { createKiteDirectory } from "./identity.js";
 import { explainReceipt } from "./explain.js";
+import { graphIdsFromEnv, createGraphExtract, createGraphVerify } from "./graph.js";
 
 export const STORE_PATH = "data/store.json";
 
@@ -60,13 +61,16 @@ export function createTare({
   feeds = parseFeedList(process.env.TARE_FEEDS),
   payFeeds = process.env.TARE_PAY_FEEDS === "1",
   identity = process.env.TARE_KITE_DIRECTORY !== "0", // look sellers up in Kite's agent directory
+  graphs = graphIdsFromEnv(), // SERV Graph Sharding: { read, verify } gr_ ids, or null to keep direct SERV calls
 } = {}) {
   const store = fileStore(storePath);
   let complete; // created lazily so refused buys work without a key
-  const extract = (prose) => {
+  const direct = (prose) => {
     complete ??= createServComplete({ apiKey: process.env.SERV_API_KEY });
     return extractClaims(prose, { complete });
   };
+  const extract = graphs?.read ? createGraphExtract({ graphId: graphs.read, apiKey: process.env.SERV_API_KEY, fallback: direct }) : direct;
+  const verifyGraph = graphs?.verify ? createGraphVerify({ graphId: graphs.verify, apiKey: process.env.SERV_API_KEY }) : null;
   // One rail instance pays for everything, so feed lookups and buys share the same spending caps.
   const payer = withRawLog(createRail({ rail, store, kpassBin }), onKpassRaw);
   // Paid feeds (opt-in): each lookup is a fresh payment with its own idempotency key.
@@ -81,6 +85,7 @@ export function createTare({
     feedCheck: feeds.length ? createFeedChecker({ feeds, payFetch }) : null,
     readAdvertisement: (u) => readAdvertisement(u),
     findIdentity: identity ? createKiteDirectory() : null,
+    verifyGraph,
     explain: (receipt) => {
       complete ??= createServComplete({ apiKey: process.env.SERV_API_KEY });
       return explainReceipt(receipt, { complete });

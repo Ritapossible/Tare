@@ -227,6 +227,16 @@ Anyone (human or agent) picking this up should read this file and `SPEC.md` firs
 - 2026-11-11: favicon.svg redrawn as Logo A (the nav logo); it still showed the older dot design.
 
 - 2026-11-12: Demo video and launch post live on X: https://x.com/RitaCryptoTips/status/2120768705210532348
+- 2026-12-05: **Graph Sharding (Expansion Round)**, at the owner's request. Measured: SERV's Responses
+  endpoint `POST /v1/responses` with `{model: "gr_...", instructions: "<JSON input>"}` answers
+  "Graph not found." for an unknown id; the run id is the `x-openserv-request-id` header. Two graphs,
+  specs in `graphs/`, client `src/graph.js`: `tare-read-claims` (`TARE_GRAPH_READ`) replaces the direct
+  read when set; `tare-verify-delivery` (`TARE_GRAPH_VERIFY`) re-runs the checks on code-measured numbers
+  and writes the explanation. Decisions: the rows never go to a graph (Graph 2 gets counts only);
+  `check()` decides and the graph's verdict is only compared (`graph_check.agrees`); graph answers go
+  through the parse rule, `ground()` and `checkExplanation()` again; a failed run falls back to the direct
+  SERV path. Graph 1's own grounding accepts number words because seller A writes its count in words.
+  The CLAUDE.md rule 8 and 10 wording change was not applied (needs the owner's edit or OK).
 
 ## Open questions
 

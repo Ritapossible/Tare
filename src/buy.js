@@ -29,7 +29,7 @@ export function originOf(url) {
 export function createBuyer(deps) {
   const now = deps.now ?? (() => new Date().toISOString());
   const newId = deps.newId ?? (() => randomUUID());
-  const { store, kpass, extract, promptSha256, paymentRail = null, feedCheck = null, readAdvertisement = null, findIdentity = null, explain = null } = deps;
+  const { store, kpass, extract, promptSha256, paymentRail = null, feedCheck = null, readAdvertisement = null, findIdentity = null, explain = null, verifyGraph = null } = deps;
 
   // Buys run strictly one at a time, so two clicks can never race past the checks below.
   let queue = Promise.resolve();
@@ -68,6 +68,8 @@ export function createBuyer(deps) {
       oldest_age_hours: null,
       seller_identity: null, // the seller's Kite agent identity, if its origin is in Kite's directory
       identity_notes: [],
+      graph_runs: [], // SERV Graph Sharding runs for this buy: { graph, graph_id, run_id, ms, path?, error? }
+      graph_notes: [],
       created_at: now(),
     };
 
@@ -173,13 +175,13 @@ export function createBuyer(deps) {
     if (!body) {
       result = shapeFailure();
     } else {
-      let claims, servNotes;
+      let claims, servNotes, graphRun;
       try {
-        ({ claims, notes: servNotes } = await extract(body.prose));
+        ({ claims, notes: servNotes, graph_run: graphRun } = await extract(body.prose, { source: "delivery_note" }));
       } catch (err) {
         return finish({ status: "paid_unchecked", error: `${err.code ?? "SERV_ERROR"}: ${err.message}` });
       }
-      finish({ claims, promise: body.prose, serv_notes: servNotes ?? [] });
+      finish({ claims, promise: body.prose, serv_notes: servNotes ?? [], ...(graphRun ? { graph_runs: [...receipt.graph_runs, graphRun] } : {}) });
       // 7. Code decides.
       const at = Date.parse(receipt.created_at);
       const nowMs = Number.isFinite(at) ? at : Date.now();
@@ -189,7 +191,9 @@ export function createBuyer(deps) {
       if (receipt.advertised) {
         let adClaims = null;
         try {
-          ({ claims: adClaims } = await extract(receipt.advertised));
+          let adRun;
+          ({ claims: adClaims, graph_run: adRun } = await extract(receipt.advertised, { source: "advertisement" }));
+          if (adRun) finish({ graph_runs: [...receipt.graph_runs, adRun] });
         } catch (err) {
           finish({ ad_notes: [...receipt.ad_notes, `advertisement not read: ${err.code ?? "SERV_ERROR"}: ${err.message}`] });
         }
@@ -214,11 +218,33 @@ export function createBuyer(deps) {
       details: result.details ?? null,
     });
 
-    if (result.verdict === "dispute" || result.verdict === "unverifiable") {
-      store.block(origin, { receipt_id: receipt.id, reason: result.verdict, at: now() });
+    const held = result.verdict === "dispute" || result.verdict === "unverifiable";
+    if (held) store.block(origin, { receipt_id: receipt.id, reason: result.verdict, at: now() });
+
+    // 7c. The verify graph (SERV Graph Sharding) runs the same checks on the same measured numbers.
+    //     The verdict and the hold above are already final: a disagreement is recorded, never applied.
+    let graphExplanation = null;
+    if (verifyGraph) {
+      let g;
+      try {
+        g = await verifyGraph(receipt);
+      } catch (err) {
+        g = { graph_run: null, graph_check: null, explanation: null, notes: [`verify graph failed: ${err?.message ?? err}`] };
+      }
+      graphExplanation = g.explanation ?? null;
+      finish({
+        graph_runs: g.graph_run ? [...receipt.graph_runs, g.graph_run] : receipt.graph_runs,
+        graph_check: g.graph_check ?? null,
+        graph_notes: [...receipt.graph_notes, ...(g.notes ?? [])],
+      });
+    }
+
+    if (held) {
       // 8. Plain-English explanation, written by SERV from the measured evidence. The verdict and the
       //    hold are already final; this is display only, and a failure just leaves it out.
-      if (explain) {
+      if (graphExplanation) {
+        finish({ explanation: graphExplanation, explanation_notes: ["written by the verify graph and checked by code"] });
+      } else if (explain) {
         let out;
         try {
           out = await explain(receipt);

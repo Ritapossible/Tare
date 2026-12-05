@@ -149,3 +149,15 @@ Afternoon:
 - Any chart, any graph drawing, any `gr_` API
 - Mainnet, USDC, live card
 - Automating the passkey approval
+
+## Expansion Round: SERV Graph Sharding (5 Dec 2026)
+
+- [x] Graph specs and schemas in `graphs/` (two graphs: read the promise, verify the delivery)
+- [x] `src/graph.js` client with local fallback, wired into the buy flow; receipts carry `graph_runs`, `graph_check`
+- [x] Receipt page shows the graph run ids and whether the verify graph agreed with code
+- [x] `scripts/graph_check.mjs`: live check of both graphs, no payment
+- [ ] Owner: build both graphs in console.openserv.ai, set `TARE_GRAPH_READ` / `TARE_GRAPH_VERIFY` (local + Render)
+- [ ] Run `node scripts/graph_check.mjs` until every line passes; then one console run on testnet and publish
+- [ ] Owner: CLAUDE.md rule 8 / 10 wording for Graph Sharding
+- [ ] X post with console screenshots (graphs, Runs panel, receipt page) and the form
+
