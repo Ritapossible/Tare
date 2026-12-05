@@ -105,7 +105,7 @@ test("a failed or invalid graph read falls back to the direct SERV read and says
   assert.equal(a.claims.claimed_count, 200);
   assert.match(a.notes[0], /unavailable, read directly by SERV/);
   assert.match(a.graph_run.error, /404/);
-  const junk = fakeGraphs({ read: () => ({ claimed_count: "lots" }) });
+  const junk = fakeGraphs({ read: () => ({ claimed_count: "lots", path: "read" }) });
   const b = await createGraphExtract({ graphId: READ_ID, apiKey: "k", fetchImpl: junk.fetchImpl, fallback: direct })(JSON.parse(BODY_B).prose);
   assert.equal(b.claims.claimed_count, 200);
   assert.match(b.notes[0], /parse rule/);
@@ -197,4 +197,13 @@ test("graph runs on the receipt page are escaped, and a disagreement says code's
   assert.match(html, /&lt;img src=x&gt;/);
   assert.match(html, /code verdict stands; graphs never decide/);
   assert.equal(graphRunsHTML({}), "");
+});
+
+test("a read graph that takes the wrong route is not trusted: Tare reads directly", async () => {
+  const serv = fakeServ(HONEST);
+  const direct = (p) => extractClaims(p, { complete: serv.complete });
+  const g = fakeGraphs({ read: () => ({ claimed_count: null, unique: null, fields: null, no_nulls: null, max_age_hours: null, dropped: [], invalid: [], path: "empty" }) });
+  const out = await createGraphExtract({ graphId: READ_ID, apiKey: "k", fetchImpl: g.fetchImpl, fallback: direct })(JSON.parse(BODY_B).prose);
+  assert.equal(out.claims.claimed_count, 200);
+  assert.match(out.notes[0], /wrong route \(empty\)/);
 });

@@ -13,7 +13,7 @@
 //   accepts it against the receipt's own facts.
 // - When a graph id is not set, or a run fails, Tare does what it did before (direct SERV calls).
 
-import { buildUserMessage } from "./prompt.js";
+import { buildUserMessage, TIME_WORDS } from "./prompt.js";
 import { parseClaims, ground } from "./serv.js";
 import { checkExplanation, explanationFacts } from "./explain.js";
 
@@ -181,6 +181,15 @@ export function createGraphExtract({ graphId, apiKey, fetchImpl, fallback, sourc
       return { ...out, notes: [note, ...(out.notes ?? [])], graph_run: { graph: GRAPH_NAMES.read, graph_id: graphId, run_id: err?.run_id ?? null, error: String(err?.message ?? err) } };
     }
     const o = run.output ?? {};
+    // The graph's DECISION nodes route on flags code computes; check the route it took against the
+    // same flags here. A wrong route (e.g. "empty" on a real text) is not used: read directly instead.
+    const text = String(prose).trim();
+    const expectedPath = !text ? "empty" : TIME_WORDS.test(text) ? "read+window" : "read";
+    if (o.path !== expectedPath) {
+      const out = await fallback(prose, new Error(`${GRAPH_NAMES.read} took route "${o.path}", code expected "${expectedPath}"`));
+      const note = `graph ${GRAPH_NAMES.read} took the wrong route (${o.path ?? "none"}), read directly by SERV`;
+      return { ...out, notes: [note, ...(out.notes ?? [])], graph_run: runRecord(run, { path: o.path ?? null, error: `wrong route, expected ${expectedPath}` }) };
+    }
     // The parse rule: an invalid answer is not used at all (same as two invalid direct reads).
     const parsed = parseClaims(JSON.stringify({ claimed_count: o.claimed_count ?? null, unique: o.unique ?? null, fields: o.fields ?? null, no_nulls: o.no_nulls ?? null, max_age_hours: o.max_age_hours ?? null }));
     if (!parsed) {
