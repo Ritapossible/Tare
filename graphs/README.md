@@ -8,7 +8,7 @@ field code computed.
 | # | Graph | Env var | Runs | Nodes (SCRIPT / DECISION / AGENT) |
 |---|---|---|---|---|
 | 1 | `tare-read-claims` (`gr_52b765a72a3180bf`) | `TARE_GRAPH_READ` | twice per buy: the 402 advertisement (before payment), the delivery note (after) | 6 (2 / 2 / 2) |
-| 2 | `tare-verify-delivery` | `TARE_GRAPH_VERIFY` | once per buy, after payment | 5 (3 / 1 / 1) |
+| 2 | `tare-verify-delivery` (`gr_1ccd8c966328cdd5`) | `TARE_GRAPH_VERIFY` | once per buy, after payment | 5 (3 / 1 / 1) |
 
 Spec files: [`tare-read-claims.prompt.md`](tare-read-claims.prompt.md),
 [`tare-read-claims.input.schema.json`](tare-read-claims.input.schema.json),
@@ -37,7 +37,7 @@ The schema files are written from `src/graph.js` by `node scripts/graph_schemas.
 |---|---|---|---|
 | `check_promises` | SCRIPT | none ($0) | every promise vs every measurement, and the verdict: arithmetic, so code |
 | `route_verdict` | DECISION | JEV | route on the code's verdict: a clean delivery skips the model |
-| `explain` | AGENT | GPT-6.2 Sol | the only free-text writing; runs only for a held seller, so a stronger writer costs little |
+| `explain` | AGENT | GPT-5.4 Nano, reasoning medium | the only free-text writing (60 words, every number checked by code); a 16K-output model keeps the pre-run credit hold small |
 | `check_explanation` | SCRIPT | none ($0) | every number must be in the evidence, no guessing at intent, 600 characters max |
 | `assemble` | SCRIPT | none ($0) | the output schema |
 
@@ -65,7 +65,9 @@ For each graph:
    `*.output.schema.json`.
 4. Generate the graph. Check that the nodes match the tables above (same names, same types). If a
    step came out as the wrong type, regenerate or edit that node.
-5. Pick each AGENT node's model as in the tables. Leave DECISION nodes on JEV.
+5. Pick each AGENT node's model as in the tables. Leave DECISION nodes on JEV. The Agent model chosen in
+   the New graph window is the graph's default and sets the credit SERV holds before each run; Regenerate
+   keeps it. A 128K-output model there (e.g. GPT-6.2 Sol) made SERV hold about $20 per run.
 6. Copy the graph id (`gr_...`).
 
 Then set the ids where Tare runs (`.env` locally, and the Render service's environment):

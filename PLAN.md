@@ -156,8 +156,10 @@ Afternoon:
 - [x] `src/graph.js` client with local fallback, wired into the buy flow; receipts carry `graph_runs`, `graph_check`
 - [x] Receipt page shows the graph run ids and whether the verify graph agreed with code
 - [x] `scripts/graph_check.mjs`: live check of both graphs, no payment
-- [ ] Owner: build both graphs in console.openserv.ai, set `TARE_GRAPH_READ` / `TARE_GRAPH_VERIFY` (local + Render)
-- [ ] Run `node scripts/graph_check.mjs` until every line passes; then one console run on testnet and publish
+- [x] Owner: build both graphs in console.openserv.ai (`gr_52b765a72a3180bf`, `gr_1ccd8c966328cdd5`)
+- [ ] Owner: set `TARE_GRAPH_READ` / `TARE_GRAPH_VERIFY` on Render
+- [x] Run `node scripts/graph_check.mjs` until every line passes (5 Dec: all PASS)
+- [ ] One console run on testnet through both graphs, then publish
 - [ ] Owner: CLAUDE.md rule 8 / 10 wording for Graph Sharding
 - [ ] X post with console screenshots (graphs, Runs panel, receipt page) and the form
 
