@@ -6,15 +6,15 @@ Input, as a JSON object:
 - note (object or null): the delivery note's promise, {claims, measured}. null when shape_ok is false.
 - advertisement (object or null): the 402 advertisement's promise, {claims, measured}, or null when the seller had none.
 Each claims is {claimed_count, unique, fields, no_nulls, max_age_hours}, every value possibly null.
-Each measured is {rows, unique_ids, duplicate_ids, rows_missing_field, empty_values, rows_outside_window}: rows_missing_field and empty_values are objects of name to count, or null; rows_outside_window is an integer or null.
+Each measured is {rows, unique_ids, duplicate_ids, rows_missing_field, empty_values, rows_outside_window}: rows_missing_field and empty_values are lists of {name, count}, or null; rows_outside_window is an integer or null.
 
 Steps:
 
 1. Script check_promises, in code (pure JavaScript, no network, no imports). For one promise {claims c, measured m}, the failed rules are, in this order:
    - "count" when c.claimed_count is not null and c.claimed_count differs from (c.unique === true ? m.unique_ids : m.rows).
    - "unique" when c.unique === true and m.unique_ids differs from m.rows.
-   - "fields" when c.fields is not null and any value in m.rows_missing_field is above 0.
-   - "no_nulls" when c.no_nulls === true and any value in m.empty_values is above 0.
+   - "fields" when c.fields is not null and any count in m.rows_missing_field is above 0.
+   - "no_nulls" when c.no_nulls === true and any count in m.empty_values is above 0.
    - "fresh" when c.max_age_hours is not null and m.rows_outside_window is above 0.
    If shape_ok is false, failed is ["shape"]. Otherwise failed is the note's rules, followed by the advertisement's rules each prefixed with "advertised:".
    any_count is true when the note's or the advertisement's claimed_count is not null.

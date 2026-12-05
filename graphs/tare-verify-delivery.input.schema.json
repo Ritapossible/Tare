@@ -94,20 +94,46 @@
             },
             "rows_missing_field": {
               "type": [
-                "object",
+                "array",
                 "null"
               ],
-              "additionalProperties": {
-                "type": "integer"
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "count"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "count": {
+                    "type": "integer"
+                  }
+                }
               }
             },
             "empty_values": {
               "type": [
-                "object",
+                "array",
                 "null"
               ],
-              "additionalProperties": {
-                "type": "integer"
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "count"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "count": {
+                    "type": "integer"
+                  }
+                }
               }
             },
             "rows_outside_window": {
@@ -200,20 +226,46 @@
             },
             "rows_missing_field": {
               "type": [
-                "object",
+                "array",
                 "null"
               ],
-              "additionalProperties": {
-                "type": "integer"
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "count"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "count": {
+                    "type": "integer"
+                  }
+                }
               }
             },
             "empty_values": {
               "type": [
-                "object",
+                "array",
                 "null"
               ],
-              "additionalProperties": {
-                "type": "integer"
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "count"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "count": {
+                    "type": "integer"
+                  }
+                }
               }
             },
             "rows_outside_window": {

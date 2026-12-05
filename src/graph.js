@@ -46,7 +46,12 @@ const CLAIMS = {
     max_age_hours: nullable("integer"),
   },
 };
-const COUNTS = { type: ["object", "null"], additionalProperties: { type: "integer" } };
+// Strict schemas only (the console rejects open maps): name → count becomes a list of { name, count }.
+const COUNTS = {
+  type: ["array", "null"],
+  items: { type: "object", additionalProperties: false, required: ["name", "count"], properties: { name: { type: "string" }, count: { type: "integer" } } },
+};
+const countList = (map) => (map && typeof map === "object" ? Object.entries(map).map(([name, count]) => ({ name, count })) : null);
 const MEASURED = {
   type: "object",
   additionalProperties: false,
@@ -214,8 +219,8 @@ const promiseOf = (claims, measured) =>
           rows: measured.rows,
           unique_ids: measured.unique_ids,
           duplicate_ids: measured.duplicate_ids,
-          rows_missing_field: measured.rows_missing_field ?? null,
-          empty_values: measured.empty_values ?? null,
+          rows_missing_field: countList(measured.rows_missing_field),
+          empty_values: countList(measured.empty_values),
           rows_outside_window: measured.rows_outside_window ?? null,
         },
       }

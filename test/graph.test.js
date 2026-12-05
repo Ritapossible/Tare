@@ -16,8 +16,8 @@ function specVerify(input) {
     const out = [];
     if (c.claimed_count !== null && c.claimed_count !== (c.unique === true ? m.unique_ids : m.rows)) out.push("count");
     if (c.unique === true && m.unique_ids !== m.rows) out.push("unique");
-    if (c.fields !== null && Object.values(m.rows_missing_field ?? {}).some((n) => n > 0)) out.push("fields");
-    if (c.no_nulls === true && Object.values(m.empty_values ?? {}).some((n) => n > 0)) out.push("no_nulls");
+    if (c.fields !== null && (m.rows_missing_field ?? []).some((x) => x.count > 0)) out.push("fields");
+    if (c.no_nulls === true && (m.empty_values ?? []).some((x) => x.count > 0)) out.push("no_nulls");
     if (c.max_age_hours !== null && m.rows_outside_window > 0) out.push("fresh");
     return out;
   };
