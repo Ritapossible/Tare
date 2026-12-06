@@ -330,3 +330,10 @@ Anyone (human or agent) picking this up should read this file and `SPEC.md` firs
 - 2026-12-06: Correction: graph ids belong only where Tare's **buyer** runs (operator machine, or this
   session). The site (Vercel) is static and the Render services are the demo sellers: neither calls a
   graph, so no hosted environment needs `TARE_GRAPH_*`.
+
+- 6 Dec 2026, website: landing page now has a SERV Graph Sharding section (three graph cards, measured numbers),
+  a fourth demo row for the Base mainnet Weather buy with its basescan link, How steps and FAQ answers for
+  both rails, and roles that name the graphs. Docs add a "SERV graphs" section, the offer-check step, the
+  `schema:fields` / `requested:count` rules, `payment_network` / `graph_runs` / `offer_check` receipt fields,
+  the first mainnet buy, the kpass 6.13.13 live session steps, the graph and Passport env vars, and the
+  Passport guard in Security and Troubleshooting. `web/check.html` had nothing stale.

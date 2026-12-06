@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Docs - Tare</title>
-  <meta name="description" content="Tare reference: how a buy works, SERV Reasoning and grounding, checks and statuses, receipts, seller records, payment rails, library, CLI, configuration, limits and troubleshooting." />
+  <meta name="description" content="Tare reference: how a buy works, SERV Reasoning, SERV graphs and grounding, checks and statuses, receipts, seller records, payment rails, library, CLI, configuration, limits and troubleshooting." />
   <meta name="theme-color" content="#050505" />
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -23,6 +23,7 @@
         <a href="#flow">How a buy works</a>
         <a href="#quickstart">Quick start</a>
         <a href="#serv">SERV Reasoning</a>
+        <a href="#graphs">SERV graphs</a>
         <a href="#grounding">Grounding</a>
         <a href="#rules">Checks</a>
         <a href="#statuses">Statuses</a>
@@ -30,7 +31,7 @@
         <a href="#records">Seller records</a>
         <a href="#identity">Verifiable identity</a>
         <a href="#rail">Payment rails</a>
-        <a href="#kite">Kite testnet setup</a>
+        <a href="#kite">Kite Passport setup</a>
         <a href="#sellers">Demo sellers</a>
         <a href="#library">Library</a>
         <a href="#cli">Command line</a>
@@ -42,19 +43,19 @@
       <article class="prose-doc">
         <span class="label">Docs</span>
         <h1>Tare, end to end.</h1>
-        <p class="lede">How Tare decides, what every receipt field means, and how to run it, publish seller records and add it to your own agent. Everything here runs on Kite testnet.</p>
+        <p class="lede">How Tare decides, what every receipt field means, and how to run it, publish seller records and add it to your own agent. Tare runs on Kite testnet by default; it pays a seller in Kite's catalog in USDC on Base only through a Kite Passport session the owner approves.</p>
 
         <details class="toc-mobile">
           <summary>On this page</summary>
           <nav aria-label="On this page (mobile)">
-            <a href="#overview">Overview</a><a href="#flow">How a buy works</a><a href="#quickstart">Quick start</a><a href="#serv">SERV Reasoning</a><a href="#grounding">Grounding</a><a href="#rules">Checks</a><a href="#statuses">Statuses</a><a href="#receipts">Receipts</a><a href="#records">Seller records</a><a href="#identity">Verifiable identity</a><a href="#rail">Payment rails</a><a href="#kite">Kite testnet setup</a><a href="#sellers">Demo sellers</a><a href="#library">Library</a><a href="#cli">Command line</a><a href="#config">Configuration</a><a href="#security">Security</a><a href="#limits">Limits</a><a href="#troubleshooting">Troubleshooting</a>
+            <a href="#overview">Overview</a><a href="#flow">How a buy works</a><a href="#quickstart">Quick start</a><a href="#serv">SERV Reasoning</a><a href="#graphs">SERV graphs</a><a href="#grounding">Grounding</a><a href="#rules">Checks</a><a href="#statuses">Statuses</a><a href="#receipts">Receipts</a><a href="#records">Seller records</a><a href="#identity">Verifiable identity</a><a href="#rail">Payment rails</a><a href="#kite">Kite Passport setup</a><a href="#sellers">Demo sellers</a><a href="#library">Library</a><a href="#cli">Command line</a><a href="#config">Configuration</a><a href="#security">Security</a><a href="#limits">Limits</a><a href="#troubleshooting">Troubleshooting</a>
           </nav>
         </details>
 
         <h2 id="overview">Overview</h2>
         <p>Tare is an independent check of what an x402 data seller delivered. With x402 an agent pays a seller and gets the data back in the same response, along with the seller's own description of it ("1,240 unique records, no nulls"). Nothing compares that description to the data. Tare does.</p>
         <p><strong>Not a spending policy.</strong> A spending policy decides before paying, from the amount, merchant and budget. Tare checks after delivery, from the rows. The two work together: a cap limits what an agent can pay, and Tare checks what that payment bought, whichever wallet signed it.</p>
-        <p><strong>Three systems, strict lanes.</strong> SERV Reasoning reads the seller's words and returns typed claims. Tare's code counts the rows and decides. The payment rail pays, inside caps. The model never sees the rows, never returns a verdict and never pays.</p>
+        <p><strong>Three systems, strict lanes.</strong> SERV reads the seller's words and returns typed claims, through a SERV graph or a direct call. Tare's code counts the records and decides. The payment rail pays, inside caps. No model and no graph sees the rows, returns a verdict that is applied, or pays.</p>
 
         <h2 id="flow">How a buy works</h2>
         <p>Every buy runs these steps in order, one buy at a time. Steps 1 to 4 can stop a buy before any money moves.</p>
@@ -63,12 +64,13 @@
           <li><strong>Local seller record.</strong> If the seller's origin is held, the buy is <em>refused</em> before any payment.</li>
           <li><strong>Pending check.</strong> If an earlier payment to that origin has an unknown outcome, the buy is refused until a person resolves it.</li>
           <li><strong>Trusted feeds</strong> (optional). If a feed the operator trusts holds the seller, the buy is refused, unless the operator allows it on purpose with <code>--allow-feed-hold</code>.</li>
-          <li><strong>402 advertisement.</strong> An unpaid request reads the seller's <code>resource.description</code>: the promise it makes before any money moves.</li>
-          <li><strong>Pay.</strong> The payment rail pays 0.001 testnet pieUSD over x402. The receipt is written as <em>pending</em> first, so a crash can never lose a payment. The settlement hash comes from the <code>PAYMENT-RESPONSE</code> header and is never made up.</li>
-          <li><strong>Read.</strong> SERV Reasoning reads the delivery note and the advertisement and returns claims. Code drops any claim the seller's text does not support (<a href="#grounding" class="u">grounding</a>).</li>
-          <li><strong>Check.</strong> Code counts rows, distinct ids, fields, empty values and timestamp ages, and checks every claim from both sources.</li>
+          <li><strong>402 advertisement.</strong> An unpaid request reads the seller's <code>resource.description</code>: the promise it makes before any money moves. If the seller publishes an API schema (<code>extensions.bazaar</code>), code reads the fields it requires.</li>
+          <li><strong>Offer check</strong> (Kite Passport only). Code refuses an offer that is not USDC on Base within $0.02 per call and Tare's total cap, before <code>kpass</code> runs. The <code>tare-check-offer</code> graph checks the same offer and its answer is compared on the receipt.</li>
+          <li><strong>Pay.</strong> The payment rail pays over x402: 0.001 testnet pieUSD to the demo sellers, or USDC on Base through Kite Passport. The receipt is written as <em>pending</em> first, so a crash can never lose a payment. The settlement hash comes from the <code>PAYMENT-RESPONSE</code> header and is never made up.</li>
+          <li><strong>Read.</strong> SERV reads the delivery note and the advertisement and returns claims (the <code>tare-read-claims</code> graph, or a direct call as fallback). Code drops any claim the seller's text does not support (<a href="#grounding" class="u">grounding</a>).</li>
+          <li><strong>Check.</strong> Code finds the records in the body, counts them, the distinct ids, fields, empty values and timestamp ages, and checks every promise: the delivery note, the advertisement, the seller's API schema and the buyer's order (<code>--expect-count</code>). The <code>tare-verify-delivery</code> graph runs the same rules on the numbers; its answer is compared, never applied.</li>
           <li><strong>Record.</strong> A dispute or an unverifiable delivery puts the seller on hold. The receipt keeps the evidence.</li>
-          <li><strong>Explain.</strong> For a dispute, SERV Reasoning writes a short plain-English explanation from the numbers code measured. Code rejects it unless every number in it is in the evidence. It never changes the verdict.</li>
+          <li><strong>Explain.</strong> For a dispute, SERV writes a short plain-English explanation from the numbers code measured. Code rejects it unless every number in it is in the evidence. It never changes the verdict.</li>
         </ol>
 
         <h2 id="quickstart">Quick start</h2>
@@ -109,6 +111,19 @@ node scripts/buy.mjs b    # verified</pre>
           </tbody>
         </table>
 
+        <h2 id="graphs">SERV graphs</h2>
+        <p>Each step of a buy can run as a SERV Graph Sharding graph, called through <code>src/graph.js</code> only. A SCRIPT node runs anything with one right answer, a DECISION node routes on a value code computed, and an AGENT node runs only where language must be read or written. No graph decides, and the rows never go to a graph. Specs, schemas and measured runs are in <a href="https://github.com/Ritapossible/Tare/tree/main/graphs" class="u">graphs/</a>.</p>
+        <table class="doc-table">
+          <thead><tr><th>Graph</th><th>When</th><th>Nodes</th><th>What code does with it</th></tr></thead>
+          <tbody>
+            <tr><td data-label="Graph"><code class="nw">tare-check-offer</code><br /><span class="faint">gr_d2da5f149112a66d</span></td><td data-label="When">Before payment, Kite Passport rail</td><td data-label="Nodes">4: 3 script, 1 decision, no agent</td><td data-label="What code does with it">Compares its pay/refuse with the payment guard (<code>offer_check.agrees</code>). The guard decides.</td></tr>
+            <tr><td data-label="Graph"><code class="nw">tare-read-claims</code><br /><span class="faint">gr_52b765a72a3180bf</span></td><td data-label="When">On the advertisement and the delivery note</td><td data-label="Nodes">6: 2 script, 2 decision, 2 agent</td><td data-label="What code does with it">Re-applies the parse rule and grounding to its claims; code can only drop a claim.</td></tr>
+            <tr><td data-label="Graph"><code class="nw">tare-verify-delivery</code> v3<br /><span class="faint">gr_91fd8a79f7accf97</span></td><td data-label="When">After payment, on numbers only</td><td data-label="Nodes">8: 4 script, 2 decision, 2 agent</td><td data-label="What code does with it">Compares its verdict with <code>check()</code> (<code>graph_check.agrees</code>); keeps its explanation only if code accepts every number. One retry if rejected.</td></tr>
+          </tbody>
+        </table>
+        <p><strong>Every run on the receipt.</strong> <code>graph_runs</code> lists each run's id (openable in the console's Runs panel), the branch taken, the time and the tokens SERV reported. Code checks the branch too: a clean delivery must take <code>clean</code>, an empty text <code>empty</code>. A failed graph run falls back to a direct SERV call, and the receipt says so.</p>
+        <p><strong>Measured</strong> (6 Dec 2026). <code>node scripts/serv_eval.mjs --graph</code>, no fallback: <strong>9/9</strong> accuracy and <strong>6/6</strong> safety, against 8/9 and 6/6 for the direct call on the same day. <code>node scripts/graph_check.mjs</code>, every line PASS: a clean delivery verified in 526 ms with 34 output tokens and no model call; a dispute explained in 4,982 ms; an offer checked in about 0.5 s.</p>
+
         <h2 id="grounding">Grounding</h2>
         <p>SERV is good at reading phrasing and bad at admitting a text says nothing. On real x402 service descriptions it invented counts, "unique" and "no nulls". So code keeps a claim only when the seller's own text supports it. Code may drop a claim; it never adds or changes one. Dropped claims are listed in the receipt's notes.</p>
         <table class="doc-table">
@@ -123,7 +138,7 @@ node scripts/buy.mjs b    # verified</pre>
         </table>
 
         <h2 id="rules">Checks</h2>
-        <p>All checks are plain code. Rows are expected as <code>{"prose": "...", "rows": [{...}, ...]}</code>; ids are read from each row's <code>id</code> and times from its <code>ts</code>.</p>
+        <p>All checks are plain code. Tare's demo sellers send <code>{"prose": "...", "rows": [{...}, ...]}</code>; for any other JSON, code finds the list of records in the body (the largest array of objects) and records where it found it. Ids are read from each record's <code>id</code> and times from its <code>ts</code>.</p>
         <table class="doc-table">
           <thead><tr><th>Rule</th><th>Fails when</th></tr></thead>
           <tbody>
@@ -134,6 +149,8 @@ node scripts/buy.mjs b    # verified</pre>
             <tr><td data-label=""><code class="nw">no_nulls</code></td><td data-label="">"No nulls" is claimed and a checked value is <code>null</code> or empty. Checked fields are the named ones, or every field if none are named.</td></tr>
             <tr><td data-label=""><code class="nw">fresh</code></td><td data-label="">A time window is claimed and some row's <code>ts</code> is missing, unreadable, older than the window, or more than 5 minutes in the future (measured at delivery time).</td></tr>
             <tr><td data-label=""><code class="nw">advertised:&lt;rule&gt;</code></td><td data-label="">The same rules, applied to the claims in the seller's 402 advertisement. A missing advertisement is noted and never changes the verdict.</td></tr>
+            <tr><td data-label=""><code class="nw">schema:fields</code></td><td data-label="">The seller's own published API schema requires fields that some record lacks.</td></tr>
+            <tr><td data-label=""><code class="nw">requested:count</code></td><td data-label="">The buyer ordered a number of records (<code>--expect-count</code>) and a different number arrived.</td></tr>
           </tbody>
         </table>
         <p><strong>Verdict.</strong> Any failed rule is a <strong>dispute</strong>. No failure but no count claimed anywhere is <strong>unverifiable</strong>: a promise that claims nothing cannot be checked, so the seller is held. Steering the model into empty claims gets a seller held, not trusted. Otherwise the delivery is <strong>verified</strong>.</p>
@@ -162,7 +179,7 @@ node scripts/buy.mjs b    # verified</pre>
             <tr><td data-label=""><code class="nw">status</code></td><td data-label="">See <a href="#statuses" class="u">Statuses</a>.</td></tr>
             <tr><td data-label=""><code class="nw">origin</code>, <code class="nw">url</code></td><td data-label="">The seller. Records are keyed by origin (<code>new URL(url).origin</code>), never by a name the model returned.</td></tr>
             <tr><td data-label=""><code class="nw">tx_hash</code></td><td data-label="">The settlement hash from <code>PAYMENT-RESPONSE</code>, or <code>null</code>. Never invented. <code>tx_hash_source: "operator"</code> marks a hash a person entered after checking the explorer.</td></tr>
-            <tr><td data-label=""><code class="nw">payment_rail</code></td><td data-label=""><code>kpass</code> or <code>x402-direct</code>.</td></tr>
+            <tr><td data-label=""><code class="nw">payment_rail</code>, <code class="nw">payment_network</code></td><td data-label=""><code>kpass</code> or <code>x402-direct</code>, and the network it settled on: <code>eip155:2368</code> (Kite testnet) or <code>eip155:8453</code> (Base).</td></tr>
             <tr><td data-label=""><code class="nw">body_sha256</code></td><td data-label="">sha256 of the delivered body's exact bytes.</td></tr>
             <tr><td data-label=""><code class="nw">prompt_sha256</code></td><td data-label="">sha256 of the system prompt used to read the promise.</td></tr>
             <tr><td data-label=""><code class="nw">promise</code></td><td data-label="">The delivery note, word for word.</td></tr>
@@ -170,7 +187,8 @@ node scripts/buy.mjs b    # verified</pre>
             <tr><td data-label=""><code class="nw">claims</code>, <code class="nw">advertised_claims</code></td><td data-label="">What SERV read from each, after grounding.</td></tr>
             <tr><td data-label=""><code class="nw">count</code>, <code class="nw">unique_count</code>, <code class="nw">oldest_age_hours</code></td><td data-label="">What code measured.</td></tr>
             <tr><td data-label=""><code class="nw">details</code>, <code class="nw">explanation</code></td><td data-label="">What code measured behind each failure (duplicate ids, missing fields, empty values, rows outside the window), and SERV's plain-English explanation of a dispute, written from those numbers.</td></tr>
-            <tr><td data-label=""><code class="nw">failed</code></td><td data-label="">The rules that failed, e.g. <code>count</code>, <code>advertised:fields</code>.</td></tr>
+            <tr><td data-label=""><code class="nw">failed</code></td><td data-label="">The rules that failed, e.g. <code>count</code>, <code>advertised:fields</code>, <code>schema:fields</code>.</td></tr>
+            <tr><td data-label=""><code class="nw">graph_runs</code>, <code class="nw">graph_check</code>, <code class="nw">offer_check</code></td><td data-label="">Every SERV graph run (id, branch, time, tokens), and whether the verify and offer graphs agreed with Tare's code.</td></tr>
             <tr><td data-label=""><code class="nw">serv_notes</code>, <code class="nw">ad_notes</code>, <code class="nw">feed_notes</code>, <code class="nw">body_notes</code></td><td data-label="">How the receipt was read: claims dropped by grounding, advertisement problems, feed results and paid lookups, how the body was hashed.</td></tr>
             <tr><td data-label=""><code class="nw">reason</code>, <code class="nw">error</code></td><td data-label="">Why a buy was refused, or what went wrong. Shown with a plain sentence.</td></tr>
             <tr><td data-label=""><code class="nw">seller_identity</code></td><td data-label="">The seller's Kite agent DID from Kite's directory, or <code>null</code> (see <code>identity_notes</code>).</td></tr>
@@ -221,31 +239,35 @@ TARE_FEEDS=https://tare-agent.vercel.app/records.json#did:kite:&lt;controller&gt
         <p>Linking the publisher key to a Kite DID needs the account owner's one-time Kite onboarding (a permanent identifier and KYC); the steps are in <code>scripts/identity.mjs</code>.</p>
 
         <h2 id="rail">Payment rails</h2>
-        <p>Two rails behind one interface, chosen with <code>TARE_PAYMENT_RAIL</code>. Both pay standard x402 on Kite testnet.</p>
+        <p>Two rails behind one interface, chosen with <code>TARE_PAYMENT_RAIL</code>. Both pay standard x402.</p>
         <table class="doc-table">
           <thead><tr><th>Rail</th><th>Who signs</th><th>Caps</th></tr></thead>
           <tbody>
-            <tr><td data-label="Rail"><code class="nw">kpass</code> (default)</td><td data-label="Who signs">Kite Passport, inside a session you approve with your passkey. The agent holds no key.</td><td data-label="Caps">Set on the session: 0.05 per payment, 1 in total, 1 hour.</td></tr>
+            <tr><td data-label="Rail"><code class="nw">kpass</code> (default)</td><td data-label="Who signs">Kite Passport, inside a session you approve with your passkey. The agent holds no key.</td><td data-label="Caps">On mainnet: checked by Tare before <code>kpass</code> runs (USDC on Base only, $0.02 per call, $0.15 lifetime by default, never above $0.30), and again by Kite on the session.</td></tr>
             <tr><td data-label="Rail"><code class="nw">x402-direct</code></td><td data-label="Who signs">Tare, with a testnet-only key (<code>node scripts/x402_wallet.mjs</code>). The Pieverse facilitator settles.</td><td data-label="Caps">Enforced by Tare: testnet pieUSD on <code>eip155:2368</code> only, 0.05 per payment, 1 in total over the key's lifetime.</td></tr>
           </tbody>
         </table>
-        <p><strong>The published run.</strong> Kite Passport currently pays only sellers in Kite's service catalog; for Tare's sellers it returned <code>host_not_in_executable_catalog</code> on 10 Nov 2026. So the published run used <code>x402-direct</code>: payer <code>0x7979989aD2A57dC6bBf28fFB120b18aC0aB10895</code> (Tare's testnet key), payee <code>0x9Ef47eA89403c6a2637271B655b0C5b99c68C447</code> (the owner's Passport wallet). Its settlements, verified on Kite testnet:</p>
+        <p><strong>The demo run.</strong> Kite Passport pays only sellers in Kite's service catalog; for Tare's demo sellers it returned <code>host_not_in_executable_catalog</code> on 10 Nov 2026. So the demo run used <code>x402-direct</code>: payer <code>0x7979989aD2A57dC6bBf28fFB120b18aC0aB10895</code> (Tare's testnet key), payee <code>0x9Ef47eA89403c6a2637271B655b0C5b99c68C447</code> (the owner's Passport wallet). Its settlements, verified on Kite testnet:</p>
         <ul>
           <li>Seller A, dispute: <span class="hash">0x03a0603f6a3f8642316f5ddb0582da5198e2f22b68a40d17140a3e91e8d6a47e</span></li>
           <li>Seller B, verified: <span class="hash">0x0b8bffedbef168576ef66332dd8bce4f5d562e53c8a2b45558013d356b3e7591</span></li>
         </ul>
         <p>Asset: pieUSD <code>0x38129cf4CE5E183eFF248F42A7D345Bb1B47621A</code> (18 decimals), network <code>eip155:2368</code>, facilitator <code>https://facilitator.pieverse.io/v2</code>.</p>
+        <p><strong>The first mainnet buy.</strong> On 6 Dec 2026 Tare bought a 3-day Tokyo forecast from <code>weather.hugen.tokyo</code>, a seller in Kite's catalog, through a Kite Passport session the owner approved with a passkey ($0.02 per call, $0.15 total, 2 hours). It paid 10000 units ($0.01) of USDC on Base and checked the JSON against the seller's API schema and the order of 3 days: verified. Settlement, on Base block 66,993,149: <a class="hash u" href="https://basescan.org/tx/0x54f4f7384ab31b2bd79b62c5c76f203129bb962e0495971454af295729cbd021">0x54f4f7384ab31b2bd79b62c5c76f203129bb962e0495971454af295729cbd021</a>.</p>
 
         <h2 id="kite">Kite testnet setup</h2>
-        <p>Kite Passport CLI 6.13.1. Run these once, in order. You approve the session with your passkey yourself; Tare never automates it.</p>
+        <p>Kite Passport CLI 6.13.13. Run these once, in order. You approve the session with your passkey yourself; Tare never automates it.</p>
 <pre>curl -fsSL https://cli.gokite.ai/install.sh | bash
 kpass signup init --email &lt;you&gt;      # or: kpass login init / login verify
-kpass sandbox on                     # testnet mode
-kpass wallet address
-kpass agent register --type service-tester
-kpass session create --separate --task-summary "tare receipt check" \
-  --max-amount-per-tx 0.05 --max-total-amount 1 --assets pieUSD --ttl 1h --no-browser</pre>
-        <p>The production faucet is disabled in 6.13.1. Testnet pieUSD came from the faucet on Kite's dev Passport backend; the steps are in <code>docs/RUNBOOK.md</code>. For the direct rail, run <code>node scripts/x402_wallet.mjs</code>, fund the printed address with testnet pieUSD, and set <code>TARE_PAYMENT_RAIL=x402-direct</code>.</p>
+kpass sandbox off                    # live: Base mainnet
+kpass agent:register --type claude
+kpass session create --separate --preview --price 0.01 --delegation \
+  '{"task":{"summary":"tare paid data check"},"payment_policy":{"max_amount_per_tx":"0.02","max_total_amount":"0.15","ttl_seconds":7200}}'
+# run the same command without --preview, open the approval link, approve with your passkey
+kpass session status --request-id &lt;id&gt; --wait
+export TARE_KPASS_SESSION=&lt;agent_session_id&gt;
+node scripts/buy.mjs &lt;catalog seller url&gt; --expect-count 3</pre>
+        <p><strong>Testnet.</strong> <code>kpass sandbox on</code> switches back to testnet. The production faucet is disabled in 6.13.1. Testnet pieUSD came from the faucet on Kite's dev Passport backend; the steps are in <code>docs/RUNBOOK.md</code>. For the direct rail, run <code>node scripts/x402_wallet.mjs</code>, fund the printed address with testnet pieUSD, and set <code>TARE_PAYMENT_RAIL=x402-direct</code>.</p>
 
         <h2 id="sellers">Demo sellers</h2>
         <p>Two sellers, each the unchanged Kite x402 Express template on its <strong>own origin</strong>, priced at 0.001 testnet pieUSD and serving committed data files. Each seller's advertisement is set as <code>SERVICE_DESCRIPTION</code> and differs from its delivery note, so the two promises are checked as separate sources. Deploy steps are in <code>sellers/README.md</code>.</p>
@@ -280,14 +302,15 @@ const receipt = await tareFetch(sellerUrl, { requestId, allowFeedHold });
           <thead><tr><th>Command</th><th>What it does</th></tr></thead>
           <tbody>
             <tr><td data-label=""><code>npm run app</code></td><td data-label="">Local console with live Buy buttons on <code>127.0.0.1:4020</code>. It only buys the sellers in <code>sellers.json</code>.</td></tr>
-            <tr><td data-label=""><code>node scripts/buy.mjs &lt;a|b|url&gt;</code></td><td data-label="">One buy. <code>--request-id ID</code> replays instead of paying twice; <code>--allow-feed-hold</code> overrides a trusted feed's hold for this buy.</td></tr>
+            <tr><td data-label=""><code>node scripts/buy.mjs &lt;a|b|url&gt;</code></td><td data-label="">One buy. <code>--expect-count N</code> adds the buyer's order as a promise; <code>--request-id ID</code> replays instead of paying twice; <code>--allow-feed-hold</code> overrides a trusted feed's hold for this buy.</td></tr>
             <tr><td data-label=""><code>node scripts/reset.mjs</code></td><td data-label="">Clear receipts and holds for a clean demo. Keeps the lifetime spending ledger.</td></tr>
             <tr><td data-label=""><code>node scripts/unblock.mjs &lt;origin&gt;</code></td><td data-label="">Release a held seller after review.</td></tr>
             <tr><td data-label=""><code>node scripts/resolve.mjs</code></td><td data-label="">List payments with an unknown outcome; resolve one with <code>&lt;id&gt; not-paid</code> or <code>&lt;id&gt; paid &lt;tx hash&gt;</code> after checking the explorer.</td></tr>
             <tr><td data-label=""><code>node scripts/publish.mjs</code></td><td data-label="">Write the receipts, <code>records.json</code> and badges for the hosted site. Refuses malformed hashes and pending payments.</td></tr>
             <tr><td data-label=""><code>node scripts/seller_probe.mjs &lt;url&gt;…</code></td><td data-label="">Check a seller charges testnet pieUSD 0.001, without paying.</td></tr>
             <tr><td data-label=""><code>node scripts/serv_check.mjs</code></td><td data-label="">One SERV call through the production client; prints <code>finish_reason</code>, usage and the parsed claims.</td></tr>
-            <tr><td data-label=""><code>node scripts/serv_eval.mjs</code></td><td data-label="">Live accuracy and injection-safety evaluation.</td></tr>
+            <tr><td data-label=""><code>node scripts/serv_eval.mjs</code></td><td data-label="">Live accuracy and injection-safety evaluation. <code>--graph</code> runs it through the read graph with no fallback; <code>--save</code> writes the results to <code>graphs/eval/</code>.</td></tr>
+            <tr><td data-label=""><code>node scripts/graph_check.mjs</code></td><td data-label="">Run every configured SERV graph live against Tare's own code, without paying. Prints each run id, branch, time and tokens.</td></tr>
             <tr><td data-label=""><code>node scripts/real_probe.mjs</code></td><td data-label="">Read what real x402 sellers promise in their advertisements (public discovery list, no payment).</td></tr>
             <tr><td data-label=""><code>node scripts/identity.mjs</code></td><td data-label="">Create or show the publisher key that signs <code>records.json</code>; <code>--did</code> links it to a Kite agent after checking Kite lists the key as active.</td></tr>
             <tr><td data-label=""><code>node scripts/x402_wallet.mjs</code></td><td data-label="">Create or show the testnet-only key for the direct rail. The key is never printed.</td></tr>
@@ -300,6 +323,11 @@ const receipt = await tareFetch(sellerUrl, { requestId, allowFeedHold });
           <tbody>
             <tr><td data-label="Variable"><code class="nw">SERV_API_KEY</code></td><td data-label="Default">-</td><td data-label="What it does">SERV Reasoning key, in <code>.env</code>. Required to check a delivery.</td></tr>
             <tr><td data-label="Variable"><code class="nw">TARE_PAYMENT_RAIL</code></td><td data-label="Default"><code>kpass</code></td><td data-label="What it does"><code>kpass</code> or <code>x402-direct</code>.</td></tr>
+            <tr><td data-label="Variable"><code class="nw">TARE_GRAPH_OFFER</code>, <code class="nw">TARE_GRAPH_READ</code>, <code class="nw">TARE_GRAPH_VERIFY</code></td><td data-label="Default">none</td><td data-label="What it does">SERV graph ids (<code>gr_…</code>). Unset: direct SERV calls. Exported where the buyer runs, not in <code>.env</code>.</td></tr>
+            <tr><td data-label="Variable"><code class="nw">TARE_GRAPH_VERIFY_VERSION</code></td><td data-label="Default"><code>2</code></td><td data-label="What it does"><code>3</code> for the verify graph that also checks schema and order promises.</td></tr>
+            <tr><td data-label="Variable"><code class="nw">TARE_GRAPHS</code></td><td data-label="Default">on</td><td data-label="What it does"><code>0</code> turns every graph off.</td></tr>
+            <tr><td data-label="Variable"><code class="nw">TARE_KPASS_SESSION</code></td><td data-label="Default">none</td><td data-label="What it does">The Kite Passport session the owner approved.</td></tr>
+            <tr><td data-label="Variable"><code class="nw">TARE_PASSPORT_MAX_PER_CALL</code>, <code class="nw">TARE_PASSPORT_MAX_TOTAL</code></td><td data-label="Default"><code>0.02</code>, <code>0.15</code></td><td data-label="What it does">Lower Tare's Passport caps, in dollars. They can never raise the per-call cap, or the total above $0.30.</td></tr>
             <tr><td data-label="Variable"><code class="nw">TARE_FEEDS</code></td><td data-label="Default">none</td><td data-label="What it does">Comma-separated <code>records.json</code> URLs to trust (https only).</td></tr>
             <tr><td data-label="Variable"><code class="nw">TARE_PAY_FEEDS</code></td><td data-label="Default">off</td><td data-label="What it does"><code>1</code> lets Tare pay feeds that charge per lookup.</td></tr>
             <tr><td data-label="Variable"><code class="nw">TARE_SERV_TOOLS</code></td><td data-label="Default"><code>disable_content_filter</code></td><td data-label="What it does">SERV platform tools, comma list or <code>none</code>.</td></tr>
@@ -312,7 +340,7 @@ const receipt = await tareFetch(sellerUrl, { requestId, allowFeedHold });
         <ul>
           <li>The model never sees the rows and has no verdict to give; code drops any claim the seller's text does not support.</li>
           <li>Seller text is untrusted: it is wrapped in <code>&lt;prose&gt;</code> tags for SERV (hidden tags stripped) and escaped on every page.</li>
-          <li>Spending caps: 0.05 per payment and 1 in total, testnet pieUSD on Kite testnet only. A held seller is refused before any payment is attempted.</li>
+          <li>Spending caps: on Kite testnet, 0.05 pieUSD per payment and 1 in total. On mainnet, only through a Kite Passport session the owner approves, only USDC on Base, $0.02 per call and $0.15 in total by default (never above $0.30), checked by Tare before <code>kpass</code> runs and reserved before paying. Tare holds no key with mainnet funds. A held seller is refused before any payment is attempted.</li>
           <li>Buys run one at a time with a request id, so a double click replays the receipt instead of paying twice. A payment whose outcome is unknown stays pending and blocks the seller until a person resolves it.</li>
           <li>The local API binds to <code>127.0.0.1</code>, checks the <code>Host</code> header (against DNS rebinding), requires a custom header plus JSON (so another website cannot trigger a buy), and only buys sellers listed in <code>sellers.json</code>.</li>
           <li><code>kpass</code> is spawned with an argument list, never through a shell. Tare never automates the passkey approval.</li>
@@ -323,7 +351,7 @@ const receipt = await tareFetch(sellerUrl, { requestId, allowFeedHold });
         <h2 id="limits">Limits</h2>
         <ul>
           <li><strong>After the payment, not before.</strong> x402 returns the data only after payment, so Tare cannot stop the first bad buy. It catches it, keeps the evidence and stops the next one. It does not refund.</li>
-          <li><strong>Rows only.</strong> The checks need a delivery with rows. Most real x402 responses are arbitrary JSON; reading the 402 advertisement works on any x402 seller.</li>
+          <li><strong>Records only.</strong> The checks need a delivery with a list of records. Code finds one in arbitrary JSON; a body without one is <code>shape</code>. The schema and order promises cover sellers whose descriptions promise nothing countable.</li>
           <li><strong>Per origin.</strong> Holds are keyed by origin, so a seller can move to a new domain. Receipts record a seller's Kite DID when it has one; keying holds by DID is the next step.</li>
           <li><strong>SERV can miss a window.</strong> In testing, "this week" was read as 168 hours in 2 of 3 calls. A missed window means freshness is not checked; it never invents one.</li>
           <li><strong>Real sellers promise little.</strong> Of 1,000 public x402 descriptions read on 10 Nov 2026, 11 stated a number of items and none said "unique" or "no nulls". Tare holds a delivery that promises nothing countable, and the badge goes only to sellers that state a promise and keep it.</li>
@@ -336,10 +364,11 @@ const receipt = await tareFetch(sellerUrl, { requestId, allowFeedHold });
             <tr><td data-label="You see"><code>payment_target_forbidden: host_not_in_executable_catalog</code></td><td data-label="What it means">Kite Passport only pays sellers in Kite's catalog.</td><td data-label="What to do">Ask Kite to list the seller, or use <code>TARE_PAYMENT_RAIL=x402-direct</code>.</td></tr>
             <tr><td data-label="You see">Stopped, "seller held"</td><td data-label="What it means">The seller failed a check before.</td><td data-label="What to do">Read its receipt; <code>scripts/unblock.mjs</code> after review.</td></tr>
             <tr><td data-label="You see">Stopped, "held in trusted feed"</td><td data-label="What it means">A feed you trust holds the seller.</td><td data-label="What to do">Read the feed's evidence; <code>--allow-feed-hold</code> for one buy.</td></tr>
-            <tr><td data-label="You see">Outcome unknown (pending)</td><td data-label="What it means">The payment was signed but its result was not seen.</td><td data-label="What to do">Check the payer on the Kite testnet explorer, then <code>scripts/resolve.mjs</code>.</td></tr>
+            <tr><td data-label="You see">Outcome unknown (pending)</td><td data-label="What it means">The payment was signed but its result was not seen.</td><td data-label="What to do">Check the payer on the explorer for the receipt's network (Kite testnet or basescan), then <code>scripts/resolve.mjs</code>.</td></tr>
             <tr><td data-label="You see">Paid, unchecked: <code class="nw">SERV_INVALID</code></td><td data-label="What it means">SERV gave no readable answer twice.</td><td data-label="What to do">Run <code>scripts/serv_check.mjs</code> with the same text.</td></tr>
             <tr><td data-label="You see">Paid, unchecked: <code class="nw">SERV_API</code></td><td data-label="What it means">SERV could not be reached.</td><td data-label="What to do">Check the key, the credit balance and the network.</td></tr>
             <tr><td data-label="You see">"Tare refused to sign"</td><td data-label="What it means">The payment was outside the caps or not testnet pieUSD.</td><td data-label="What to do">Run <code>scripts/seller_probe.mjs</code> on the seller.</td></tr>
+            <tr><td data-label="You see">"Passport guard refused before paying"</td><td data-label="What it means">The seller's offer is not USDC on Base, or is above $0.02, or would pass Tare's total cap. Nothing was paid.</td><td data-label="What to do">Use a seller whose offer fits the caps. The caps are the owner's and cannot be raised from the environment.</td></tr>
             <tr><td data-label="You see">The first buy is slow or times out</td><td data-label="What it means">A free-tier seller was asleep.</td><td data-label="What to do">Open the seller's <code>/healthz</code> a minute before.</td></tr>
           </tbody>
         </table>

@@ -224,6 +224,7 @@ header[data-nav] + main > .hero:first-child { margin-top: -96px; }
 .steps { display: grid; gap: 16px; grid-template-columns: 1fr; }
 @media (min-width: 720px) { .steps { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 1080px) { .steps { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 900px) { .steps.three { grid-template-columns: repeat(3, 1fr); } }
 .step {
   position: relative; padding: 30px 26px 28px; border-radius: var(--radius);
   background: var(--surface); border: 1px solid var(--border); overflow: hidden;
