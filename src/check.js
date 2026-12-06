@@ -51,10 +51,19 @@ export function oldestAgeHours(rows, now) {
 // now: the delivery time in ms (the freshness rule measures row timestamps against it).
 // Returns { count, unique_count, oldest_age_hours, failed: [rule…], verdict }.
 export function check(rows, claims, { now = Date.now() } = {}) {
-  const { count, unique_count } = measure(rows);
+  const { count, unique_count, with_id } = measure(rows);
   const failed = [];
-  const { claimed_count, unique, fields, no_nulls } = claims;
+  const notes = [];
+  const { claimed_count, fields, no_nulls } = claims;
+  let unique = claims.unique;
   const max_age_hours = claims.max_age_hours ?? null;
+
+  // Uniqueness is measured on `id`. Records with no id at all (common in real APIs) cannot show
+  // duplicates or their absence: the claim is noted as not checkable, never failed or passed.
+  if (unique === true && count > 0 && with_id === 0) {
+    notes.push("unique not checked: no record has an id");
+    unique = null;
+  }
 
   if (claimed_count !== null) {
     const measured = unique === true ? unique_count : count;
@@ -92,7 +101,7 @@ export function check(rows, claims, { now = Date.now() } = {}) {
   else if (claimed_count === null) verdict = "unverifiable";
   else verdict = "clean";
 
-  return { count, unique_count, oldest_age_hours: oldestAgeHours(rows, now), failed, verdict, details: details(rows, claims, { now }) };
+  return { count, unique_count, oldest_age_hours: oldestAgeHours(rows, now), failed, verdict, notes, details: details(rows, claims, { now }) };
 }
 
 // The specifics behind each failed rule, measured in code: how many ids repeat, which promised field

@@ -299,7 +299,7 @@ Anyone (human or agent) picking this up should read this file and `SPEC.md` firs
   receipt is fully cross-checked; one in-graph retry of a rejected explanation; branch checked by code);
   a third, **code-only graph `tare-check-offer`** before payment, compared with the Passport guard (the
   guard decides) and reading the seller's own contract (schema fields vs its published bazaar example,
-  order vs query). Code supports verify v2 and v3 (`TARE_GRAPH_VERIFY_VERSION`, default 2).
+  order vs query). Code supports verify v2 and v3 (`TARE_GRAPH_VERIFY_VERSION`; default 2 then, 3 since the audit fixes).
 - 2026-12-06: **Graph eval** (`serv_eval --graph --save`, no fallback): read graph accuracy 9/9, safety
   6/6, median 2,130 ms, 92,368 in / 3,930 out tokens for 15 runs; direct path same day 8/9 (missed the
   "this week" window), 6/6. Results in `graphs/eval/2026-12-06-*.json` with run ids. Even the `empty`
@@ -346,3 +346,33 @@ Anyone (human or agent) picking this up should read this file and `SPEC.md` firs
   v2 verify graph saw only note + advertisement (it said unverifiable on that scope and matched code
   there), so the write-up says exactly that. RUNBOOK gains the 6 Dec run; GRAPH_SHARDING_PLAN is marked
   done/superseded; LAUNCH has the Expansion Round X post (about 270 + 258 chars) and video script.
+
+- 6 Dec 2026, **audit fixes** (senior review of the whole project; every item below has a regression test in
+  `test/audit3.test.js`, `test/kpass.test.js` or `test/graph.test.js`; S1, S2 and B3 were also checked by
+  undoing the fix and seeing the test fail):
+  - Passport guard: `TARE_KPASS_NETWORK` (`mainnet` | `kite-testnet`, alias `base`) is required, with no
+    default, so an unset value pays nothing (rule 7). `mainnet` requires `TARE_KPASS_SESSION`. *Every* 402
+    option must be `exact` native USDC on a known network (a fake asset beside real USDC is refused), one
+    must be USDC on Base, and the *largest* option is reserved. Weather also offers Solana USDC, which is
+    why the rule is "native USDC" and not "Base only". The ledger is per session
+    (`passport_sessions["mainnet|<session>"]`); the existing 10000 units were moved under the approved
+    session. After paying, Tare reconciles kpass's report (network, asset, amount, session, no allowance
+    use); a mismatch is recorded (`payment_mismatch`, `payment_notes`) and holds the seller. A nonzero
+    kpass exit is `pending` unless its error code is a known pre-payment refusal. The guard runs before the
+    receipt goes pending, so a refusal is `failed` and costs no kpass call.
+  - Input limits (`src/http.js`): no redirects to any seller URL; 64 KB 402, 1 MB schema, 10 MB delivery,
+    2 MB feed, 32 MB kpass output. Field names from sellers must match `[A-Za-z0-9_.-]{1,64}`, at most 50.
+    Strict CSP on every page (all inline scripts moved to `web/assets/pages/*.js`), on Vercel and locally.
+  - Buy flow: the schema/order promises are still checked when SERV cannot read the note (B3); an HTTP
+    error after settlement is judged as `shape`, not dropped (B11); `unique` with no ids is "not checked"
+    (B9); verify graph defaults to v3 (B4); ad, schema and identity are read in parallel (P2); OpenAPI
+    templated paths and `servers` base paths are matched (B8); a cross-process lock
+    (`data/store.json.lock`, `src/lock.js`) runs one buy at a time, a second one gets 409 (B5).
+  - Records publish `payment_network`, `schema_claims`, `requested_claims` and any payment mismatch (M6).
+  - Store performance (P3): accepted. The store is rewritten atomically per update, a few KB per
+    receipt; move to an append-only log past ~10,000 receipts.
+  - `tare-check-offer.prompt.md` now states the native-USDC rule; **the owner must update the
+    `check_offers` SCRIPT node in the SERV console** to match. Until then a seller with a non-USDC
+    option shows "disagrees" on the receipt; the guard alone decides, so no money is at risk.
+  - Still open, owner only: a v3-verified Passport buy (needs a new passkey session and
+    `TARE_KPASS_NETWORK=mainnet`), the live retry branch, the video, X post and form.

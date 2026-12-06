@@ -17,6 +17,7 @@
 
 import { RECORDS_VERSION } from "./records.js";
 import { splitPin, verifyFeedIdentity } from "./identity.js";
+import { sellerFetch, readText, LIMITS } from "./http.js";
 
 export function parseFeedList(value) {
   return String(value ?? "")
@@ -70,7 +71,7 @@ export function createFeedChecker({ feeds = [], fetchImpl = globalThis.fetch, pa
     const hit = cache.get(source);
     if (hit && now() - hit.at < cacheMs) return hit;
     const { url, pin } = splitPin(source);
-    const res = await fetchImpl(url, { signal: AbortSignal.timeout(timeoutMs), headers: { accept: "application/json" } });
+    const res = await sellerFetch(url, { fetchImpl, timeoutMs, headers: { accept: "application/json" } });
     let json;
     if (res.status === 402) {
       if (!payFetch) throw new Error("HTTP 402: this feed charges per lookup; set TARE_PAY_FEEDS=1 to pay for it");
@@ -80,7 +81,7 @@ export function createFeedChecker({ feeds = [], fetchImpl = globalThis.fetch, pa
       json = JSON.parse(paid.bodyText ?? "");
     } else {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      json = await res.json();
+      json = JSON.parse(await readText(res, LIMITS.feed, "the feed"));
     }
     const signed = Boolean(json?.signature);
     const identity = pin || signed ? await verifyFeedIdentity(json, pin, { fetchImpl }) : null;

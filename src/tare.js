@@ -1,8 +1,9 @@
 // Production wiring: real SERV, real kpass, file store.
 
 import { createBuyer, paymentKey } from "./buy.js";
+import { withLock } from "./lock.js";
 import { randomUUID } from "node:crypto";
-import { createKpass, passportCapsFromEnv, checkPassportChallenge } from "./kpass.js";
+import { createKpass, passportCapsFromEnv, checkPassportChallenge, readChallenge, kpassProfileFromEnv } from "./kpass.js";
 import { createX402Direct } from "./x402direct.js";
 import { readFileSync, appendFileSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
@@ -27,21 +28,19 @@ export function loadEnv() {
 
 export const X402_KEY_PATH = "data/x402-testnet.key";
 
-// Unpaid GET to read the seller's own description from its 402 PAYMENT-REQUIRED header.
+// Unpaid GET of the seller's 402 (header or body, no redirects, size-limited): the seller's own
+// description, and the decoded challenge, which the offer graph and the payment guard then reuse, so
+// the seller is read once before payment.
 export async function readAdvertisement(url, { fetchImpl = globalThis.fetch, timeoutMs = 20_000 } = {}) {
-  const res = await fetchImpl(url, { method: "GET", signal: AbortSignal.timeout(timeoutMs) });
-  if (res.status !== 402) return { description: null, note: `no 402 advertisement (HTTP ${res.status})` };
-  const header = res.headers.get("payment-required");
-  if (!header) return { description: null, note: "402 without a PAYMENT-REQUIRED header" };
   let challenge;
   try {
-    challenge = JSON.parse(Buffer.from(header, "base64").toString("utf8"));
-  } catch {
-    return { description: null, note: "PAYMENT-REQUIRED header is not base64 JSON" };
+    challenge = await readChallenge(url, { fetchImpl, timeoutMs });
+  } catch (err) {
+    const m = String(err?.message ?? err);
+    return { description: null, challenge: null, note: /HTTP \d+/.test(m) ? `no 402 advertisement (${m.match(/HTTP \d+/)[0]})` : m };
   }
   const d = challenge?.resource?.description ?? challenge?.accepts?.[0]?.description ?? null;
   const description = typeof d === "string" && d.trim() ? d.trim().slice(0, 500) : null;
-  // The decoded challenge goes along for the offer check (amounts, networks, the seller's example).
   return { description, challenge, note: description ? null : "the 402 carries no description" };
 }
 
@@ -52,13 +51,19 @@ export function createRail({ rail = process.env.TARE_PAYMENT_RAIL || "kpass", st
     return createX402Direct({ privateKey, ledger: { spent: () => store.directSpent(), add: (u) => store.addDirectSpent(u) } });
   }
   if (rail !== "kpass") throw new Error(`unknown TARE_PAYMENT_RAIL "${rail}" (kpass or x402-direct)`);
-  // Kite Passport pays mainnet USDC (Kite's catalog settles on Base). The guard reads every seller's
-  // 402 first and refuses anything that is not Base USDC within the caps (CLAUDE.md rule 7).
-  // TARE_KPASS_SESSION pins the capped session the owner approved with a passkey.
+  // TARE_KPASS_NETWORK: "mainnet" (live kpass, USDC; alias "base") or "kite-testnet" (kpass sandbox, testnet
+  // pieUSD). Unset: every Passport payment is refused. The guard checks every seller's 402 first
+  // (CLAUDE.md rule 7). TARE_KPASS_SESSION pins the capped session the owner approved with a passkey;
+  // on Base it is required. The ledger is kept per network and session.
+  const profile = kpassProfileFromEnv();
   return createKpass({
     bin: kpassBin,
     sessionId: process.env.TARE_KPASS_SESSION || null,
-    guard: { caps: passportCapsFromEnv(), ledger: { spent: () => store.passportSpent(), add: (u) => store.addPassportSpent(u) } },
+    guard: {
+      profile,
+      caps: profile?.name === "mainnet" ? passportCapsFromEnv() : profile?.caps,
+      ledger: { spent: (k) => store.passportSpent(`${profile?.name}|${k}`), add: (u, k) => store.addPassportSpent(u, `${profile?.name}|${k}`) },
+    },
   });
 }
 
@@ -82,10 +87,13 @@ export function createTare({
   const verifyGraph = graphs?.verify ? createGraphVerify({ graphId: graphs.verify, apiKey: process.env.SERV_API_KEY, version: graphs.verifyVersion }) : null;
   // The offer graph cross-checks the Passport guard before payment (the guard alone decides), so it
   // only runs on the Passport rail.
-  const caps = rail === "kpass" ? passportCapsFromEnv() : null;
+  // It is built for USDC (its caps are in USDC units), so it runs only on the mainnet profile.
+  const profile = rail === "kpass" ? kpassProfileFromEnv() : null;
+  const caps = profile?.name === "mainnet" ? passportCapsFromEnv() : null;
+  const sessionKey = `mainnet|${process.env.TARE_KPASS_SESSION || "(no session)"}`;
   const checkOffer =
     graphs?.offer && caps
-      ? createGraphOffer({ graphId: graphs.offer, apiKey: process.env.SERV_API_KEY, caps, spent: () => store.passportSpent(), own: (ch, { spent }) => checkPassportChallenge(ch, { spent, caps }) })
+      ? createGraphOffer({ graphId: graphs.offer, apiKey: process.env.SERV_API_KEY, caps, spent: () => store.passportSpent(sessionKey), own: (ch, { spent }) => checkPassportChallenge(ch, { spent, caps, profile }) })
       : null;
   // One rail instance pays for everything, so feed lookups and buys share the same spending caps.
   const payer = withRawLog(createRail({ rail, store, kpassBin }), onKpassRaw);
@@ -110,7 +118,8 @@ export function createTare({
       return explainReceipt(receipt, { complete });
     },
   });
-  return { store, buy: buyer.buy };
+  // One buy at a time, across processes too (audit B5): the lock sits beside the store.
+  return { store, buy: withLock(`${storePath}.lock`, buyer.buy) };
 }
 
 // Hand every raw payment output to a logger (the CLI writes it to data/kpass_raw.log).

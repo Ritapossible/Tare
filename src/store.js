@@ -129,24 +129,30 @@ export class Store {
     });
   }
 
-  // Lifetime ledger for Kite Passport mainnet payments (atomic USDC units, 6 decimals, as a string).
-  // Reserved before kpass runs, so a crash mid-payment can only over-count, never under-count.
-  passportSpent() {
-    return BigInt(this.backend.read().passport_spent_units ?? "0");
+  // Kite Passport ledgers, one per "<network profile>|<session id>" (atomic units of that profile's
+  // asset, as strings). Reserved before kpass runs, so a crash mid-payment can only over-count, never
+  // under-count. passport_spent_units keeps the lifetime total of USDC paid on mainnet, for the record.
+  passportSpent(key = "mainnet|(no session)") {
+    return BigInt(this.backend.read().passport_sessions?.[key] ?? "0");
   }
 
-  addPassportSpent(units) {
+  addPassportSpent(units, key = "mainnet|(no session)") {
     return this.#mutate((s) => {
-      s.passport_spent_units = (BigInt(s.passport_spent_units ?? "0") + BigInt(units)).toString();
-      return s.passport_spent_units;
+      s.passport_sessions = { ...(s.passport_sessions ?? {}) };
+      s.passport_sessions[key] = (BigInt(s.passport_sessions[key] ?? "0") + BigInt(units)).toString();
+      if (key.startsWith("mainnet|")) s.passport_spent_units = (BigInt(s.passport_spent_units ?? "0") + BigInt(units)).toString();
+      return s.passport_sessions[key];
     });
   }
 
-  // Clears receipts, holds, idempotency and the call counter for a fresh demo take. The direct-rail
-  // spend ledger is lifetime and is kept, so a reset never restores the total spending cap.
+  // Clears receipts, holds, idempotency and the call counter for a fresh demo take. The spend
+  // ledgers (direct rail and Passport sessions) are kept, so a reset never restores the total spending cap.
   reset() {
     const cur = this.backend.read();
-    this.backend.write({ ...empty(), direct_spent_units: cur.direct_spent_units ?? "0", ...(cur.passport_spent_units ? { passport_spent_units: cur.passport_spent_units } : {}) });
+    const keep = {};
+    if (cur.passport_spent_units) keep.passport_spent_units = cur.passport_spent_units;
+    if (cur.passport_sessions) keep.passport_sessions = cur.passport_sessions;
+    this.backend.write({ ...empty(), direct_spent_units: cur.direct_spent_units ?? "0", ...keep });
   }
 }
 

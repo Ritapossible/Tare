@@ -225,7 +225,7 @@ export function receiptCard(r, state, { preview = false } = {}) {
       </div>`
     : `<p class="rcard-note">${esc((STATUS[r.status] ?? {}).note ?? "")}</p>`;
   const hash = preview
-    ? `<span class="faint">${r.status === "refused" ? "not paid" : "testnet hash after a live run"}</span>`
+    ? `<span class="faint">${r.status === "refused" ? "not paid" : "settlement hash after a live run"}</span>`
     : txCell(r.tx_hash, r.status);
   return `<${tag} class="rcard bar-${tone}${preview ? " is-preview" : ""}"${href}>
     <div class="rcard-top"><span class="rcard-seller">${esc(name)}</span>${statusChip(r.status)}</div>
@@ -343,6 +343,9 @@ export function receiptNotes(r) {
     ...(r?.body_notes ?? []).map((n) => ["Body hash", n]),
     ...(r?.identity_notes ?? []).map((n) => ["Kite identity", n]),
     ...(r?.graph_notes ?? []).map((n) => ["SERV graph", n]),
+    ...(r?.schema_notes ?? []).map((n) => ["API schema", n]),
+    ...(r?.check_notes ?? []).map((n) => ["Check", n]),
+    ...(r?.payment_notes ?? []).map((n) => ["Payment", n]),
   ];
 }
 
@@ -358,7 +361,7 @@ export function plainError(r) {
   const e = String(r?.error ?? "");
   switch (r?.status) {
     case "pending":
-      return "Tare could not tell whether this payment settled. The seller is refused until a person checks the payer's wallet on the Kite testnet explorer and resolves the receipt (node scripts/resolve.mjs).";
+      return "Tare could not tell whether this payment settled. The seller is refused until a person checks the payer's wallet on the network's explorer and resolves the receipt (node scripts/resolve.mjs).";
     case "paid_unverified":
       return "The payment went through but no settlement hash came back, so Tare did not judge the delivery. The seller's record is unchanged.";
     case "paid_unchecked":
@@ -370,9 +373,11 @@ export function plainError(r) {
       if (/resolved by operator .*: no settlement/.test(e)) return "Checked on the explorer: this payment never settled. No money moved.";
       if (/host_not_in_executable_catalog|payment_target_forbidden/.test(e)) return "Kite Passport refused to pay: this seller is not in Kite's service catalog. No payment was made.";
       if (/Tare refused to sign/.test(e)) return "Tare refused to sign this payment: it was outside the spending caps or not testnet pieUSD. No payment was made.";
+      if (/Passport guard refused before paying/.test(e)) return "Tare's Passport guard refused before paying: the seller's offer was outside the caps, not native USDC with the exact scheme, or no session was set. Kite Passport was never called. No payment was made.";
       if (/HTTP \d+/.test(e)) return "The seller answered with an error and no settlement hash, so Tare treats this as not paid. The seller's record is unchanged.";
       return "The payment did not complete and no settlement hash came back. The seller's record is unchanged.";
     default:
+      if (r?.payment_mismatch) return "The payment Kite Passport reports differs from the offer Tare approved (see the Payment notes). The seller is held until a person checks it.";
       if (/after settlement/.test(e)) return "Paid, but the seller returned an error instead of the data. The settlement hash is kept and the seller is held.";
       return null;
   }

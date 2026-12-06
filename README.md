@@ -159,11 +159,14 @@ Two rails behind one interface, chosen with `TARE_PAYMENT_RAIL`:
 
 - **`kpass`** (default): Kite Passport pays from a session the owner approves with a passkey. Kite pays
   only hosts in its service catalog, and every catalog service settles in mainnet stablecoins (mostly
-  USDC on Base). So Tare guards this rail itself, before kpass runs: it reads the seller's unpaid 402
-  and refuses unless every offer is within $0.02 and one is exact USDC on Base, and its lifetime ledger
-  refuses past $0.15 (settings can only lower these; never above $0.30). `TARE_KPASS_SESSION` pins the
-  approved session, so the account allowance is never used by accident. The session's own caps,
-  enforced by Kite, are the second line.
+  USDC on Base). So Tare guards this rail itself, before kpass runs. `TARE_KPASS_NETWORK` must be set
+  (`mainnet` or `kite-testnet`; there is no default, so an unset value refuses every payment). On
+  `mainnet` Tare reads the seller's unpaid 402 and refuses unless *every* option is native USDC with
+  the `exact` scheme and within $0.02, and one is USDC on Base; a ledger per Passport session refuses
+  past $0.15 (settings can only lower these; never above $0.30), and `TARE_KPASS_SESSION` is required,
+  so the account allowance is never used. After paying, Tare compares what kpass reports (network,
+  asset, amount, session) with the offer it approved; any difference holds the seller. The session's
+  own caps, enforced by Kite, are the second line.
 - **`x402-direct`**: Tare signs the standard x402 `exact` payment with a testnet-only key, and the
   Pieverse facilitator settles it on Kite testnet. Tare refuses to sign anything but testnet pieUSD on
   `eip155:2368`, at most 0.05 per payment and 1 in total over the key's lifetime.
@@ -189,6 +192,7 @@ The Passport payment, on Base, is the Weather buy above.
 curl -fsSL https://cli.gokite.ai/install.sh | bash
 kpass login                                # sign in (or create the account)
 kpass sandbox off                          # live mode: the catalog settles on Base
+export TARE_KPASS_NETWORK=mainnet          # Tare's own guard profile (no default)
 kpass agent:register --type <agent> --output json
 kpass session create --separate --preview --price 0.01 --output json \
   --delegation '{"task":{"summary":"Tare: buy one forecast and verify it"},"payment_policy":{"max_amount_per_tx":"0.02","max_total_amount":"0.15","ttl_seconds":7200}}'
@@ -294,13 +298,14 @@ Tare's buyer. The hosted site is static and needs none of it.
 |---|---|---|
 | `SERV_API_KEY` | (required for checks) | SERV API key, in `.env` |
 | `TARE_PAYMENT_RAIL` | `kpass` | `kpass` or `x402-direct` |
-| `TARE_KPASS_SESSION` | none | The Passport session the owner approved (pinned on every payment) |
+| `TARE_KPASS_NETWORK` | none (refuses) | `mainnet` (native USDC, Passport session) or `kite-testnet` (pieUSD) |
+| `TARE_KPASS_SESSION` | none | The Passport session the owner approved; required on `mainnet` |
 | `TARE_PASSPORT_MAX_PER_CALL` | `0.02` | Passport per-call cap in dollars; can only be lowered |
-| `TARE_PASSPORT_MAX_TOTAL` | `0.15` | Passport lifetime cap in dollars; never above `0.30` |
+| `TARE_PASSPORT_MAX_TOTAL` | `0.15` | Passport cap per session in dollars; never above `0.30` |
 | `TARE_GRAPH_OFFER` | none | `tare-check-offer` graph id (Passport rail only) |
 | `TARE_GRAPH_READ` | none | `tare-read-claims` graph id; unset = direct SERV calls |
 | `TARE_GRAPH_VERIFY` | none | `tare-verify-delivery` graph id |
-| `TARE_GRAPH_VERIFY_VERSION` | `2` | `3` for the current verify graph (every promise source, retry) |
+| `TARE_GRAPH_VERIFY_VERSION` | `3` | `2` for the older verify graph (delivery note and advertisement only) |
 | `TARE_GRAPHS` | on | `0` turns every graph off |
 | `TARE_API_SCHEMA` | on | `0` skips the unpaid read of the seller's `/openapi.json` |
 | `TARE_FEEDS` | none | Comma-separated `records.json` URLs to trust (https only) |
@@ -343,6 +348,13 @@ settlement hash with its network; a Base hash links to basescan.
 no build command. The hosted site is read-only and shows the published run: payments are signed on
 the operator's machine, never by the website.
 
+**Safety limits.** Every page loads scripts only from its own origin (a strict Content-Security-Policy,
+no inline script, no framing), on Vercel and on the local console. Tare never follows a seller's
+redirect, and caps what it reads from a seller: 64 KB for a 402, 1 MB for an API schema, 10 MB for a
+delivery, 2 MB for a feed. Seller field names are used only when they look like identifiers (at most
+50). One buy runs at a time, across processes too: a second console or CLI buy gets HTTP 409 until
+the first finishes.
+
 | Seller A: dispute (testnet) | Seller B: clean (testnet) |
 |---|---|
 | ![Seller A receipt](docs/screenshots/06-receipt-seller-a-dispute.png) | ![Seller B receipt](docs/screenshots/07-receipt-seller-b-clean.png) |
@@ -362,7 +374,7 @@ file is not committed. The Graph Sharding video is in progress.
 npm test
 ```
 
-254 tests with `node --test`. SERV, the graphs and the payment rail are injected fakes, so tests never
+286 tests with `node --test`. SERV, the graphs and the payment rail are injected fakes, so tests never
 touch the network. Test hashes are obviously fake (`0xTEST…`, `0x7e57…`).
 
 ## License

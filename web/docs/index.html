@@ -255,11 +255,12 @@ TARE_FEEDS=https://tare-agent.vercel.app/records.json#did:kite:&lt;controller&gt
         <p>Asset: pieUSD <code>0x38129cf4CE5E183eFF248F42A7D345Bb1B47621A</code> (18 decimals), network <code>eip155:2368</code>, facilitator <code>https://facilitator.pieverse.io/v2</code>.</p>
         <p><strong>The first mainnet buy.</strong> On 6 Dec 2026 Tare bought a 3-day Tokyo forecast from <code>weather.hugen.tokyo</code>, a seller in Kite's catalog, through a Kite Passport session the owner approved with a passkey ($0.02 per call, $0.15 total, 2 hours). It paid 10000 units ($0.01) of USDC on Base and checked the JSON against the seller's API schema and the order of 3 days: verified. Settlement, on Base block 66,993,149: <a class="hash u" href="https://basescan.org/tx/0x54f4f7384ab31b2bd79b62c5c76f203129bb962e0495971454af295729cbd021">0x54f4f7384ab31b2bd79b62c5c76f203129bb962e0495971454af295729cbd021</a>.</p>
 
-        <h2 id="kite">Kite testnet setup</h2>
+        <h2 id="kite">Kite Passport setup</h2>
         <p>Kite Passport CLI 6.13.13. Run these once, in order. You approve the session with your passkey yourself; Tare never automates it.</p>
 <pre>curl -fsSL https://cli.gokite.ai/install.sh | bash
 kpass signup init --email &lt;you&gt;      # or: kpass login init / login verify
 kpass sandbox off                    # live: Base mainnet
+export TARE_KPASS_NETWORK=mainnet    # Tare's guard profile; unset refuses every payment
 kpass agent:register --type claude
 kpass session create --separate --preview --price 0.01 --delegation \
   '{"task":{"summary":"tare paid data check"},"payment_policy":{"max_amount_per_tx":"0.02","max_total_amount":"0.15","ttl_seconds":7200}}'
@@ -267,7 +268,8 @@ kpass session create --separate --preview --price 0.01 --delegation \
 kpass session status --request-id &lt;id&gt; --wait
 export TARE_KPASS_SESSION=&lt;agent_session_id&gt;
 node scripts/buy.mjs &lt;catalog seller url&gt; --expect-count 3</pre>
-        <p><strong>Testnet.</strong> <code>kpass sandbox on</code> switches back to testnet. The production faucet is disabled in 6.13.1. Testnet pieUSD came from the faucet on Kite's dev Passport backend; the steps are in <code>docs/RUNBOOK.md</code>. For the direct rail, run <code>node scripts/x402_wallet.mjs</code>, fund the printed address with testnet pieUSD, and set <code>TARE_PAYMENT_RAIL=x402-direct</code>.</p>
+        <p><code>TARE_KPASS_SESSION</code> is required on <code>mainnet</code>: Tare pins every payment to it, so the account allowance is never used, and keeps its spending ledger per session.</p>
+        <p><strong>Testnet.</strong> <code>kpass sandbox on</code> and <code>TARE_KPASS_NETWORK=kite-testnet</code> switch back to testnet pieUSD. The production faucet is disabled in 6.13.1. Testnet pieUSD came from the faucet on Kite's dev Passport backend; the steps are in <code>docs/RUNBOOK.md</code>. For the direct rail, run <code>node scripts/x402_wallet.mjs</code>, fund the printed address with testnet pieUSD, and set <code>TARE_PAYMENT_RAIL=x402-direct</code>.</p>
 
         <h2 id="sellers">Demo sellers</h2>
         <p>Two sellers, each the unchanged Kite x402 Express template on its <strong>own origin</strong>, priced at 0.001 testnet pieUSD and serving committed data files. Each seller's advertisement is set as <code>SERVICE_DESCRIPTION</code> and differs from its delivery note, so the two promises are checked as separate sources. Deploy steps are in <code>sellers/README.md</code>.</p>
@@ -324,10 +326,11 @@ const receipt = await tareFetch(sellerUrl, { requestId, allowFeedHold });
             <tr><td data-label="Variable"><code class="nw">SERV_API_KEY</code></td><td data-label="Default">-</td><td data-label="What it does">SERV Reasoning key, in <code>.env</code>. Required to check a delivery.</td></tr>
             <tr><td data-label="Variable"><code class="nw">TARE_PAYMENT_RAIL</code></td><td data-label="Default"><code>kpass</code></td><td data-label="What it does"><code>kpass</code> or <code>x402-direct</code>.</td></tr>
             <tr><td data-label="Variable"><code class="nw">TARE_GRAPH_OFFER</code>, <code class="nw">TARE_GRAPH_READ</code>, <code class="nw">TARE_GRAPH_VERIFY</code></td><td data-label="Default">none</td><td data-label="What it does">SERV graph ids (<code>gr_…</code>). Unset: direct SERV calls. Exported where the buyer runs, not in <code>.env</code>.</td></tr>
-            <tr><td data-label="Variable"><code class="nw">TARE_GRAPH_VERIFY_VERSION</code></td><td data-label="Default"><code>2</code></td><td data-label="What it does"><code>3</code> for the verify graph that also checks schema and order promises.</td></tr>
+            <tr><td data-label="Variable"><code class="nw">TARE_GRAPH_VERIFY_VERSION</code></td><td data-label="Default"><code>3</code></td><td data-label="What it does"><code>2</code> for the older verify graph that sees only the delivery note and the advertisement.</td></tr>
             <tr><td data-label="Variable"><code class="nw">TARE_GRAPHS</code></td><td data-label="Default">on</td><td data-label="What it does"><code>0</code> turns every graph off.</td></tr>
-            <tr><td data-label="Variable"><code class="nw">TARE_KPASS_SESSION</code></td><td data-label="Default">none</td><td data-label="What it does">The Kite Passport session the owner approved.</td></tr>
-            <tr><td data-label="Variable"><code class="nw">TARE_PASSPORT_MAX_PER_CALL</code>, <code class="nw">TARE_PASSPORT_MAX_TOTAL</code></td><td data-label="Default"><code>0.02</code>, <code>0.15</code></td><td data-label="What it does">Lower Tare's Passport caps, in dollars. They can never raise the per-call cap, or the total above $0.30.</td></tr>
+            <tr><td data-label="Variable"><code class="nw">TARE_KPASS_NETWORK</code></td><td data-label="Default">none (refuses)</td><td data-label="What it does"><code>mainnet</code>: native USDC through a Passport session. <code>kite-testnet</code>: testnet pieUSD. Unset, the Passport rail pays nothing.</td></tr>
+            <tr><td data-label="Variable"><code class="nw">TARE_KPASS_SESSION</code></td><td data-label="Default">none</td><td data-label="What it does">The Kite Passport session the owner approved. Required on <code>mainnet</code>.</td></tr>
+            <tr><td data-label="Variable"><code class="nw">TARE_PASSPORT_MAX_PER_CALL</code>, <code class="nw">TARE_PASSPORT_MAX_TOTAL</code></td><td data-label="Default"><code>0.02</code>, <code>0.15</code></td><td data-label="What it does">Lower Tare's Passport caps, in dollars. They can never raise the per-call cap, or the total per session above $0.30.</td></tr>
             <tr><td data-label="Variable"><code class="nw">TARE_FEEDS</code></td><td data-label="Default">none</td><td data-label="What it does">Comma-separated <code>records.json</code> URLs to trust (https only).</td></tr>
             <tr><td data-label="Variable"><code class="nw">TARE_PAY_FEEDS</code></td><td data-label="Default">off</td><td data-label="What it does"><code>1</code> lets Tare pay feeds that charge per lookup.</td></tr>
             <tr><td data-label="Variable"><code class="nw">TARE_SERV_TOOLS</code></td><td data-label="Default"><code>disable_content_filter</code></td><td data-label="What it does">SERV platform tools, comma list or <code>none</code>.</td></tr>
@@ -340,11 +343,13 @@ const receipt = await tareFetch(sellerUrl, { requestId, allowFeedHold });
         <ul>
           <li>The model never sees the rows and has no verdict to give; code drops any claim the seller's text does not support.</li>
           <li>Seller text is untrusted: it is wrapped in <code>&lt;prose&gt;</code> tags for SERV (hidden tags stripped) and escaped on every page.</li>
-          <li>Spending caps: on Kite testnet, 0.05 pieUSD per payment and 1 in total. On mainnet, only through a Kite Passport session the owner approves, only USDC on Base, $0.02 per call and $0.15 in total by default (never above $0.30), checked by Tare before <code>kpass</code> runs and reserved before paying. Tare holds no key with mainnet funds. A held seller is refused before any payment is attempted.</li>
-          <li>Buys run one at a time with a request id, so a double click replays the receipt instead of paying twice. A payment whose outcome is unknown stays pending and blocks the seller until a person resolves it.</li>
+          <li>Spending caps: on Kite testnet, 0.05 pieUSD per payment and 1 in total. On mainnet, only through a Kite Passport session the owner approves (<code>TARE_KPASS_NETWORK=mainnet</code> and <code>TARE_KPASS_SESSION</code> both required), only when every option in the 402 is native USDC with the <code>exact</code> scheme and one is USDC on Base, $0.02 per call and $0.15 per session by default (never above $0.30), checked by Tare before <code>kpass</code> runs and reserved before paying. After paying, Tare compares the network, asset, amount and session <code>kpass</code> reports with the offer it approved; a difference holds the seller. Tare holds no key with mainnet funds. A held seller is refused before any payment is attempted.</li>
+          <li>Buys run one at a time, across processes too (a lock beside the store; a second buy gets HTTP 409), with a request id, so a double click replays the receipt instead of paying twice. A payment whose outcome is unknown stays pending and blocks the seller until a person resolves it.</li>
           <li>The local API binds to <code>127.0.0.1</code>, checks the <code>Host</code> header (against DNS rebinding), requires a custom header plus JSON (so another website cannot trigger a buy), and only buys sellers listed in <code>sellers.json</code>.</li>
           <li><code>kpass</code> is spawned with an argument list, never through a shell. Tare never automates the passkey approval.</li>
           <li>The direct rail's testnet key lives in <code>data/</code> (gitignored, mode 0600) and is never printed.</li>
+          <li>Tare never follows a seller's redirect and caps what it reads: 64 KB for a 402, 1 MB for an API schema, 10 MB for a delivery, 2 MB for a feed. Seller field names are used only when they look like identifiers, at most 50.</li>
+          <li>Every page has a strict Content-Security-Policy: scripts only from the site itself, no inline script, no framing.</li>
           <li>Publishing refuses any hash that is not a 0x-prefixed 32-byte value, and any payment still pending.</li>
         </ul>
 
@@ -368,7 +373,7 @@ const receipt = await tareFetch(sellerUrl, { requestId, allowFeedHold });
             <tr><td data-label="You see">Paid, unchecked: <code class="nw">SERV_INVALID</code></td><td data-label="What it means">SERV gave no readable answer twice.</td><td data-label="What to do">Run <code>scripts/serv_check.mjs</code> with the same text.</td></tr>
             <tr><td data-label="You see">Paid, unchecked: <code class="nw">SERV_API</code></td><td data-label="What it means">SERV could not be reached.</td><td data-label="What to do">Check the key, the credit balance and the network.</td></tr>
             <tr><td data-label="You see">"Tare refused to sign"</td><td data-label="What it means">The payment was outside the caps or not testnet pieUSD.</td><td data-label="What to do">Run <code>scripts/seller_probe.mjs</code> on the seller.</td></tr>
-            <tr><td data-label="You see">"Passport guard refused before paying"</td><td data-label="What it means">The seller's offer is not USDC on Base, or is above $0.02, or would pass Tare's total cap. Nothing was paid.</td><td data-label="What to do">Use a seller whose offer fits the caps. The caps are the owner's and cannot be raised from the environment.</td></tr>
+            <tr><td data-label="You see">"Passport guard refused before paying"</td><td data-label="What it means"><code>TARE_KPASS_NETWORK</code> or (on mainnet) <code>TARE_KPASS_SESSION</code> is not set, or an option in the seller's 402 is not native USDC with the exact scheme, or there is no USDC offer on Base, or an option is above $0.02, or it would pass the session's total cap. Nothing was paid.</td><td data-label="What to do">Set the variables, or use a seller whose offer fits. The caps are the owner's and cannot be raised from the environment.</td></tr>
             <tr><td data-label="You see">The first buy is slow or times out</td><td data-label="What it means">A free-tier seller was asleep.</td><td data-label="What to do">Open the seller's <code>/healthz</code> a minute before.</td></tr>
           </tbody>
         </table>
@@ -376,9 +381,6 @@ const receipt = await tareFetch(sellerUrl, { requestId, allowFeedHold });
     </div>
   </main>
   <div data-footer></div>
-  <script type="module">
-    import { mountLayout } from "/assets/layout.js";
-    mountLayout("app");
-  </script>
+  <script type="module" src="/assets/pages/docs.js"></script>
 </body>
 </html>

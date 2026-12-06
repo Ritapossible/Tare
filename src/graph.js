@@ -17,7 +17,7 @@
 
 import { buildUserMessage, TIME_WORDS } from "./prompt.js";
 import { parseClaims, ground } from "./serv.js";
-import { checkExplanation, explanationFacts } from "./explain.js";
+import { checkExplanation, explanationFacts, fieldNamer, scrubClaims, scrubMeasured } from "./explain.js";
 
 export const GRAPH_BASE_URL = "https://inference-api.openserv.ai/v1";
 export const GRAPH_ENV = { read: "TARE_GRAPH_READ", verify: "TARE_GRAPH_VERIFY", offer: "TARE_GRAPH_OFFER" };
@@ -25,10 +25,11 @@ export const GRAPH_NAMES = { read: "tare-read-claims", verify: "tare-verify-deli
 const GRAPH_ID = /^gr_[A-Za-z0-9]+$/;
 
 // { read, verify, offer, verifyVersion } from the environment; a missing or malformed id is null.
-// TARE_GRAPHS=0 turns every graph off. TARE_GRAPH_VERIFY_VERSION: 3 (every promise source, retry
-// loop; graphs/tare-verify-delivery.prompt.md) or 2 (note + advertisement only, the earlier graph).
+// TARE_GRAPHS=0 turns every graph off. TARE_GRAPH_VERIFY_VERSION: 3 (the default: every promise
+// source, retry loop; graphs/tare-verify-delivery.prompt.md) or 2 (the earlier graph: note +
+// advertisement only).
 export function graphIdsFromEnv(env = process.env) {
-  const verifyVersion = String(env.TARE_GRAPH_VERIFY_VERSION ?? "").trim() === "3" ? 3 : 2;
+  const verifyVersion = String(env.TARE_GRAPH_VERIFY_VERSION ?? "").trim() === "2" ? 2 : 3;
   if (String(env.TARE_GRAPHS ?? "").trim() === "0") return { read: null, verify: null, offer: null, verifyVersion };
   const id = (k) => {
     const v = String(env[k] ?? "").trim();
@@ -276,10 +277,13 @@ export function createGraphExtract({ graphId, apiKey, fetchImpl, fallback, sourc
 }
 
 // ---------- graph 2: verify the delivery ----------
-const promiseOf = (claims, measured) =>
+// A "unique" claim on records with no id at all is not checkable (check() notes it and skips it), so
+// the graph is told the same: unique null.
+const noIds = (m) => m && m.rows > 0 && m.unique_ids === 0 && m.duplicate_ids === 0;
+const promiseOfRaw = (claims, measured) =>
   claims && measured
     ? {
-        claims: { claimed_count: claims.claimed_count ?? null, unique: claims.unique ?? null, fields: claims.fields ?? null, no_nulls: claims.no_nulls ?? null, max_age_hours: claims.max_age_hours ?? null },
+        claims: { claimed_count: claims.claimed_count ?? null, unique: noIds(measured) ? null : claims.unique ?? null, fields: claims.fields ?? null, no_nulls: claims.no_nulls ?? null, max_age_hours: claims.max_age_hours ?? null },
         measured: {
           rows: measured.rows,
           unique_ids: measured.unique_ids,
@@ -295,6 +299,8 @@ const promiseOf = (claims, measured) =>
 // Version 3 sends every promise source; version 2 (the earlier graph) only the note and the 402.
 export function verifyInput(r, { version = 3 } = {}) {
   const shape_ok = !(r.failed ?? []).includes("shape");
+  const name = fieldNamer(); // seller-written field names never reach the graph's agent (audit S4)
+  const promiseOf = (c, m) => promiseOfRaw(scrubClaims(c, name), scrubMeasured(m, name));
   if (version === 2) {
     return {
       seller: r.origin,
@@ -404,7 +410,7 @@ export function createGraphOffer({ graphId, apiKey, fetchImpl, caps, spent = () 
     const list = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === "string").map((x) => x.slice(0, 200)).slice(0, 10) : []);
     const offer_check = { pay, units, reasons: list(o.reasons), contract_notes: list(o.contract_notes), agrees, guard: myPay ? "pay" : "refuse" };
     const notes = agrees ? [] : [`graph ${GRAPH_NAMES.offer} disagreed with the payment guard (graph: ${pay === null ? "no answer" : pay ? "pay" : "refuse"}; guard: ${myPay ? "pay" : `refuse, ${mine.reason}`}); the guard decides`];
-    const expectedPath = pay ? "pay" : "refuse";
+    const expectedPath = myPay ? "pay" : "refuse"; // the branch the guard's decision calls for
     if (typeof o.path === "string" && o.path !== expectedPath) notes.push(`graph ${GRAPH_NAMES.offer} took the ${o.path} branch, expected ${expectedPath}`);
     return { graph_run: runRecord(run, { path: typeof o.path === "string" ? o.path : null }), offer_check, notes };
   };

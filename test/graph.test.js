@@ -61,9 +61,10 @@ function buyer({ graphs, explain = null, serv = fakeServ(HONEST) }) {
 }
 
 test("graph ids come from TARE_GRAPH_READ / TARE_GRAPH_VERIFY; malformed ids and TARE_GRAPHS=0 turn them off", () => {
-  assert.deepEqual(graphIdsFromEnv({ TARE_GRAPH_READ: " gr_abc123 ", TARE_GRAPH_VERIFY: "gr_def456" }), { read: "gr_abc123", verify: "gr_def456", offer: null, verifyVersion: 2 });
+  assert.deepEqual(graphIdsFromEnv({ TARE_GRAPH_READ: " gr_abc123 ", TARE_GRAPH_VERIFY: "gr_def456" }), { read: "gr_abc123", verify: "gr_def456", offer: null, verifyVersion: 3 });
+  assert.equal(graphIdsFromEnv({ TARE_GRAPH_VERIFY: "gr_def456", TARE_GRAPH_VERIFY_VERSION: "2" }).verifyVersion, 2); // audit B4: v2 only on request
   assert.deepEqual(graphIdsFromEnv({ TARE_GRAPH_READ: "abc", TARE_GRAPH_VERIFY: "", TARE_GRAPH_OFFER: "gr_off1", TARE_GRAPH_VERIFY_VERSION: "3" }), { read: null, verify: null, offer: "gr_off1", verifyVersion: 3 });
-  assert.deepEqual(graphIdsFromEnv({ TARE_GRAPH_READ: "gr_abc", TARE_GRAPH_VERIFY: "gr_def", TARE_GRAPH_OFFER: "gr_x", TARE_GRAPHS: "0" }), { read: null, verify: null, offer: null, verifyVersion: 2 });
+  assert.deepEqual(graphIdsFromEnv({ TARE_GRAPH_READ: "gr_abc", TARE_GRAPH_VERIFY: "gr_def", TARE_GRAPH_OFFER: "gr_x", TARE_GRAPHS: "0" }), { read: null, verify: null, offer: null, verifyVersion: 3 });
 });
 
 test("a graph run is a Responses call: gr_ id as the model, JSON input in instructions, run id from the header", async () => {
@@ -235,7 +236,7 @@ test("graph card shows time and tokens per run and the totals, all escaped", () 
 // ---- verify graph v3: every promise source, the retry branch; v2 compatibility -----------------
 
 import { offerInput, createGraphOffer, graphScope } from "../src/graph.js";
-import { checkPassportChallenge, BASE_USDC, PASSPORT_CAPS } from "../src/kpass.js";
+import { checkPassportChallenge, BASE_USDC, PASSPORT_CAPS, MAINNET_USDC } from "../src/kpass.js";
 
 const WEATHER = JSON.stringify({ city: "Tokyo", days: [{ date: "2026-12-06", temp_max_c: 14 }, { date: "2026-12-07", temp_max_c: 15 }] });
 
@@ -298,20 +299,27 @@ test("verify v2 (the earlier graph) still gets its own input, and is compared on
 
 const OFFER = { scheme: "exact", network: BASE_USDC.network, asset: BASE_USDC.asset, amount: "10000", payTo: "0x" + "0".repeat(40) };
 const CHALLENGE = {
-  accepts: [OFFER, { scheme: "exact", network: "solana:x", asset: "EPj", amount: "10000" }],
+  accepts: [OFFER, { scheme: "exact", network: "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp", asset: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", amount: "10000" }],
   extensions: { bazaar: { info: { output: { example: { city: "Tokyo", days: [{ date: "2026-02-21", temp_max_c: 15.2 }] } } } } },
 };
 // The offer graph's steps, written straight from graphs/tare-check-offer.prompt.md.
 function specOffer(i) {
   const reasons = [];
   if (!i.offers.length) reasons.push("no payment options");
+  const net = (n) => (n === "base" ? "eip155:8453" : n);
+  const native = (o) => MAINNET_USDC.some((u) => u.network === net(o.network) && String(o.asset).toLowerCase() === u.asset.toLowerCase());
+  let max = null;
   for (const o of i.offers) {
+    if (o.scheme !== "exact" || !native(o)) reasons.push(`${o.scheme} on ${o.network} is not native USDC with the exact scheme`);
     if (typeof o.amount !== "string" || !/^\d+$/.test(o.amount)) reasons.push(`unreadable amount on ${o.network}`);
-    else if (BigInt(o.amount) > BigInt(i.caps.per_call_units)) reasons.push(`${o.amount} units on ${o.network} is above the per-call cap`);
+    else {
+      if (BigInt(o.amount) > BigInt(i.caps.per_call_units)) reasons.push(`${o.amount} units on ${o.network} is above the per-call cap`);
+      if (max === null || BigInt(o.amount) > max) max = BigInt(o.amount);
+    }
   }
-  const base = i.offers.find((o) => o.scheme === "exact" && (o.network === "eip155:8453" || o.network === "base") && o.asset.toLowerCase() === BASE_USDC.asset.toLowerCase());
+  const base = i.offers.find((o) => o.scheme === "exact" && net(o.network) === "eip155:8453" && o.asset.toLowerCase() === BASE_USDC.asset.toLowerCase());
   if (!base) reasons.push("no exact USDC offer on Base");
-  else if (/^\d+$/.test(base.amount ?? "") && BigInt(base.amount) > BigInt(i.caps.total_left_units)) reasons.push("above what is left of the total budget");
+  if (max !== null && max > BigInt(i.caps.total_left_units)) reasons.push("above what is left of the total budget");
   const pay = reasons.length === 0;
   const contract_notes = [];
   if (pay) {
@@ -321,7 +329,7 @@ function specOffer(i) {
       contract_notes.push(m ? `the order (${i.order_count}) matches the query ${m.name}=${m.value}` : `the order (${i.order_count}) is not a value in the query`);
     }
   }
-  return { pay, units: pay ? base.amount : null, reasons, contract_notes, path: pay ? "pay" : "refuse" };
+  return { pay, units: pay ? String(max) : null, reasons, contract_notes, path: pay ? "pay" : "refuse" };
 }
 const OFFER_ID = "gr_TESToffer0001";
 function offerGraph(fn, { spent = () => 0n } = {}) {
@@ -372,4 +380,23 @@ test("the offer graph runs before payment and lands on the receipt with its run"
   assert.equal(r.offer_check.agrees, true);
   assert.deepEqual(r.offer_check.contract_notes, ["the seller's own example omits required field wind_max_kmh", "the order (2) matches the query days=2"]);
   assert.equal(r.graph_runs[0].graph, "tare-check-offer");
+});
+
+test("offer graph spec agrees with the Passport guard on every case, including non-USDC options", async () => {
+  const SOL = { scheme: "exact", network: "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp", asset: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", amount: "10000" };
+  const cases = [
+    [OFFER],
+    [OFFER, SOL],
+    [OFFER, { ...SOL, amount: "15000" }], // units = the most any option may take
+    [OFFER, { ...OFFER, asset: "0xTESTnotUSDC" }], // a fake asset beside real USDC
+    [OFFER, { ...SOL, scheme: "upto" }],
+    [SOL], // no Base offer
+    [{ ...OFFER, amount: "30000" }],
+    [{ ...OFFER, amount: null }],
+  ];
+  for (const accepts of cases) {
+    const g = offerGraph(specOffer);
+    const o = await g.check({ url: "https://w.test/f", challenge: { accepts } });
+    assert.equal(o.offer_check.agrees, true, JSON.stringify(accepts));
+  }
 });

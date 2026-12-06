@@ -184,6 +184,16 @@ Rules, all evaluated, every failure recorded by name:
 | `schema:fields` | the seller's own API schema requires a field some record lacks |
 | `requested:count` | the buyer's order count differs from the number of records delivered |
 
+When `unique === true` but no record has an `id`, uniqueness cannot be measured: the claim is treated
+as `null` (not checked) and the receipt's `check_notes` says "unique not checked: no record has an
+id". A claim that cannot be measured is never counted as kept.
+
+The API schema is found for the request path exactly, then for a templated path (`/forecast/{city}`),
+each with and without the base path of the document's `servers`. Only identifier-like field names
+(`[A-Za-z0-9_.-]{1,64}`, at most 50) are used. If the delivery note cannot be read (SERV down), the
+schema and order promises are still checked: a failure is a dispute; otherwise the receipt is
+`paid_unchecked`.
+
 Verdict:
 
 - any failure ⇒ `dispute`
@@ -239,13 +249,22 @@ Two interchangeable rails behind the same interface (`execute(url, { idempotency
 status, body, settlement hash), chosen by `TARE_PAYMENT_RAIL`:
 
 - **`kpass`** (default): Kite Passport, `kpass session execute …` inside a session the owner approved
-  with a passkey (`TARE_KPASS_SESSION`). Live Passport settles USDC on Base. **The guard**
-  (`checkPassportChallenge()` in `src/kpass.js`), before kpass runs: an unpaid GET reads the 402;
-  every offer must be ≤ 20000 units ($0.02), one must be scheme `exact`, network `eip155:8453`, asset
-  `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`, and Tare's lifetime Passport ledger plus this amount
-  must stay ≤ 150000 units ($0.15). `TARE_PASSPORT_MAX_PER_CALL` / `TARE_PASSPORT_MAX_TOTAL` can only
-  lower the caps; the total never goes above $0.30. The amount is reserved in the ledger before
-  paying (can over-count, never under-count). Kite enforces the session's own caps as a second line.
+  with a passkey (`TARE_KPASS_SESSION`). Live Passport settles USDC on Base. `TARE_KPASS_NETWORK`
+  picks the guard profile and has no default: unset, the rail refuses every payment. `mainnet`
+  needs `TARE_KPASS_SESSION` (pinned with `--session-id`, so the account allowance is never used);
+  `kite-testnet` allows only testnet pieUSD (0.05 per call, 1 per session). **The guard**
+  (`checkPassportChallenge()` in `src/kpass.js`), before kpass runs: an unpaid GET reads the 402
+  (no redirects, ≤ 64 KB); *every* option must be scheme `exact` in native USDC on a known network
+  (Base, Solana, Ethereum, Optimism, Polygon, Arbitrum, Avalanche) with a readable amount ≤ 20000
+  units ($0.02); one must be USDC on Base (`eip155:8453`, `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`);
+  and the ledger *for this session* plus the largest option must stay ≤ 150000 units ($0.15).
+  `TARE_PASSPORT_MAX_PER_CALL` / `TARE_PASSPORT_MAX_TOTAL` can only lower the caps; the total never
+  goes above $0.30. The amount is reserved before paying (can over-count, never under-count). **After
+  paying**, Tare reconciles kpass's report with the approved offer: network among the offers, asset,
+  amount ≤ approved (a larger amount is added to the ledger), the pinned session, no allowance use.
+  Any mismatch is written to `payment_notes` and holds the seller (`reason: payment_mismatch`). A
+  nonzero exit whose error code is not a known pre-payment refusal leaves the outcome unknown
+  (`pending`). Kite enforces the session's own caps as a second line.
 - **`x402-direct`**: Tare signs the standard x402 `exact` payment (EIP-3009) with a testnet-only key
   (`data/x402-testnet.key`, 0600, gitignored); the seller's middleware verifies it and the Pieverse
   facilitator settles on Kite testnet. Nothing is signed unless the requirement is Kite testnet
@@ -320,6 +339,7 @@ Live (Base mainnet, kpass 6.13.13). The owner opens the approval link and approv
 
 ```
 kpass sandbox off
+export TARE_KPASS_NETWORK=mainnet
 kpass agent:register --type claude
 kpass session create --separate --preview --price 0.01 --delegation \
   '{"task":{"summary":"tare paid data check"},"payment_policy":{"max_amount_per_tx":"0.02","max_total_amount":"0.15","ttl_seconds":7200}}'
@@ -332,6 +352,7 @@ Testnet (as used for the demo sellers, kpass 6.13.1):
 
 ```
 kpass sandbox on
+export TARE_KPASS_NETWORK=kite-testnet
 kpass wallet address
 kpass agent register --type service-tester
 kpass session create --separate --task-summary "tare receipt check" \

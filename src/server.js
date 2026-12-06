@@ -25,6 +25,9 @@ const MIME = {
 
 const REQUEST_ID = /^[A-Za-z0-9_-]{1,100}$/;
 
+// The same policy as web/vercel.json: scripts only from this origin (no inline script), no framing.
+export const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+
 function send(res, status, body, headers = {}) {
   const isJson = typeof body !== "string" && !Buffer.isBuffer(body);
   res.writeHead(status, {
@@ -119,11 +122,12 @@ export function createApp({ tare, sellers, webRoot }) {
       const file = await resolveStatic(root, url.pathname);
       if (!file) {
         const notFound = await resolveStatic(root, "/404.html");
-        return send(res, 404, notFound ? await readFile(notFound) : "not found", { "content-type": MIME[".html"] });
+        return send(res, 404, notFound ? await readFile(notFound) : "not found", { "content-type": MIME[".html"], "x-frame-options": "DENY", "content-security-policy": CSP });
       }
       return send(res, 200, await readFile(file), {
         "content-type": MIME[extname(file)] ?? "application/octet-stream",
         "x-frame-options": "DENY",
+        "content-security-policy": CSP,
       });
     } catch (err) {
       return send(res, err.status ?? 500, { error: err.status ? err.message : "internal error" });

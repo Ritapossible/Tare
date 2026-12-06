@@ -157,9 +157,17 @@ pass fakes that record calls. This is how tests prove "kpass not called" without
   "blocklist": { "https://seller-a.example": { "receipt_id": "rcpt_…", "reason": "dispute", "at": "…" } },
   "idempotency": { "https://seller-a.example|…": "rcpt_…" },
   "kpass_calls": 1,
+  "passport_sessions": { "mainnet|agent_session_…": "10000" },
   "passport_spent_units": "10000"
 }
 ```
+
+`passport_sessions` is the spending ledger per Passport session (the guard's total cap applies to
+it); `passport_spent_units` is the lifetime mainnet total, kept for the record. Both survive
+`reset.mjs`. A buy holds `data/store.json.lock` (`src/lock.js`, exclusive create with the owner's pid;
+a lock whose process is gone is taken over), so two processes never read the same totals and both
+pay. The whole store is rewritten (temp file + rename) on each update: a few KB per receipt, fine for
+the hundreds of buys an operator makes; past ~10,000 receipts it should move to an append-only log.
 
 `data/` is gitignored.
 

@@ -38,19 +38,47 @@ const RULE_TEXT = {
   fresh: "time window",
 };
 
+// Field names in model facts. A name that is not identifier-like (it came from seller text) is
+// replaced by a neutral letter label, the same label everywhere in one set of facts (audit S4).
+const SAFE_NAME = /^[A-Za-z0-9_.-]{1,64}$/;
+export function fieldNamer() {
+  const map = new Map();
+  const label = (i) => `unnamed field ${String.fromCharCode(65 + (i % 26))}${i >= 26 ? String.fromCharCode(65 + Math.floor(i / 26) - 1) : ""}`;
+  return (name) => {
+    const n = String(name);
+    if (SAFE_NAME.test(n)) return n;
+    if (!map.has(n)) map.set(n, label(map.size));
+    return map.get(n);
+  };
+}
+export function scrubClaims(c, name) {
+  if (!c || !Array.isArray(c.fields)) return c;
+  return { ...c, fields: c.fields.map(name) };
+}
+export function scrubMeasured(m, name) {
+  if (!m || typeof m !== "object") return m;
+  const keys = (o) => (o && typeof o === "object" ? Object.fromEntries(Object.entries(o).map(([k, v]) => [name(k), v])) : o);
+  return { ...m, ...(m.rows_missing_field ? { rows_missing_field: keys(m.rows_missing_field) } : {}), ...(m.empty_values ? { empty_values: keys(m.empty_values) } : {}) };
+}
+
 // Facts for the explanation, from the receipt only (code-measured or already-grounded claims).
 export function explanationFacts(r) {
-  const claims = (c) => c && Object.fromEntries(Object.entries(c).filter(([, v]) => v !== null && v !== undefined));
+  const name = fieldNamer();
+  const claims = (c0) => {
+    const c = scrubClaims(c0, name);
+    return c && Object.fromEntries(Object.entries(c).filter(([, v]) => v !== null && v !== undefined));
+  };
+  const measured = (m) => scrubMeasured(m, name);
   const failed = r.failed ?? [];
   return {
     verdict: r.status,
     seller: r.origin,
     delivery_note_claims: claims(r.claims) ?? null,
     advertisement_claims: claims(r.advertised_claims) ?? null,
-    measured: r.details ?? { rows: r.count ?? null, unique_ids: r.unique_count ?? null },
-    measured_against_advertisement: r.advertised_details ?? null,
-    ...(r.schema_claims ? { api_schema_claims: claims(r.schema_claims), measured_against_api_schema: r.schema_details ?? null } : {}),
-    ...(r.requested_claims ? { buyer_order: claims(r.requested_claims), measured_against_order: r.requested_details ?? null } : {}),
+    measured: measured(r.details) ?? { rows: r.count ?? null, unique_ids: r.unique_count ?? null },
+    measured_against_advertisement: measured(r.advertised_details) ?? null,
+    ...(r.schema_claims ? { api_schema_claims: claims(r.schema_claims), measured_against_api_schema: measured(r.schema_details) ?? null } : {}),
+    ...(r.requested_claims ? { buyer_order: claims(r.requested_claims), measured_against_order: measured(r.requested_details) ?? null } : {}),
     failed_checks: failed.map((f) => {
       const [src, rule] = f.includes(":") ? f.split(":") : ["note", f];
       return `${SOURCE_TEXT[src] ?? src}: ${RULE_TEXT[rule] ?? rule}`;

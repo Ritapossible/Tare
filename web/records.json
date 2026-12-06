@@ -1,7 +1,7 @@
 {
   "version": 1,
   "publisher": "tare",
-  "generated_at": "2026-12-06T20:30:36.937Z",
+  "generated_at": "2026-12-06T21:46:31.481Z",
   "records": [
     {
       "origin": "https://tare-seller-a.onrender.com",
@@ -36,6 +36,9 @@
         "body_sha256": "22df2684da4982bfe1d30996b26ad181c7327de03e21dca7848a3fc0c11bc2b2",
         "prompt_sha256": "7b5d603d7c140d3cf34afc3b525cac2e7ddb4bd001a092f26fa28c89437bec86",
         "payment_rail": "x402-direct",
+        "payment_network": null,
+        "schema_claims": null,
+        "requested_claims": null,
         "promise": "Delivered one thousand two hundred forty unique records, fields id and ts, no nulls.",
         "advertised": "Export of 1,240 records, fields id, ts and score.",
         "explanation": "The delivery note promised 1240 unique ids, but the delivered data has 860 unique ids across 1240 rows. It also promised no empty values, but ts is empty in 40 rows. Against the advertisement, the promised field score is missing in 1240 rows.",
@@ -77,6 +80,9 @@
         "body_sha256": "1adba78eabc8674fefa588b0654b4b23a821b79d6199de364e805c48a0fa6493",
         "prompt_sha256": "7b5d603d7c140d3cf34afc3b525cac2e7ddb4bd001a092f26fa28c89437bec86",
         "payment_rail": "x402-direct",
+        "payment_network": null,
+        "schema_claims": null,
+        "requested_claims": null,
         "promise": "Delivered two hundred records, fields id and ts, no nulls.",
         "advertised": "200 records.",
         "explanation": null,
@@ -109,6 +115,30 @@
         "body_sha256": "c17bc8d93072d43b1f3823076fec1cd081a089e04959ce7debf3f3a9fdabbd33",
         "prompt_sha256": "7b5d603d7c140d3cf34afc3b525cac2e7ddb4bd001a092f26fa28c89437bec86",
         "payment_rail": "kpass",
+        "payment_network": "eip155:8453",
+        "schema_claims": {
+          "claimed_count": null,
+          "unique": null,
+          "fields": [
+            "date",
+            "condition",
+            "weather_code",
+            "temp_max_c",
+            "temp_min_c",
+            "precipitation_mm",
+            "precipitation_probability_pct",
+            "wind_max_kmh"
+          ],
+          "no_nulls": null,
+          "max_age_hours": null
+        },
+        "requested_claims": {
+          "claimed_count": 3,
+          "unique": null,
+          "fields": null,
+          "no_nulls": null,
+          "max_age_hours": null
+        },
         "promise": null,
         "advertised": "Daily weather forecast (1-7 days) by city name — max/min temperature, precipitation amount and probability, peak wind speed per day. Automatic geocoding from city name to coordinates. Structured JSON ready for immediate use in agent workflows. No API keys, no coordinate lookups, no setup needed. Accepts USDC payments on Base and Solana",
         "explanation": null,
@@ -127,7 +157,7 @@
     "scheme": "tare-feed-eip191-sha256-v1",
     "signer": "0x9C81aD8f2B0e3Ff97604F4a3CFCbd6771Df89485",
     "did": null,
-    "digest": "ea7ba9e48dfff684202fe3784a63c0da7c33db09624260d5ed35c8ffdfd9cde4",
-    "value": "0xf8ee9b43b5bc863d73300131b4df538d92ee7cff13e90efec60c6bff86a887dd0fb78967f6f8c4fdaea302fc822876dd8128af6f6c2a8f07ee6346c4c3f95dbc1b"
+    "digest": "451ee81316bfc5ed6cdf0af6b96efd3e678a7564d25761eac019ec63c68d75b3",
+    "value": "0xfc658c94d1b2d44738d01912ffefa55a0087b412df3fb56c536ff301594b10170d4639fdac9f58651c1964639c7cf696c164d1d66284a1b3cbe1de8a3197e96b1b"
   }
 }

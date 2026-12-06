@@ -14,6 +14,7 @@ import { x402Client, wrapFetchWithPayment } from "@x402/fetch";
 import { ExactEvmScheme } from "@x402/evm";
 import { privateKeyToAccount } from "viem/accounts";
 import { decodePaymentResponse } from "./kpass.js";
+import { readBytes, LIMITS } from "./http.js";
 
 export const KITE_TESTNET = {
   network: "eip155:2368",
@@ -70,8 +71,9 @@ export function createX402Direct({ privateKey, ledger, caps = DEFAULT_CAPS, fetc
     ledger.add(pending);
   });
 
-  // Every request (the unpaid probe and the signed retry) gets its own timeout.
-  const timedFetch = (input, init = {}) => fetchImpl(input, { ...init, signal: AbortSignal.timeout(timeoutMs) });
+  // Every request (the unpaid probe and the signed retry) gets its own timeout, and never follows a
+  // redirect: a signed payment header must not be carried to another host (audit S6).
+  const timedFetch = (input, init = {}) => fetchImpl(input, { ...init, redirect: "manual", signal: AbortSignal.timeout(timeoutMs) });
   const payFetch = wrapFetchWithPayment(timedFetch, client);
 
   return {
@@ -80,10 +82,16 @@ export function createX402Direct({ privateKey, ledger, caps = DEFAULT_CAPS, fetc
       pending = 0n;
       signed = false;
       let res, bodyBytes;
+      let bodyTooLarge = false;
       try {
         res = await payFetch(url, { method: "GET" });
-        bodyBytes = Buffer.from(await res.arrayBuffer()); // exact bytes, for the evidence hash
-
+        try {
+          bodyBytes = await readBytes(res, LIMITS.delivery, "the delivery"); // exact bytes, for the evidence hash
+        } catch (err) {
+          if (err?.code !== "TOO_LARGE") throw err;
+          bodyTooLarge = true; // paid, but more than Tare reads: judged as an unreadable delivery
+          bodyBytes = Buffer.alloc(0);
+        }
       } catch (err) {
         // After signing, a timeout or network error leaves the settlement unknown.
         if (signed) throw Object.assign(err instanceof Error ? err : new Error(String(err)), { outcome: "unknown" });
@@ -93,7 +101,7 @@ export function createX402Direct({ privateKey, ledger, caps = DEFAULT_CAPS, fetc
       const paymentHash = decodePaymentResponse(header);
       const bodyText = bodyBytes.toString("utf8");
       const raw = JSON.stringify({ rail: "x402-direct", status: res.status, payment_response: header, body_bytes: bodyBytes.length });
-      return { status: res.status, bodyText, bodyBytes, paymentHash, network: KITE_TESTNET.network, raw };
+      return { status: res.status, bodyText: bodyTooLarge ? null : bodyText, bodyBytes, paymentHash, network: KITE_TESTNET.network, raw, ...(bodyTooLarge ? { bodyTooLarge: true } : {}) };
     },
   };
 }

@@ -24,6 +24,11 @@ function evidence(r) {
     body_sha256: r.body_sha256 ?? null,
     prompt_sha256: r.prompt_sha256 ?? null,
     payment_rail: r.payment_rail ?? null,
+    payment_network: typeof r.payment_network === "string" ? r.payment_network : null,
+    ...(r.payment_mismatch ? { payment_mismatch: true, payment_notes: r.payment_notes ?? [] } : {}),
+    // Promises code read itself (no model): the seller's API schema and the operator's order.
+    schema_claims: r.schema_claims ?? null,
+    requested_claims: r.requested_claims ?? null,
     promise: r.promise ?? null,
     advertised: r.advertised ?? null,
     explanation: r.explanation ?? null,

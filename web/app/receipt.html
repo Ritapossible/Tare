@@ -19,11 +19,6 @@
     <div class="wrap app-main" data-root aria-live="polite"><p class="dim">Loading…</p></div>
   </main>
   <div data-footer></div>
-  <script type="module">
-    import { mountLayout } from "/assets/layout.js";
-    import { mountReceipt } from "/assets/console.js";
-    mountLayout("app");
-    mountReceipt(document.querySelector("[data-root]"));
-  </script>
+  <script type="module" src="/assets/pages/receipt.js"></script>
 </body>
 </html>

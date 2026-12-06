@@ -122,7 +122,7 @@ test("readAdvertisement returns the 402 resource description", async () => {
 
 test("readAdvertisement notes every way a 402 can lack a description", async () => {
   assert.match((await readAdvertisement("u", { fetchImpl: async () => resp(200) })).note, /HTTP 200/);
-  assert.match((await readAdvertisement("u", { fetchImpl: async () => resp(402) })).note, /without a PAYMENT-REQUIRED/);
+  assert.match((await readAdvertisement("u", { fetchImpl: async () => new Response("not json", { status: 402 }) })).note, /without a readable payment challenge/);
   assert.match((await readAdvertisement("u", { fetchImpl: async () => resp(402, { "PAYMENT-REQUIRED": "%%%" }) })).note, /not base64 JSON/);
   assert.match((await readAdvertisement("u", { fetchImpl: async () => resp(402, { "PAYMENT-REQUIRED": b64({ resource: {} }) }) })).note, /no description/);
 });

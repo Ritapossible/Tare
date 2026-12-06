@@ -119,34 +119,39 @@ export function createBuyer(deps) {
       }
     }
 
-    // 3c. The seller's advertisement: the description in its 402 payment request, read with an
-    //     unpaid request before any money moves. Problems are noted, never fatal.
+    // 3c. Unpaid reads, in parallel (audit P2): the seller's 402 advertisement (its description and
+    //     the decoded offer), its published API schema, and its identity in Kite's directory. Each is
+    //     evidence: a problem is noted, never fatal.
+    const [adR, schemaR, idR] = await Promise.allSettled([
+      readAdvertisement ? readAdvertisement(url) : null,
+      readApiSchema ? readApiSchema(url) : null,
+      findIdentity ? findIdentity(origin) : null,
+    ]);
     let challenge = null;
     if (readAdvertisement) {
-      try {
-        const ad = await readAdvertisement(url);
-        base.advertised = ad?.description ?? null;
-        challenge = ad?.challenge ?? null;
-        if (ad?.note) base.ad_notes.push(ad.note);
-      } catch (err) {
-        base.ad_notes.push(`advertisement unavailable: ${err?.message ?? err}`);
-      }
+      if (adR.status === "fulfilled") {
+        base.advertised = adR.value?.description ?? null;
+        challenge = adR.value?.challenge ?? null;
+        if (adR.value?.note) base.ad_notes.push(adR.value.note);
+      } else base.ad_notes.push(`advertisement unavailable: ${adR.reason?.message ?? adR.reason}`);
     }
-
-    // 3c2. The seller's own API schema (unpaid read of /openapi.json), if it publishes one.
     let apiSchema = null;
     if (readApiSchema) {
-      try {
-        apiSchema = await readApiSchema(url);
+      if (schemaR.status === "fulfilled") {
+        apiSchema = schemaR.value;
         base.api_schema_url = apiSchema?.doc ? apiSchema.url : null;
         if (apiSchema?.note) base.schema_notes.push(apiSchema.note);
-      } catch (err) {
-        base.schema_notes.push(`API schema not read: ${err?.message ?? err}`);
-      }
+      } else base.schema_notes.push(`API schema not read: ${schemaR.reason?.message ?? schemaR.reason}`);
+    }
+    if (findIdentity) {
+      if (idR.status === "fulfilled") {
+        base.seller_identity = idR.value ?? null;
+        if (!base.seller_identity) base.identity_notes.push("this seller origin is not registered as an agent in Kite Passport's directory");
+      } else base.identity_notes.push(`Kite directory not read: ${idR.reason?.message ?? idR.reason}`);
     }
 
-    // 3c3. The offer graph: the 402 offer and the seller's own contract, checked before payment by a
-    //      code-only graph and compared with the payment guard. Evidence only: the guard decides.
+    // 3d. The offer graph: the 402 offer and the seller's own contract, checked before payment by a
+    //     code-only graph and compared with the payment guard. Evidence only: the guard decides.
     if (checkOffer && challenge) {
       let schemaFields = null;
       if (apiSchema?.doc) {
@@ -159,14 +164,14 @@ export function createBuyer(deps) {
       base.graph_notes = [...base.graph_notes, ...o.notes];
     }
 
-    // 3d. Seller identity: is this origin a registered agent in Kite Passport's directory?
-    //     Evidence only; it never blocks or allows a buy.
-    if (findIdentity) {
+    // 3e. The payment guard (Passport rail): decides on the same 402 before anything is recorded as a
+    //     payment attempt. A refusal is final and nothing is paid.
+    let prepared = null;
+    if (typeof kpass.prepare === "function") {
       try {
-        base.seller_identity = await findIdentity(origin);
-        if (!base.seller_identity) base.identity_notes.push("this seller origin is not registered as an agent in Kite Passport's directory");
+        prepared = await kpass.prepare(url, { challenge });
       } catch (err) {
-        base.identity_notes.push(`Kite directory not read: ${err?.message ?? err}`);
+        return store.put({ ...base, status: "failed", error: `payment: ${err?.message ?? err}` });
       }
     }
 
@@ -179,7 +184,7 @@ export function createBuyer(deps) {
     let paid;
     try {
       // Scoped to origin + request id (the same id on two sellers must never share a payment key).
-      paid = await kpass.execute(url, { idempotencyKey: paymentKey(idempotency_key) });
+      paid = await kpass.execute(url, { idempotencyKey: paymentKey(idempotency_key), ...(prepared ? { prepared } : {}) });
     } catch (err) {
       if (err?.outcome === "unknown") {
         // We cannot tell whether money moved. Stay pending: the origin is refused until a human
@@ -188,87 +193,36 @@ export function createBuyer(deps) {
       }
       return finish({ status: "failed", error: `payment: ${err?.message ?? err}` });
     }
+    // What the rail says it paid. A difference from the offer the guard approved holds the seller.
+    if (paid.paymentNotes?.length || paid.amountUnits) {
+      finish({ payment_notes: paid.paymentNotes ?? [], ...(paid.paymentMismatch ? { payment_mismatch: true } : {}), payment_amount_units: typeof paid.amountUnits === "string" ? paid.amountUnits : null });
+    }
+    if (paid.paymentMismatch) store.block(origin, { receipt_id: receipt.id, reason: "payment_mismatch", at: now() });
+
+    let result;
     if (paid.status !== 200 && paid.paymentHash) {
       // Settled, but the seller did not deliver. Keep the real hash; nothing usable was delivered.
       finish({ tx_hash: paid.paymentHash, payment_network: paid.network ?? null, body_sha256: bodyHash(paid), ...bodyNotes(paid), error: `seller returned HTTP ${paid.status} after settlement` });
-      const r = shapeFailure();
-      finish({ status: r.verdict, count: r.count, unique_count: r.unique_count, failed: r.failed });
-      store.block(origin, { receipt_id: receipt.id, reason: r.verdict, at: now() });
-      return receipt;
-    }
-    if (paid.status !== 200) {
+      result = shapeFailure();
+    } else if (paid.status !== 200) {
       return finish({ status: "failed", error: `payment returned HTTP ${paid.status}` });
-    }
-    if (!paid.paymentHash) {
+    } else if (!paid.paymentHash) {
       // Never invent a hash. Without one we do not judge the delivery.
       return finish({ status: "paid_unverified", error: "no PAYMENT-RESPONSE hash returned" });
-    }
-    const bodyText = paid.bodyText ?? "";
-    finish({ tx_hash: paid.paymentHash, payment_network: paid.network ?? null, body_sha256: bodyHash(paid), ...bodyNotes(paid) });
-
-    // 6. Find the records. Tare's demo sellers send {prose, rows}; a real seller sends its API's JSON.
-    const body = parseDelivery(bodyText);
-    let result;
-    if (!body) {
-      result = shapeFailure();
     } else {
-      finish({ delivery_kind: body.kind, records_path: body.path.join(".") });
-      const at = Date.parse(receipt.created_at);
-      const nowMs = Number.isFinite(at) ? at : Date.now();
-
-      // 6a. The delivery note (prose only), read by SERV. Real sellers send no note.
-      let claims = null;
-      if (body.kind === "tare") {
-        let servNotes, graphRun;
-        try {
-          ({ claims, notes: servNotes, graph_run: graphRun } = await extract(body.prose, { source: "delivery_note" }));
-        } catch (err) {
-          return finish({ status: "paid_unchecked", error: `${err.code ?? "SERV_ERROR"}: ${err.message}` });
-        }
-        finish({ claims, promise: body.prose, serv_notes: servNotes ?? [], ...(graphRun ? { graph_runs: [...receipt.graph_runs, graphRun] } : {}) });
+      finish({ tx_hash: paid.paymentHash, payment_network: paid.network ?? null, body_sha256: bodyHash(paid), ...bodyNotes(paid) });
+      if (paid.bodyTooLarge) finish({ error: "the delivery was larger than Tare reads" });
+      // 6. Find the records. Tare's demo sellers send {prose, rows}; a real seller sends its API's JSON.
+      const body = paid.bodyTooLarge ? null : parseDelivery(paid.bodyText ?? "");
+      if (!body) {
+        result = shapeFailure();
+      } else {
+        const r = await judge(body);
+        if (r.unchecked) return finish({ status: "paid_unchecked", error: r.unchecked });
+        result = r.result;
       }
-      // 7. Code decides. Every promise is checked against the same rows.
-      result = check(body.rows, claims ?? NO_CLAIMS, { now: nowMs });
-
-      const others = []; // [prefix, claims, details key]
-      // 7a. The 402 advertisement, made before payment.
-      if (receipt.advertised) {
-        let adClaims = null;
-        try {
-          let adRun;
-          ({ claims: adClaims, graph_run: adRun } = await extract(receipt.advertised, { source: "advertisement" }));
-          if (adRun) finish({ graph_runs: [...receipt.graph_runs, adRun] });
-        } catch (err) {
-          finish({ ad_notes: [...receipt.ad_notes, `advertisement not read: ${err.code ?? "SERV_ERROR"}: ${err.message}`] });
-        }
-        if (adClaims) {
-          finish({ advertised_claims: adClaims });
-          others.push(["advertised", adClaims, "advertised_details"]);
-        }
-      }
-      // 7b. The seller's own API schema: the fields each record must carry, read by code.
-      if (apiSchema?.doc) {
-        const fields = requiredFields(apiSchema.doc, apiSchema.schema, body.path);
-        if (fields) {
-          const schemaClaims = { ...NO_CLAIMS, fields };
-          finish({ schema_claims: schemaClaims });
-          others.push(["schema", schemaClaims, "schema_details"]);
-        } else {
-          finish({ schema_notes: [...(receipt.schema_notes ?? []), "the seller's API schema names no required fields for these records"] });
-        }
-      }
-      // 7c. The buyer's order, stated by the operator (e.g. days=3 → 3 records).
-      if (receipt.requested_claims) others.push(["requested", receipt.requested_claims, "requested_details"]);
-
-      let failed = [...result.failed];
-      for (const [prefix, c, key] of others) {
-        const r2 = check(body.rows, c, { now: nowMs });
-        finish({ [key]: r2.details });
-        failed = [...failed, ...r2.failed.map((f) => `${prefix}:${f}`)];
-      }
-      const anyCount = [claims, ...others.map((o) => o[1])].some((c) => c && c.claimed_count !== null && c.claimed_count !== undefined);
-      result = { ...result, failed, verdict: failed.length ? "dispute" : anyCount ? "clean" : "unverifiable" };
     }
+
     finish({
       status: result.verdict,
       count: result.count,
@@ -276,12 +230,13 @@ export function createBuyer(deps) {
       oldest_age_hours: result.oldest_age_hours ?? null,
       failed: result.failed,
       details: result.details ?? null,
+      ...(result.notes?.length ? { check_notes: result.notes } : {}),
     });
 
     const held = result.verdict === "dispute" || result.verdict === "unverifiable";
     if (held) store.block(origin, { receipt_id: receipt.id, reason: result.verdict, at: now() });
 
-    // 7c. The verify graph (SERV Graph Sharding) runs the same checks on the same measured numbers.
+    // 7d. The verify graph (SERV Graph Sharding) runs the same checks on the same measured numbers.
     //     The verdict and the hold above are already final: a disagreement is recorded, never applied.
     let graphExplanation = null;
     if (verifyGraph) {
@@ -315,6 +270,75 @@ export function createBuyer(deps) {
       }
     }
     return receipt;
+
+    // 6-7. Every promise checked against the same records. → { result } or { unchecked: error }.
+    async function judge(body) {
+      finish({ delivery_kind: body.kind, records_path: body.path.join(".") });
+      const at = Date.parse(receipt.created_at);
+      const nowMs = Number.isFinite(at) ? at : Date.now();
+
+      // 6a. The delivery note (prose only), read by SERV. Real sellers send no note. If SERV cannot
+      //     read it, the promises code reads itself (schema, order) are still checked (audit B3).
+      let claims = null;
+      let noteError = null;
+      if (body.kind === "tare") {
+        let servNotes, graphRun;
+        try {
+          ({ claims, notes: servNotes, graph_run: graphRun } = await extract(body.prose, { source: "delivery_note" }));
+          finish({ claims, promise: body.prose, serv_notes: servNotes ?? [], ...(graphRun ? { graph_runs: [...receipt.graph_runs, graphRun] } : {}) });
+        } catch (err) {
+          noteError = `${err.code ?? "SERV_ERROR"}: ${err.message}`;
+          finish({ promise: body.prose, serv_notes: [...(receipt.serv_notes ?? []), `delivery note not read: ${noteError}`] });
+        }
+      }
+      // 7. Code decides.
+      let result = check(body.rows, claims ?? NO_CLAIMS, { now: nowMs });
+
+      const others = []; // [prefix, claims, details key]
+      // 7a. The 402 advertisement, made before payment.
+      if (receipt.advertised) {
+        let adClaims = null;
+        try {
+          let adRun;
+          ({ claims: adClaims, graph_run: adRun } = await extract(receipt.advertised, { source: "advertisement" }));
+          if (adRun) finish({ graph_runs: [...receipt.graph_runs, adRun] });
+        } catch (err) {
+          finish({ ad_notes: [...receipt.ad_notes, `advertisement not read: ${err.code ?? "SERV_ERROR"}: ${err.message}`] });
+        }
+        if (adClaims) {
+          finish({ advertised_claims: adClaims });
+          others.push(["advertised", adClaims, "advertised_details"]);
+        }
+      }
+      // 7b. The seller's own API schema: the fields each record must carry, read by code.
+      if (apiSchema?.doc) {
+        const fields = requiredFields(apiSchema.doc, apiSchema.schema, body.path);
+        if (fields) {
+          const schemaClaims = { ...NO_CLAIMS, fields };
+          finish({ schema_claims: schemaClaims });
+          others.push(["schema", schemaClaims, "schema_details"]);
+        } else {
+          finish({ schema_notes: [...(receipt.schema_notes ?? []), "the seller's API schema names no usable required fields for these records"] });
+        }
+      }
+      // 7c. The buyer's order, stated by the operator (e.g. days=3 → 3 records).
+      if (receipt.requested_claims) others.push(["requested", receipt.requested_claims, "requested_details"]);
+
+      let failed = noteError ? [] : [...result.failed];
+      const notes = noteError ? [] : [...(result.notes ?? [])];
+      for (const [prefix, c, key] of others) {
+        const r2 = check(body.rows, c, { now: nowMs });
+        finish({ [key]: r2.details });
+        failed = [...failed, ...r2.failed.map((f) => `${prefix}:${f}`)];
+        for (const n of r2.notes ?? []) notes.push(`${prefix}: ${n}`);
+      }
+      // A note SERV could not read is not the seller's failure: without another broken promise the
+      // delivery stays unchecked and the seller is not held.
+      if (noteError && !failed.length) return { unchecked: noteError };
+      const anyCount = [claims, ...others.map((o) => o[1])].some((c) => c && c.claimed_count !== null && c.claimed_count !== undefined);
+      result = { ...result, failed, notes, verdict: failed.length ? "dispute" : anyCount ? "clean" : "unverifiable" };
+      return { result };
+    }
   }
 
   return { buy };

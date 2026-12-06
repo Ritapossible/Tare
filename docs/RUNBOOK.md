@@ -23,6 +23,7 @@ Kite Passport on Base (real USDC; you approve with your passkey, Tare never does
 
 ```
 kpass sandbox off
+export TARE_KPASS_NETWORK=mainnet                  # required; unset refuses every Passport payment
 kpass agent:register --type claude                 # once
 kpass session create --separate --preview --price 0.01 --delegation \
   '{"task":{"summary":"tare paid data check"},"payment_policy":{"max_amount_per_tx":"0.02","max_total_amount":"0.15","ttl_seconds":7200}}'
@@ -97,6 +98,7 @@ Then:
 ```
 kpass --version
 kpass sandbox on
+export TARE_KPASS_NETWORK=kite-testnet
 kpass wallet address
 kpass faucet drop --recipient <address from above> --token pieUSD
 # kpass 6.13.1: the production faucet is disabled. What worked on 10 Nov: a separate account on the

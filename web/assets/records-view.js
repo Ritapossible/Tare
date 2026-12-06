@@ -1,6 +1,6 @@
 // "Check a seller": pure lookup + rendering over a published records feed (no DOM). Everything from
 // a feed is escaped: a feed is data published by someone else.
-import { esc, statusChip, failedTags, txCell, formatTime } from "./render.js";
+import { esc, statusChip, failedTags, txCell, formatTime, networkLabel } from "./render.js";
 
 // Accepts a seller URL or bare host. Returns { origin } or { error }.
 export function normalizeSeller(input) {
@@ -45,6 +45,10 @@ function evidenceHTML(e) {
     ${e.failed?.length ? `<div class="rcard-failed">${failedTags(e.failed)}</div>` : ""}
     <dl class="facts">
       <div><dt>Settlement tx hash</dt><dd>${txCell(e.tx_hash, e.status)}</dd></div>
+      <div><dt>Paid on</dt><dd>${esc(networkLabel({ payment_network: e.payment_network, payment_rail: e.payment_rail }))}</dd></div>
+      ${e.schema_claims?.fields?.length ? `<div><dt>API schema fields</dt><dd>${e.schema_claims.fields.map((f) => `<code>${esc(f)}</code>`).join(" ")}</dd></div>` : ""}
+      ${Number.isInteger(e.requested_claims?.claimed_count) ? `<div><dt>Ordered</dt><dd>${esc(e.requested_claims.claimed_count)} records</dd></div>` : ""}
+      ${e.payment_mismatch ? `<div><dt>Payment</dt><dd class="tone-bad">${esc((e.payment_notes ?? []).join("; ") || "differs from the approved offer")}</dd></div>` : ""}
       <div><dt>Body sha256</dt><dd><span class="hash">${esc(e.body_sha256 ?? "-")}</span></dd></div>
       <div><dt>Kite identity</dt><dd>${e.seller_identity?.did ? `<span class="hash">${esc(e.seller_identity.did)}</span>` : `<span class="faint">none on record</span>`}</dd></div>
       <div><dt>Checked</dt><dd>${esc(formatTime(e.checked_at))}</dd></div>

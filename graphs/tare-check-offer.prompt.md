@@ -9,16 +9,23 @@ Input, as a JSON object:
 - order_count (integer or null): how many records the buyer ordered.
 - query (list of {name, value}): the request URL's query parameters.
 
-Base USDC means network "eip155:8453" (or "base") and asset "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", compared without case.
+Native USDC is one of these {network, asset} pairs, assets compared without case (network "base" means "eip155:8453"):
+- eip155:8453 / 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913 (Base USDC)
+- solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp / EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v
+- eip155:1 / 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48
+- eip155:10 / 0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85
+- eip155:137 / 0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359
+- eip155:42161 / 0xaf88d065e77c8cC2239327C5EDb3A432268e5831
+- eip155:43114 / 0xB97EF9Ef8734C71904D8002F8b6Bc66Dd9c48a6E
 
 Steps:
 
 1. Script check_offers, in code (pure JavaScript, BigInt for amounts, no network, no imports). reasons starts empty.
    - If offers is empty, add "no payment options".
-   - For every offer: if amount is not a string of digits, add "unreadable amount on <network>"; else if BigInt(amount) > BigInt(caps.per_call_units), add "<amount> units on <network> is above the per-call cap".
+   - For every offer: if its scheme is not "exact" or it is not native USDC, add "<scheme> on <network> is not native USDC with the exact scheme"; if amount is not a string of digits, add "unreadable amount on <network>"; else if BigInt(amount) > BigInt(caps.per_call_units), add "<amount> units on <network> is above the per-call cap".
    - base is the first offer with scheme "exact" that is Base USDC. If there is none, add "no exact USDC offer on Base".
-   - If base exists with a readable amount and BigInt(base.amount) > BigInt(caps.total_left_units), add "above what is left of the total budget".
-   pay is true when reasons is empty. units is base.amount when pay is true, else null.
+   - max is the largest readable amount among the offers (the most the seller could take, whichever option is paid). If there is one and BigInt(max) > BigInt(caps.total_left_units), add "above what is left of the total budget".
+   pay is true when reasons is empty. units is max (as a string of digits) when pay is true, else null.
 
 2. Decision route_offer. Look only at pay. If false, pick case refuse and go straight to step 4. If true, pick case read_contract.
 
