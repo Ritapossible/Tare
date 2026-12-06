@@ -1,7 +1,7 @@
 // Console data + behaviour. Two modes, decided at runtime:
 //   live       - served by `npm run app` on this machine; /api/state exists and Buy works.
 //   published  - static hosting (e.g. Vercel); reads /data/state.json, read-only.
-import { esc, statusChip, receiptRow, ruleRows, sellerName, txCell, formatTime, STATUS, failedTags, recordChip, recordCell, receiptCard, PREVIEW_RECEIPTS, sellerSummary, sellerProfileCard, isTxHash, settlementCell, advertisedRows, promiseHTML, receiptNotesHTML, plainError, identityCell, explanationHTML, graphRunsHTML } from "./render.js";
+import { esc, statusChip, receiptRow, ruleRows, sellerName, txCell, formatTime, STATUS, failedTags, recordChip, recordCell, receiptCard, PREVIEW_RECEIPTS, sellerSummary, sellerProfileCard, isTxHash, settlementCell, advertisedRows, schemaRows, requestedRows, networkLabel, promiseHTML, receiptNotesHTML, plainError, identityCell, explanationHTML, graphRunsHTML } from "./render.js";
 import { icons } from "./icons.js";
 import { sprinkle } from "./layout.js";
 
@@ -49,12 +49,12 @@ export function modeBadge(state) {
 export function modeNotice(state) {
   if (state.mode === "live") return "";
   const when = state.generated_at ? ` Published ${esc(formatTime(state.generated_at))}.` : "";
-  return `<div class="notice">${icons.info}<div><strong>Read-only.</strong> Payments are signed on the operator's machine (<code>npm run app</code>), so buying runs there. This page shows the receipts of a published run; every hash is a real Kite testnet settlement.${when}</div></div>`;
+  return `<div class="notice">${icons.info}<div><strong>Read-only.</strong> Payments are signed on the operator's machine (<code>npm run app</code>), so buying runs there. This page shows the receipts of a published run; every hash is a real settlement, on Kite testnet or, where a receipt says so, on Base mainnet through Kite Passport.${when}</div></div>`;
 }
 
 export function railLabel(rail) {
   if (rail === "x402-direct") return "x402 on Kite testnet (Pieverse)";
-  if (rail === "kpass") return "via Kite Passport";
+  if (rail === "kpass") return "via Kite Passport (USDC on Base)";
   return "payments attempted";  // no rail recorded
 }
 
@@ -198,15 +198,24 @@ export async function mountReceipt(root) {
             )
             .join("")}</tbody>
         </table>
-        ${
-          advertisedRows(r).length
-            ? `<h2 style="margin-top:26px">402 advertisement vs delivery</h2>
-        <table class="rules"><thead><tr><th>Check</th><th>Advertised</th><th>Result</th></tr></thead><tbody>${advertisedRows(r)
-          .map((x) => `<tr><td><code>${esc(x.rule)}</code></td><td>${esc(x.claimed)}</td><td class="res ${x.result === "pass" ? "res-pass" : "res-fail"}">${x.result}</td></tr>`)
-          .join("")}</tbody></table>`
+        ${[
+          ["402 advertisement vs delivery", "Advertised", advertisedRows(r)],
+          ["Seller's API schema vs delivery", "Schema requires", schemaRows(r)],
+          ["Buyer's order vs delivery", "Ordered", requestedRows(r)],
+        ]
+          .filter(([, , xs]) => xs.length)
+          .map(
+            ([title, col, xs]) => `<h2 style="margin-top:26px">${esc(title)}</h2>
+        <table class="rules"><thead><tr><th>Check</th><th>${esc(col)}</th><th>Result</th></tr></thead><tbody>${xs
+          .map((x) => `<tr><td><code>${esc(x.rule)}</code></td><td>${esc(x.claimed)}</td><td class="res ${x.result === "pass" ? "res-pass" : x.result === "fail" ? "res-fail" : "res-none"}">${x.result === "none" ? "not checked" : x.result}</td></tr>`)
+          .join("")}</tbody></table>`,
+          )
+          .join("")}
+        <p class="faint" style="font-size:14px;margin:18px 0 0">${
+          r.delivery_kind === "json"
+            ? `This seller's API sends no delivery note. Tare found ${esc(r.count ?? "-")} records at <code>${esc(r.records_path || "(the body)")}</code> and measured them against the promises above. `
             : ""
-        }
-        <p class="faint" style="font-size:14px;margin:18px 0 0">Claims were extracted by SERV from the seller's prose. Every measurement and every result was computed by Tare's code.</p>
+        }Prose claims were extracted by SERV; schema fields and the order were read by code. Every measurement and every result was computed by Tare's code.</p>
         ${r.error ? `<div class="notice" style="margin:20px 0 0">${icons.info}<div>${plainError(r) ? `<strong>${esc(plainError(r))}</strong><br />` : ""}<span class="faint">Error: ${esc(r.error)}</span></div></div>` : ""}
         ${r.reason ? `<div class="notice" style="margin:20px 0 0">${icons.info}<div><strong>Reason:</strong> ${esc(r.reason)}</div></div>` : ""}
       </div>
@@ -214,6 +223,7 @@ export async function mountReceipt(root) {
         <h2>Evidence</h2>
         <dl class="facts">
           <div><dt>Settlement tx hash</dt><dd>${settlementCell(r)}</dd></div>
+          <div><dt>Paid on</dt><dd>${esc(networkLabel(r))}</dd></div>
           <div><dt>Body sha256</dt><dd><span class="hash">${esc(r.body_sha256 ?? "-")}</span>${copyBtn(r.body_sha256)}</dd></div>
           <div><dt>Prompt sha256</dt><dd><span class="hash">${esc(r.prompt_sha256 ?? "-")}</span></dd></div>
           <div><dt>Failed checks</dt><dd>${failedTags(r.failed)}</dd></div>

@@ -278,3 +278,19 @@ Anyone (human or agent) picking this up should read this file and `SPEC.md` firs
   402 says "Daily weather forecast (1-7 days) … max/min temperature, precipitation amount and
   probability, peak wind speed per day".
 
+- 2026-12-06: **Real-seller checks built** (before the first mainnet buy). A catalog seller sends its
+  API's JSON, not `{prose, rows}`, so: `src/delivery.js` finds the records (longest array of objects,
+  path recorded, e.g. `days`); two promises that need no model are checked alongside the note and the
+  402: the seller's own `/openapi.json` required fields for those records (`schema:` failures, read
+  unpaid before payment, `TARE_API_SCHEMA=0` skips it) and the buyer's order (`--expect-count N`,
+  `requested:` failures). The verify graph still compares only note + advertisement scope
+  (`graphScope()` ignores `schema:`/`requested:`), so its agreement stays meaningful.
+  Weather's live 402 (read 6 Dec) offers exact USDC on Base (amount 10000) **and** Solana (10000), and a
+  `bazaar` extension with an output example (not used yet).
+- 2026-12-06: **Passport rail guard.** kpass 6.13.13 `session execute` falls back to the *account
+  allowance* unless `--session-id` is given, so Tare pins `TARE_KPASS_SESSION` (the capped session the
+  owner approves). Before every kpass call Tare reads the unpaid 402 and refuses unless every offer is
+  ≤ $0.02 and one is exact USDC on Base; a lifetime ledger (`passport_spent_units`, reserved before
+  paying, kept across resets) refuses past $0.15 (env can only lower; hard ceiling $0.30). Success JSON
+  parsed from `payment.transaction_hash` / `payment.status_code` / `x402.response_body_base64`
+  (raw bytes preferred). Receipts record `payment_network`; Base hashes link to basescan.

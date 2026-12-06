@@ -93,7 +93,7 @@ export function createX402Direct({ privateKey, ledger, caps = DEFAULT_CAPS, fetc
       const paymentHash = decodePaymentResponse(header);
       const bodyText = bodyBytes.toString("utf8");
       const raw = JSON.stringify({ rail: "x402-direct", status: res.status, payment_response: header, body_bytes: bodyBytes.length });
-      return { status: res.status, bodyText, bodyBytes, paymentHash, raw };
+      return { status: res.status, bodyText, bodyBytes, paymentHash, network: KITE_TESTNET.network, raw };
     },
   };
 }

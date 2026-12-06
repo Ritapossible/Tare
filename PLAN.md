@@ -162,6 +162,10 @@ Afternoon:
 - [x] One testnet run through both graphs, then publish (5 Dec)
 - [x] Owner: CLAUDE.md rule 8 / 10 wording for Graph Sharding
 - [ ] Owner: console screenshots on desktop (graphs, Runs panel, receipt page) → README
+- [x] Real-seller checks: JSON deliveries, API-schema and order promises, receipt page (6 Dec)
+- [x] Passport rail: success parser, `--session-id`, `--no-browser`, Base-USDC guard + ledger (6 Dec)
+- [ ] Owner: approve a separate Passport session with a passkey ($0.02/call, $0.15 total), then one
+      live buy of Weather `days=3 --expect-count 3`, check it on basescan, publish
 - [ ] Graph Sharding demo video
 - [ ] X post and the form
 

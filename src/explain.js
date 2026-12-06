@@ -28,6 +28,7 @@ export const EXPLAIN_PROMPT_SHA256 = createHash("sha256").update(EXPLAIN_PROMPT,
 export const EXPLAIN_MAX_CHARS = 600;
 const ACCUSING = /\b(fraud\w*|scam\w*|lie[sd]?|lying|liar|cheat\w*|steal\w*|stole|malicious|dishonest\w*)\b/i;
 
+const SOURCE_TEXT = { note: "delivery note", advertised: "advertisement", schema: "seller's API schema", requested: "buyer's order" };
 const RULE_TEXT = {
   shape: "the body was not a readable list of records",
   count: "record count",
@@ -48,7 +49,12 @@ export function explanationFacts(r) {
     advertisement_claims: claims(r.advertised_claims) ?? null,
     measured: r.details ?? { rows: r.count ?? null, unique_ids: r.unique_count ?? null },
     measured_against_advertisement: r.advertised_details ?? null,
-    failed_checks: failed.map((f) => (f.startsWith("advertised:") ? `advertisement: ${RULE_TEXT[f.slice(11)] ?? f}` : `delivery note: ${RULE_TEXT[f] ?? f}`)),
+    ...(r.schema_claims ? { api_schema_claims: claims(r.schema_claims), measured_against_api_schema: r.schema_details ?? null } : {}),
+    ...(r.requested_claims ? { buyer_order: claims(r.requested_claims), measured_against_order: r.requested_details ?? null } : {}),
+    failed_checks: failed.map((f) => {
+      const [src, rule] = f.includes(":") ? f.split(":") : ["note", f];
+      return `${SOURCE_TEXT[src] ?? src}: ${RULE_TEXT[rule] ?? rule}`;
+    }),
     no_count_claim: r.status === "unverifiable",
     seller_record: "held",
   };

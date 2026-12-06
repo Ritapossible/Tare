@@ -96,7 +96,9 @@ export function statedNumbers(prose) {
     const value = Number(m[0].replace(/[,\u202f ]/g, ""));
     const before = text.slice(Math.max(0, m.index - 16), m.index);
     const after = text.slice(m.index + m[0].length, m.index + m[0].length + 1);
-    out.push({ value, bounded: BOUND_BEFORE.test(before) || after === "+" });
+    // Either end of a range ("1-7 days", "1 to 7") is a bound, not a promised count.
+    const range = /\d\s*(?:-|–|to)\s*$/i.test(before) || /^\s*(?:-|–|to)\s*\d/i.test(text.slice(m.index + m[0].length, m.index + m[0].length + 6));
+    out.push({ value, bounded: BOUND_BEFORE.test(before) || after === "+" || range });
   }
   // Runs of number words: "twelve hundred and forty", "one thousand two hundred forty-one".
   const tokens = [...text.matchAll(/[A-Za-zÁÉÍÓÚáéíóúñÑ]+/g)];

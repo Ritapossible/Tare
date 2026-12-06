@@ -129,11 +129,24 @@ export class Store {
     });
   }
 
+  // Lifetime ledger for Kite Passport mainnet payments (atomic USDC units, 6 decimals, as a string).
+  // Reserved before kpass runs, so a crash mid-payment can only over-count, never under-count.
+  passportSpent() {
+    return BigInt(this.backend.read().passport_spent_units ?? "0");
+  }
+
+  addPassportSpent(units) {
+    return this.#mutate((s) => {
+      s.passport_spent_units = (BigInt(s.passport_spent_units ?? "0") + BigInt(units)).toString();
+      return s.passport_spent_units;
+    });
+  }
+
   // Clears receipts, holds, idempotency and the call counter for a fresh demo take. The direct-rail
   // spend ledger is lifetime and is kept, so a reset never restores the total spending cap.
   reset() {
-    const kept = this.backend.read().direct_spent_units ?? "0";
-    this.backend.write({ ...empty(), direct_spent_units: kept });
+    const cur = this.backend.read();
+    this.backend.write({ ...empty(), direct_spent_units: cur.direct_spent_units ?? "0", ...(cur.passport_spent_units ? { passport_spent_units: cur.passport_spent_units } : {}) });
   }
 }
 

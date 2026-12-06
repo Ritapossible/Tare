@@ -115,3 +115,34 @@ test("seller summary counts outcomes and links the hold to its receipt", () => {
   assert.match(b, /Not deployed yet/);
   assert.match(b, /No check published yet/);
 });
+
+// ---- real sellers: schema and order promises, network-aware hash links -------------------------
+
+import { schemaRows, requestedRows, networkLabel, settlementCell as settle2, promiseHTML as promise2 } from "../web/assets/render.js";
+
+test("schema and order rows: pass/fail from prefixed failures, 'not checked' before a verdict", () => {
+  const r = {
+    status: "dispute",
+    failed: ["requested:count"],
+    schema_claims: { claimed_count: null, unique: null, fields: ["date", "temp_max_c"], no_nulls: null },
+    requested_claims: { claimed_count: 3, unique: null, fields: null, no_nulls: null },
+  };
+  assert.deepEqual(schemaRows(r).map((x) => [x.rule, x.result]), [["schema:fields", "pass"]]);
+  assert.deepEqual(requestedRows(r).map((x) => [x.rule, x.result]), [["requested:count", "fail"]]);
+  assert.equal(requestedRows({ ...r, status: "pending", failed: [] })[0].result, "none");
+});
+
+test("a Base hash links to basescan; a testnet or unknown network gets no invented link", () => {
+  const h = "0x" + "7e57".repeat(16);
+  assert.match(settle2({ tx_hash: h, status: "clean", payment_network: "eip155:8453" }), new RegExp(`https://basescan.org/tx/${h}`));
+  assert.doesNotMatch(settle2({ tx_hash: h, status: "clean", payment_rail: "x402-direct" }), /href=/);
+  assert.doesNotMatch(settle2({ tx_hash: h, status: "clean", payment_network: "eip155:1" }), /href=/);
+  assert.equal(networkLabel({ payment_network: "eip155:8453" }), "Base mainnet · USDC");
+  assert.equal(networkLabel({ payment_rail: "x402-direct" }), "Kite testnet · pieUSD");
+});
+
+test("the schema promise block escapes field names and the schema URL", () => {
+  const html = promise2({ schema_claims: { fields: ["<img src=x>"] }, api_schema_url: "https://x.test/openapi.json?<b>", requested_claims: { claimed_count: 3 } });
+  assert.doesNotMatch(html, /<img|<b>/);
+  assert.match(html, /In the buyer&#39;s order/);
+});

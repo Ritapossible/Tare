@@ -2,7 +2,7 @@
 
 import { createBuyer, paymentKey } from "./buy.js";
 import { randomUUID } from "node:crypto";
-import { createKpass } from "./kpass.js";
+import { createKpass, passportCapsFromEnv } from "./kpass.js";
 import { createX402Direct } from "./x402direct.js";
 import { readFileSync, appendFileSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
@@ -13,6 +13,7 @@ import { createFeedChecker, parseFeedList } from "./feeds.js";
 import { createKiteDirectory } from "./identity.js";
 import { explainReceipt } from "./explain.js";
 import { graphIdsFromEnv, createGraphExtract, createGraphVerify } from "./graph.js";
+import { readApiSchema } from "./delivery.js";
 
 export const STORE_PATH = "data/store.json";
 
@@ -50,7 +51,14 @@ export function createRail({ rail = process.env.TARE_PAYMENT_RAIL || "kpass", st
     return createX402Direct({ privateKey, ledger: { spent: () => store.directSpent(), add: (u) => store.addDirectSpent(u) } });
   }
   if (rail !== "kpass") throw new Error(`unknown TARE_PAYMENT_RAIL "${rail}" (kpass or x402-direct)`);
-  return createKpass({ bin: kpassBin });
+  // Kite Passport pays mainnet USDC (Kite's catalog settles on Base). The guard reads every seller's
+  // 402 first and refuses anything that is not Base USDC within the caps (CLAUDE.md rule 7).
+  // TARE_KPASS_SESSION pins the capped session the owner approved with a passkey.
+  return createKpass({
+    bin: kpassBin,
+    sessionId: process.env.TARE_KPASS_SESSION || null,
+    guard: { caps: passportCapsFromEnv(), ledger: { spent: () => store.passportSpent(), add: (u) => store.addPassportSpent(u) } },
+  });
 }
 
 export function createTare({
@@ -84,6 +92,8 @@ export function createTare({
     // TARE_FEEDS: comma-separated records.json URLs the operator chooses to trust (opt-in).
     feedCheck: feeds.length ? createFeedChecker({ feeds, payFetch }) : null,
     readAdvertisement: (u) => readAdvertisement(u),
+    // TARE_API_SCHEMA=0 skips the unpaid read of the seller's /openapi.json.
+    readApiSchema: process.env.TARE_API_SCHEMA === "0" ? null : (u) => readApiSchema(u),
     findIdentity: identity ? createKiteDirectory() : null,
     verifyGraph,
     explain: (receipt) => {

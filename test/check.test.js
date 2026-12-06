@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { check, parseBody, measure } from "../src/check.js";
+import { check, parseBody, measure, details } from "../src/check.js";
 import { BODY_A, BODY_B } from "./helpers.js";
 
 const claims = (c) => ({ claimed_count: null, unique: null, fields: null, no_nulls: null, ...c });
@@ -66,7 +66,7 @@ test("empty delivery with an honest zero claim is clean", () => {
 });
 
 test("unique ids: rows without id are ignored, ids compared as strings", () => {
-  assert.deepEqual(measure(rows({ id: 1 }, { id: "1" }, { x: 1 }, { id: null })), { count: 4, unique_count: 1 });
+  assert.deepEqual(measure(rows({ id: 1 }, { id: "1" }, { x: 1 }, { id: null })), { count: 4, unique_count: 1, with_id: 2 });
 });
 
 test("parseBody rejects anything that is not {prose: string, rows: object[]}", () => {
@@ -74,4 +74,9 @@ test("parseBody rejects anything that is not {prose: string, rows: object[]}", (
     assert.equal(parseBody(bad), null, bad);
   }
   assert.deepEqual(parseBody('{"prose":"x","rows":[{"id":1}]}'), { prose: "x", rows: [{ id: 1 }] });
+});
+
+test("duplicate ids count repeated ids only: rows without an id are not duplicates", () => {
+  assert.equal(details([{ a: 1 }, { a: 2 }, { a: 3 }], {}).duplicate_ids, 0);
+  assert.equal(details([{ id: 1 }, { id: 1 }, { a: 3 }], {}).duplicate_ids, 1);
 });

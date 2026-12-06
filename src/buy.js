@@ -8,7 +8,10 @@
 // }
 
 import { createHash, randomUUID } from "node:crypto";
-import { parseBody, check, shapeFailure } from "./check.js";
+import { check, shapeFailure } from "./check.js";
+import { parseDelivery, requiredFields } from "./delivery.js";
+
+const NO_CLAIMS = { claimed_count: null, unique: null, fields: null, no_nulls: null, max_age_hours: null };
 
 const sha256 = (text) => createHash("sha256").update(text, "utf8").digest("hex");
 // Evidence hash of the delivery: the seller's exact bytes when the rail has them.
@@ -29,7 +32,7 @@ export function originOf(url) {
 export function createBuyer(deps) {
   const now = deps.now ?? (() => new Date().toISOString());
   const newId = deps.newId ?? (() => randomUUID());
-  const { store, kpass, extract, promptSha256, paymentRail = null, feedCheck = null, readAdvertisement = null, findIdentity = null, explain = null, verifyGraph = null } = deps;
+  const { store, kpass, extract, promptSha256, paymentRail = null, feedCheck = null, readAdvertisement = null, findIdentity = null, explain = null, verifyGraph = null, readApiSchema = null } = deps;
 
   // Buys run strictly one at a time, so two clicks can never race past the checks below.
   let queue = Promise.resolve();
@@ -39,7 +42,7 @@ export function createBuyer(deps) {
     return run;
   }
 
-  async function buyOnce(url, { requestId, allowFeedHold = false } = {}) {
+  async function buyOnce(url, { requestId, allowFeedHold = false, expect = null } = {}) {
     const origin = originOf(url);
     const request_id = requestId ?? newId();
     const idempotency_key = `${origin}|${request_id}`;
@@ -54,6 +57,7 @@ export function createBuyer(deps) {
       body_sha256: null,
       prompt_sha256: promptSha256,
       payment_rail: paymentRail,
+      payment_network: null, // e.g. "eip155:8453" (Base) when the rail says where it paid
       claims: null,
       count: null,
       unique_count: null,
@@ -68,6 +72,10 @@ export function createBuyer(deps) {
       oldest_age_hours: null,
       seller_identity: null, // the seller's Kite agent identity, if its origin is in Kite's directory
       identity_notes: [],
+      // The buyer's order, stated by the operator (e.g. --expect-count 3 for days=3). Checked like a promise.
+      requested_claims: Number.isInteger(expect?.count) && expect.count >= 0 ? { ...NO_CLAIMS, claimed_count: expect.count } : null,
+      api_schema_url: null, // the seller's OpenAPI document, read before payment
+      schema_notes: [],
       graph_runs: [], // SERV Graph Sharding runs for this buy: { graph, graph_id, run_id, ms, path?, error? }
       graph_notes: [],
       created_at: now(),
@@ -122,6 +130,18 @@ export function createBuyer(deps) {
       }
     }
 
+    // 3c2. The seller's own API schema (unpaid read of /openapi.json), if it publishes one.
+    let apiSchema = null;
+    if (readApiSchema) {
+      try {
+        apiSchema = await readApiSchema(url);
+        base.api_schema_url = apiSchema?.doc ? apiSchema.url : null;
+        if (apiSchema?.note) base.schema_notes.push(apiSchema.note);
+      } catch (err) {
+        base.schema_notes.push(`API schema not read: ${err?.message ?? err}`);
+      }
+    }
+
     // 3d. Seller identity: is this origin a registered agent in Kite Passport's directory?
     //     Evidence only; it never blocks or allows a buy.
     if (findIdentity) {
@@ -153,7 +173,7 @@ export function createBuyer(deps) {
     }
     if (paid.status !== 200 && paid.paymentHash) {
       // Settled, but the seller did not deliver. Keep the real hash; nothing usable was delivered.
-      finish({ tx_hash: paid.paymentHash, body_sha256: bodyHash(paid), ...bodyNotes(paid), error: `seller returned HTTP ${paid.status} after settlement` });
+      finish({ tx_hash: paid.paymentHash, payment_network: paid.network ?? null, body_sha256: bodyHash(paid), ...bodyNotes(paid), error: `seller returned HTTP ${paid.status} after settlement` });
       const r = shapeFailure();
       finish({ status: r.verdict, count: r.count, unique_count: r.unique_count, failed: r.failed });
       store.block(origin, { receipt_id: receipt.id, reason: r.verdict, at: now() });
@@ -167,27 +187,34 @@ export function createBuyer(deps) {
       return finish({ status: "paid_unverified", error: "no PAYMENT-RESPONSE hash returned" });
     }
     const bodyText = paid.bodyText ?? "";
-    finish({ tx_hash: paid.paymentHash, body_sha256: bodyHash(paid), ...bodyNotes(paid) });
+    finish({ tx_hash: paid.paymentHash, payment_network: paid.network ?? null, body_sha256: bodyHash(paid), ...bodyNotes(paid) });
 
-    // 6. Read the label (prose only) with SERV, unless the body is unreadable.
-    const body = parseBody(bodyText);
+    // 6. Find the records. Tare's demo sellers send {prose, rows}; a real seller sends its API's JSON.
+    const body = parseDelivery(bodyText);
     let result;
     if (!body) {
       result = shapeFailure();
     } else {
-      let claims, servNotes, graphRun;
-      try {
-        ({ claims, notes: servNotes, graph_run: graphRun } = await extract(body.prose, { source: "delivery_note" }));
-      } catch (err) {
-        return finish({ status: "paid_unchecked", error: `${err.code ?? "SERV_ERROR"}: ${err.message}` });
-      }
-      finish({ claims, promise: body.prose, serv_notes: servNotes ?? [], ...(graphRun ? { graph_runs: [...receipt.graph_runs, graphRun] } : {}) });
-      // 7. Code decides.
+      finish({ delivery_kind: body.kind, records_path: body.path.join(".") });
       const at = Date.parse(receipt.created_at);
       const nowMs = Number.isFinite(at) ? at : Date.now();
-      result = check(body.rows, claims, { now: nowMs });
 
-      // 7b. The advertisement is a promise too: check it against the same rows.
+      // 6a. The delivery note (prose only), read by SERV. Real sellers send no note.
+      let claims = null;
+      if (body.kind === "tare") {
+        let servNotes, graphRun;
+        try {
+          ({ claims, notes: servNotes, graph_run: graphRun } = await extract(body.prose, { source: "delivery_note" }));
+        } catch (err) {
+          return finish({ status: "paid_unchecked", error: `${err.code ?? "SERV_ERROR"}: ${err.message}` });
+        }
+        finish({ claims, promise: body.prose, serv_notes: servNotes ?? [], ...(graphRun ? { graph_runs: [...receipt.graph_runs, graphRun] } : {}) });
+      }
+      // 7. Code decides. Every promise is checked against the same rows.
+      result = check(body.rows, claims ?? NO_CLAIMS, { now: nowMs });
+
+      const others = []; // [prefix, claims, details key]
+      // 7a. The 402 advertisement, made before payment.
       if (receipt.advertised) {
         let adClaims = null;
         try {
@@ -198,17 +225,33 @@ export function createBuyer(deps) {
           finish({ ad_notes: [...receipt.ad_notes, `advertisement not read: ${err.code ?? "SERV_ERROR"}: ${err.message}`] });
         }
         if (adClaims) {
-          const ad = check(body.rows, adClaims, { now: nowMs });
-          finish({ advertised_details: ad.details });
-          const adFailed = ad.failed.map((f) => `advertised:${f}`);
-          const failed = [...result.failed, ...adFailed];
-          const anyCount = claims.claimed_count !== null || adClaims.claimed_count !== null;
           finish({ advertised_claims: adClaims });
-          result = { ...result, failed, verdict: failed.length ? "dispute" : anyCount ? "clean" : "unverifiable" };
+          others.push(["advertised", adClaims, "advertised_details"]);
         }
       }
-    }
+      // 7b. The seller's own API schema: the fields each record must carry, read by code.
+      if (apiSchema?.doc) {
+        const fields = requiredFields(apiSchema.doc, apiSchema.schema, body.path);
+        if (fields) {
+          const schemaClaims = { ...NO_CLAIMS, fields };
+          finish({ schema_claims: schemaClaims });
+          others.push(["schema", schemaClaims, "schema_details"]);
+        } else {
+          finish({ schema_notes: [...(receipt.schema_notes ?? []), "the seller's API schema names no required fields for these records"] });
+        }
+      }
+      // 7c. The buyer's order, stated by the operator (e.g. days=3 → 3 records).
+      if (receipt.requested_claims) others.push(["requested", receipt.requested_claims, "requested_details"]);
 
+      let failed = [...result.failed];
+      for (const [prefix, c, key] of others) {
+        const r2 = check(body.rows, c, { now: nowMs });
+        finish({ [key]: r2.details });
+        failed = [...failed, ...r2.failed.map((f) => `${prefix}:${f}`)];
+      }
+      const anyCount = [claims, ...others.map((o) => o[1])].some((c) => c && c.claimed_count !== null && c.claimed_count !== undefined);
+      result = { ...result, failed, verdict: failed.length ? "dispute" : anyCount ? "clean" : "unverifiable" };
+    }
     finish({
       status: result.verdict,
       count: result.count,

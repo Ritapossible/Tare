@@ -237,6 +237,14 @@ export function verifyInput(r) {
   };
 }
 
+// Tare's verdict over the promises the verify graph sees: the delivery note and the advertisement.
+export function graphScope(r) {
+  const failed = (r.failed ?? []).filter((f) => !/^(schema|requested):/.test(f));
+  if (failed.length) return { verdict: "dispute", failed };
+  const anyCount = [r.claims, r.advertised_claims].some((c) => c && c.claimed_count !== null && c.claimed_count !== undefined);
+  return { verdict: anyCount ? "clean" : "unverifiable", failed };
+}
+
 // → { graph_run, graph_check, explanation|null, notes }. Never throws, never changes the verdict.
 export function createGraphVerify({ graphId, apiKey, fetchImpl }) {
   return async (r) => {
@@ -249,15 +257,19 @@ export function createGraphVerify({ graphId, apiKey, fetchImpl }) {
     const o = run.output ?? {};
     const failed = Array.isArray(o.failed) ? o.failed.map(String) : null;
     const same = (a, b) => Array.isArray(a) && a.length === b.length && [...a].sort().every((x, i) => x === [...b].sort()[i]);
-    const agrees = o.verdict === r.status && same(failed, r.failed ?? []);
+    // The graph checks the delivery note and the 402 advertisement. Promises it is not given (the
+    // seller's API schema, the buyer's order) are left out of the comparison.
+    const own = graphScope(r);
+    const agrees = o.verdict === own.verdict && same(failed, own.failed);
     const graph_check = { verdict: o.verdict ?? null, failed, hold: typeof o.hold === "boolean" ? o.hold : null, agrees };
     const notes = agrees ? [] : [`graph ${GRAPH_NAMES.verify} disagreed (graph: ${o.verdict ?? "no verdict"} [${(failed ?? []).join(", ")}]); Tare's code verdict stands`];
     let explanation = null;
-    if (r.status !== "clean" && typeof o.explanation === "string") {
+    const fullScope = !r.schema_claims && !r.requested_claims; // the graph saw every promise
+    if (r.status !== "clean" && fullScope && typeof o.explanation === "string") {
       const c = checkExplanation(JSON.stringify({ explanation: o.explanation }), explanationFacts(r));
       if (c.ok) explanation = c.text;
       else notes.push(`graph explanation discarded: ${c.reason}`);
-    } else if (r.status !== "clean" && o.explanation_note) {
+    } else if (r.status !== "clean" && fullScope && o.explanation_note) {
       notes.push(`graph explanation not written: ${o.explanation_note}`);
     }
     return { graph_run: runRecord(run, { path: typeof o.path === "string" ? o.path : null }), graph_check, explanation, notes };

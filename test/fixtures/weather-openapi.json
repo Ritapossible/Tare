@@ -1,0 +1,113 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Weather API",
+  "version": "0.1.0"
+ },
+ "paths": {
+  "/weather/forecast": {
+   "get": {
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ForecastResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "ForecastResponse": {
+    "properties": {
+     "city": {
+      "type": "string",
+      "title": "City"
+     },
+     "country": {
+      "type": "string",
+      "title": "Country"
+     },
+     "latitude": {
+      "type": "number",
+      "title": "Latitude"
+     },
+     "longitude": {
+      "type": "number",
+      "title": "Longitude"
+     },
+     "days": {
+      "items": {
+       "$ref": "#/components/schemas/ForecastDay"
+      },
+      "type": "array",
+      "title": "Days"
+     }
+    },
+    "type": "object",
+    "required": [
+     "city",
+     "country",
+     "latitude",
+     "longitude",
+     "days"
+    ],
+    "title": "ForecastResponse"
+   },
+   "ForecastDay": {
+    "properties": {
+     "date": {
+      "type": "string",
+      "title": "Date"
+     },
+     "condition": {
+      "type": "string",
+      "title": "Condition"
+     },
+     "weather_code": {
+      "type": "integer",
+      "title": "Weather Code"
+     },
+     "temp_max_c": {
+      "type": "number",
+      "title": "Temp Max C"
+     },
+     "temp_min_c": {
+      "type": "number",
+      "title": "Temp Min C"
+     },
+     "precipitation_mm": {
+      "type": "number",
+      "title": "Precipitation Mm"
+     },
+     "precipitation_probability_pct": {
+      "type": "integer",
+      "title": "Precipitation Probability Pct"
+     },
+     "wind_max_kmh": {
+      "type": "number",
+      "title": "Wind Max Kmh"
+     }
+    },
+    "type": "object",
+    "required": [
+     "date",
+     "condition",
+     "weather_code",
+     "temp_max_c",
+     "temp_min_c",
+     "precipitation_mm",
+     "precipitation_probability_pct",
+     "wind_max_kmh"
+    ],
+    "title": "ForecastDay"
+   }
+  }
+ }
+}

@@ -41,11 +41,26 @@ export function txCell(hash, status) {
   return `<span class="hash" title="${esc(hash)}">${esc(shortHash(hash))}</span>`;
 }
 
-// Full hash for the receipt detail page (same validation as txCell).
+// Where a payment settled, from the network the rail recorded (never guessed from the hash).
+export const NETWORKS = {
+  "eip155:8453": { label: "Base mainnet · USDC", explorer: "https://basescan.org/tx/" },
+  "eip155:2368": { label: "Kite testnet · pieUSD", explorer: null },
+};
+export function networkLabel(r) {
+  const n = NETWORKS[r?.payment_network];
+  if (n) return n.label;
+  if (r?.payment_rail === "x402-direct") return NETWORKS["eip155:2368"].label;
+  return r?.payment_network ? String(r.payment_network) : "-";
+}
+
+// Full hash for the receipt detail page (same validation as txCell). A link to the explorer only
+// when the network is known and has a public explorer.
 export function settlementCell(r) {
   if (!isTxHash(r?.tx_hash)) return txCell(null, r?.status);
   const by = r.tx_hash_source === "operator" ? ` <span class="faint">(entered by the operator from the explorer)</span>` : "";
-  return `<span class="hash">${esc(r.tx_hash)}</span><button class="copy" data-copy="${esc(r.tx_hash)}">copy</button>${by}`;
+  const ex = NETWORKS[r.payment_network]?.explorer;
+  const link = ex ? ` <a class="faint" href="${esc(ex + r.tx_hash)}" target="_blank" rel="noopener">view on explorer</a>` : "";
+  return `<span class="hash">${esc(r.tx_hash)}</span><button class="copy" data-copy="${esc(r.tx_hash)}">copy</button>${link}${by}`;
 }
 
 export function shortHash(h) {
@@ -125,25 +140,48 @@ export function ruleRows(r) {
   return rows;
 }
 
+// Checks of one promise source (prefix "advertised", "schema" or "requested"), as separate rows.
+// A row is only shown when it was checked: no "pass" before a verdict.
+function sourceRows(r, prefix, c) {
+  if (!c) return [];
+  const judged = r?.status === "clean" || r?.status === "dispute" || r?.status === "unverifiable";
+  const failed = new Set((r.failed ?? []).filter((f) => f.startsWith(`${prefix}:`)).map((f) => f.slice(prefix.length + 1)));
+  const res = (rule) => (failed.has(rule) ? "fail" : judged ? "pass" : "none");
+  const rows = [];
+  if (c.claimed_count != null) rows.push({ rule: `${prefix}:count`, claimed: `${c.claimed_count}${c.unique === true ? " unique" : ""} records`, result: res("count") });
+  if (c.unique === true) rows.push({ rule: `${prefix}:unique`, claimed: "all ids unique", result: res("unique") });
+  if (c.fields) rows.push({ rule: `${prefix}:fields`, claimed: c.fields.join(", "), result: res("fields") });
+  if (c.no_nulls === true) rows.push({ rule: `${prefix}:no_nulls`, claimed: "no nulls", result: res("no_nulls") });
+  if (c.max_age_hours != null) rows.push({ rule: `${prefix}:fresh`, claimed: `within ${c.max_age_hours} h`, result: res("fresh") });
+  return rows;
+}
+
 // Checks of the seller's 402 advertisement (made before payment), as separate rows.
 export function advertisedRows(r) {
-  const c = r?.advertised_claims;
-  if (!c) return [];
-  const failed = new Set((r.failed ?? []).filter((f) => f.startsWith("advertised:")).map((f) => f.slice(11)));
-  const rows = [];
-  if (c.claimed_count != null) rows.push({ rule: "advertised:count", claimed: `${c.claimed_count}${c.unique === true ? " unique" : ""} records`, result: failed.has("count") ? "fail" : "pass" });
-  if (c.unique === true) rows.push({ rule: "advertised:unique", claimed: "all ids unique", result: failed.has("unique") ? "fail" : "pass" });
-  if (c.fields) rows.push({ rule: "advertised:fields", claimed: c.fields.join(", "), result: failed.has("fields") ? "fail" : "pass" });
-  if (c.no_nulls === true) rows.push({ rule: "advertised:no_nulls", claimed: "no nulls", result: failed.has("no_nulls") ? "fail" : "pass" });
-  if (c.max_age_hours != null) rows.push({ rule: "advertised:fresh", claimed: `within ${c.max_age_hours} h`, result: failed.has("fresh") ? "fail" : "pass" });
-  return rows;
+  return sourceRows(r, "advertised", r?.advertised_claims);
+}
+
+// Checks of the seller's own API schema (required fields, read by code before payment).
+export function schemaRows(r) {
+  return sourceRows(r, "schema", r?.schema_claims);
+}
+
+// Checks of the buyer's order (stated by the operator, e.g. days=3 → 3 records).
+export function requestedRows(r) {
+  return sourceRows(r, "requested", r?.requested_claims);
 }
 
 // The seller's own words, verbatim and escaped: what it said in the delivery and in its 402.
 export function promiseHTML(r) {
   const block = (label, text, sub) =>
     text ? `<figure class="promise"><figcaption><span class="k">${esc(label)}</span><span class="faint">${esc(sub)}</span></figcaption><blockquote>${esc(text)}</blockquote></figure>` : "";
-  const html = block("In the delivery", r?.promise, "the seller's prose, read by SERV") + block("In the 402 advertisement", r?.advertised, "made before any money moved");
+  const schema = r?.schema_claims?.fields ? `Every record must carry: ${r.schema_claims.fields.join(", ")}` : null;
+  const order = r?.requested_claims?.claimed_count != null ? `${r.requested_claims.claimed_count} records` : null;
+  const html =
+    block("In the delivery", r?.promise, "the seller's prose, read by SERV") +
+    block("In the 402 advertisement", r?.advertised, "made before any money moved") +
+    block("In the seller's API schema", schema, `${r?.api_schema_url ?? "its OpenAPI document"} · required fields, read by code before payment`) +
+    block("In the buyer's order", order, "stated by the operator before payment");
   return html || `<p class="dim">No promise text recorded for this receipt.</p>`;
 }
 

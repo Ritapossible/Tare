@@ -24,10 +24,14 @@ export function parseBody(bodyText) {
 
 export function measure(rows) {
   const ids = new Set();
+  let withId = 0;
   for (const r of rows) {
-    if (Object.hasOwn(r, "id") && r.id !== null && r.id !== undefined) ids.add(String(r.id));
+    if (Object.hasOwn(r, "id") && r.id !== null && r.id !== undefined) {
+      ids.add(String(r.id));
+      withId++;
+    }
   }
-  return { count: rows.length, unique_count: ids.size };
+  return { count: rows.length, unique_count: ids.size, with_id: withId };
 }
 
 const isEmpty = (v) => v === null || v === undefined || v === "";
@@ -95,8 +99,9 @@ export function check(rows, claims, { now = Date.now() } = {}) {
 // is missing from how many rows, how many checked values are empty, how many rows are outside the
 // promised time window. Plain numbers only; they are what a dispute explanation may cite.
 export function details(rows, claims, { now = Date.now() } = {}) {
-  const { count, unique_count } = measure(rows);
-  const out = { rows: count, unique_ids: unique_count, duplicate_ids: count - unique_count };
+  const { count, unique_count, with_id } = measure(rows);
+  // Duplicates are repeated ids; a row with no id is not a duplicate (real APIs often have no id field).
+  const out = { rows: count, unique_ids: unique_count, duplicate_ids: with_id - unique_count };
   if (claims?.fields) {
     const missing = {};
     for (const f of claims.fields) {
