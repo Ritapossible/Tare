@@ -420,7 +420,12 @@ export function graphRunsHTML(r) {
     <td>${Number.isFinite(g.ms) ? `${esc(g.ms)} ms` : "-"}</td>
     <td>${tokensText(g.tokens)}</td></tr>`;
   const c = r.graph_check;
-  const agree = !c ? "" : c.agrees
+  // Version 2 of the verify graph sees only the delivery note and the 402 advertisement: its agreement
+  // is on those promises, and the receipt must not read as if it judged the schema or the order.
+  const partial = c && c.version === 2 && (r.schema_claims || r.requested_claims);
+  const agree = !c ? "" : c.agrees && partial
+    ? `<p class="faint">The verify graph (v2) sees only the delivery note and the 402 advertisement. On those it said ${esc(c.verdict)}${c.failed?.length ? ` (${esc(c.failed.join(", "))})` : ""}, as Tare's code does; the seller's API schema and the buyer's order were checked by Tare's code alone.</p>`
+    : c.agrees
     ? `<p class="faint">The verify graph reached the same verdict as Tare's code: ${esc(c.verdict)}${c.failed?.length ? ` (${esc(c.failed.join(", "))})` : ""}.</p>`
     : `<p class="faint">The verify graph said ${esc(c.verdict ?? "nothing")}${c.failed?.length ? ` (${esc(c.failed.join(", "))})` : ""}. Tare's code verdict stands; graphs never decide.</p>`;
   const oc = r.offer_check;

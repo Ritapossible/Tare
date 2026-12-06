@@ -188,7 +188,10 @@ export async function mountReceipt(root) {
     ${graphRunsHTML(r)}
     <div class="detail-grid">
       <div class="card">
-        <h2>Promise vs delivery</h2>
+        ${
+          r.delivery_kind === "json" && !r.claims
+            ? `<h2>Delivery note</h2><p class="dim" style="margin:0">This seller's API sends no delivery note, so there is no note to check. ${esc(r.count ?? "-")} records arrived at <code>${esc(r.records_path || "(the body)")}</code>.</p>`
+            : `<h2>Promise vs delivery</h2>
         <table class="rules">
           <thead><tr><th>Check</th><th>Seller promised</th><th>Code measured</th><th>Result</th></tr></thead>
           <tbody>${rows
@@ -197,7 +200,8 @@ export async function mountReceipt(root) {
               <td class="res ${x.result === "pass" ? "res-pass" : x.result === "fail" ? "res-fail" : "res-none"}">${x.result === "pass" ? "pass" : x.result === "fail" ? "fail" : "not checked"}</td></tr>`,
             )
             .join("")}</tbody>
-        </table>
+        </table>`
+        }
         ${[
           ["402 advertisement vs delivery", "Advertised", advertisedRows(r)],
           ["Seller's API schema vs delivery", "Schema requires", schemaRows(r)],
@@ -212,9 +216,7 @@ export async function mountReceipt(root) {
           )
           .join("")}
         <p class="faint" style="font-size:14px;margin:18px 0 0">${
-          r.delivery_kind === "json"
-            ? `This seller's API sends no delivery note. Tare found ${esc(r.count ?? "-")} records at <code>${esc(r.records_path || "(the body)")}</code> and measured them against the promises above. `
-            : ""
+          r.delivery_kind === "json" ? "The records were measured against every promise above. " : ""
         }Prose claims were extracted by SERV; schema fields and the order were read by code. Every measurement and every result was computed by Tare's code.</p>
         ${r.error ? `<div class="notice" style="margin:20px 0 0">${icons.info}<div>${plainError(r) ? `<strong>${esc(plainError(r))}</strong><br />` : ""}<span class="faint">Error: ${esc(r.error)}</span></div></div>` : ""}
         ${r.reason ? `<div class="notice" style="margin:20px 0 0">${icons.info}<div><strong>Reason:</strong> ${esc(r.reason)}</div></div>` : ""}

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "publisher": "tare",
-  "generated_at": "2026-12-05T18:26:41.295Z",
+  "generated_at": "2026-12-06T20:30:36.937Z",
   "records": [
     {
       "origin": "https://tare-seller-a.onrender.com",
@@ -89,13 +89,45 @@
         "unverifiable": 0,
         "stopped": 0
       }
+    },
+    {
+      "origin": "https://weather.hugen.tokyo",
+      "status": "in_good_standing",
+      "reason": null,
+      "since": null,
+      "evidence": {
+        "receipt_id": "rcpt_5a61c228-208b-4c47-b3f8-eb7259a3fb9c",
+        "status": "clean",
+        "url": "https://weather.hugen.tokyo/weather/forecast?city=Tokyo&days=3",
+        "promised": null,
+        "delivered": {
+          "count": 3,
+          "unique_count": 0
+        },
+        "failed": [],
+        "tx_hash": "0x54f4f7384ab31b2bd79b62c5c76f203129bb962e0495971454af295729cbd021",
+        "body_sha256": "c17bc8d93072d43b1f3823076fec1cd081a089e04959ce7debf3f3a9fdabbd33",
+        "prompt_sha256": "7b5d603d7c140d3cf34afc3b525cac2e7ddb4bd001a092f26fa28c89437bec86",
+        "payment_rail": "kpass",
+        "promise": null,
+        "advertised": "Daily weather forecast (1-7 days) by city name — max/min temperature, precipitation amount and probability, peak wind speed per day. Automatic geocoding from city name to coordinates. Structured JSON ready for immediate use in agent workflows. No API keys, no coordinate lookups, no setup needed. Accepts USDC payments on Base and Solana",
+        "explanation": null,
+        "seller_identity": null,
+        "checked_at": "2026-12-06T20:29:57.175Z"
+      },
+      "counts": {
+        "verified": 1,
+        "disputes": 0,
+        "unverifiable": 0,
+        "stopped": 0
+      }
     }
   ],
   "signature": {
     "scheme": "tare-feed-eip191-sha256-v1",
     "signer": "0x9C81aD8f2B0e3Ff97604F4a3CFCbd6771Df89485",
     "did": null,
-    "digest": "f12d80e71f6dc61d5de8fceeb38cc6c65dadfc49fe53048ee1d9b4d4f40a28ef",
-    "value": "0x9af69a772045d7950ccc705b10fd70b49f915c3c48c277c62516882feae1ec04654bce94aa1c7536bd3907c8a75af8b8d43407dc63af712db1360acbe93370c71b"
+    "digest": "ea7ba9e48dfff684202fe3784a63c0da7c33db09624260d5ed35c8ffdfd9cde4",
+    "value": "0xf8ee9b43b5bc863d73300131b4df538d92ee7cff13e90efec60c6bff86a887dd0fb78967f6f8c4fdaea302fc822876dd8128af6f6c2a8f07ee6346c4c3f95dbc1b"
   }
 }

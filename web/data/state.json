@@ -1,6 +1,6 @@
 {
   "mode": "published",
-  "generated_at": "2026-12-05T18:26:41.277Z",
+  "generated_at": "2026-12-06T20:30:36.928Z",
   "model": "gpt-5.4-mini-serv-multipath",
   "prompt_sha256": "7b5d603d7c140d3cf34afc3b525cac2e7ddb4bd001a092f26fa28c89437bec86",
   "sellers": {
@@ -237,6 +237,125 @@
         "hold": false,
         "agrees": true
       }
+    },
+    {
+      "id": "rcpt_5a61c228-208b-4c47-b3f8-eb7259a3fb9c",
+      "request_id": "weather-tokyo-3d-1",
+      "idempotency_key": "https://weather.hugen.tokyo|weather-tokyo-3d-1",
+      "url": "https://weather.hugen.tokyo/weather/forecast?city=Tokyo&days=3",
+      "origin": "https://weather.hugen.tokyo",
+      "tx_hash": "0x54f4f7384ab31b2bd79b62c5c76f203129bb962e0495971454af295729cbd021",
+      "body_sha256": "c17bc8d93072d43b1f3823076fec1cd081a089e04959ce7debf3f3a9fdabbd33",
+      "prompt_sha256": "7b5d603d7c140d3cf34afc3b525cac2e7ddb4bd001a092f26fa28c89437bec86",
+      "payment_rail": "kpass",
+      "payment_network": "eip155:8453",
+      "claims": null,
+      "count": 3,
+      "unique_count": 0,
+      "failed": [],
+      "reason": null,
+      "error": null,
+      "feed_notes": [],
+      "promise": null,
+      "advertised": "Daily weather forecast (1-7 days) by city name — max/min temperature, precipitation amount and probability, peak wind speed per day. Automatic geocoding from city name to coordinates. Structured JSON ready for immediate use in agent workflows. No API keys, no coordinate lookups, no setup needed. Accepts USDC payments on Base and Solana",
+      "advertised_claims": {
+        "claimed_count": null,
+        "unique": null,
+        "fields": null,
+        "no_nulls": null,
+        "max_age_hours": null
+      },
+      "ad_notes": [],
+      "oldest_age_hours": null,
+      "seller_identity": null,
+      "identity_notes": [
+        "this seller origin is not registered as an agent in Kite Passport's directory"
+      ],
+      "requested_claims": {
+        "claimed_count": 3,
+        "unique": null,
+        "fields": null,
+        "no_nulls": null,
+        "max_age_hours": null
+      },
+      "api_schema_url": "https://weather.hugen.tokyo/openapi.json",
+      "schema_notes": [],
+      "graph_runs": [
+        {
+          "graph": "tare-read-claims",
+          "graph_id": "gr_52b765a72a3180bf",
+          "run_id": "7bb57e4f-3459-4a32-8d33-3eb17ff31889",
+          "ms": 5860,
+          "tokens": {
+            "input": 7725,
+            "output": 734,
+            "reasoning": 598
+          },
+          "path": "read+window"
+        },
+        {
+          "graph": "tare-verify-delivery",
+          "graph_id": "gr_1ccd8c966328cdd5",
+          "run_id": "2183e695-942c-47f3-b446-5043dcc41c40",
+          "ms": 5456,
+          "tokens": {
+            "input": 4553,
+            "output": 714,
+            "reasoning": 618
+          },
+          "path": "explain"
+        }
+      ],
+      "graph_notes": [],
+      "offer_check": null,
+      "created_at": "2026-12-06T20:29:57.175Z",
+      "status": "clean",
+      "delivery_kind": "json",
+      "records_path": "days",
+      "schema_claims": {
+        "claimed_count": null,
+        "unique": null,
+        "fields": [
+          "date",
+          "condition",
+          "weather_code",
+          "temp_max_c",
+          "temp_min_c",
+          "precipitation_mm",
+          "precipitation_probability_pct",
+          "wind_max_kmh"
+        ],
+        "no_nulls": null,
+        "max_age_hours": null
+      },
+      "advertised_details": {
+        "rows": 3,
+        "unique_ids": 0,
+        "duplicate_ids": 0
+      },
+      "schema_details": {
+        "rows": 3,
+        "unique_ids": 0,
+        "duplicate_ids": 0,
+        "rows_missing_field": {}
+      },
+      "requested_details": {
+        "rows": 3,
+        "unique_ids": 0,
+        "duplicate_ids": 0
+      },
+      "details": {
+        "rows": 3,
+        "unique_ids": 0,
+        "duplicate_ids": 0
+      },
+      "graph_check": {
+        "verdict": "unverifiable",
+        "failed": [],
+        "hold": true,
+        "agrees": true,
+        "version": 2
+      }
     }
   ],
   "blocklist": {
@@ -246,6 +365,6 @@
       "at": "2026-12-05T18:26:09.506Z"
     }
   },
-  "kpass_calls": 2,
-  "payment_rail": "x402-direct"
+  "kpass_calls": 3,
+  "payment_rail": "kpass"
 }

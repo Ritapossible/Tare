@@ -53,7 +53,7 @@ function footer() {
       <div class="footer-grid">
         <div>
           <a class="brand" href="/">${icons.logo}<span>Tare</span></a>
-          <p class="dim" style="max-width:42ch;margin-top:18px">Delivery verification for agents that pay over x402. Built for SERV Hackathon 02, Kite track. Kite testnet and faucet pieUSD only.</p>
+          <p class="dim" style="max-width:42ch;margin-top:18px">Delivery verification for agents that pay over x402. Built for SERV Hackathon 02, Kite track. Kite testnet by default; mainnet only through owner-approved Kite Passport sessions, at most $0.02 per call.</p>
         </div>
         <div>
           <h4>Product</h4>
@@ -76,7 +76,7 @@ function footer() {
           </ul>
         </div>
       </div>
-      <p class="small">SERV reads the promise. Code verifies and records. x402 pays on Kite testnet. Every hash shown here is a real Kite testnet settlement.</p>
+      <p class="small">SERV reads the promise. Code verifies and records. x402 pays on Kite testnet, or on Base through Kite Passport. Every hash shown here is a real settlement; each receipt names its network.</p>
       <div class="footer-word" aria-hidden="true">Tare<span>.</span></div>
     </div>
   </footer>`;

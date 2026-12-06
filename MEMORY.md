@@ -305,3 +305,15 @@ Anyone (human or agent) picking this up should read this file and `SPEC.md` firs
   "this week" window), 6/6. Results in `graphs/eval/2026-12-06-*.json` with run ids. Even the `empty`
   route costs ~1,900 input tokens (DECISION routing). Live `graph_check` (v2): clean branch 602 ms /
   34 output tokens vs explain branch 6,907 ms / 981.
+- 2026-12-06: **First mainnet buy, through Kite Passport.** The kpass CLI was in sandbox mode
+  (`sandbox mode mismatch` against prod); `kpass sandbox off` switched it to live, and the live account
+  needed its own agent (`agent:register --type claude`, agent `agent_01a24d09…`). The owner approved a
+  separate session with a passkey ($0.02/call, $0.15 total, 2 h, `agent_session_01a24d0c…`). Tare bought
+  `GET https://weather.hugen.tokyo/weather/forecast?city=Tokyo&days=3 --expect-count 3`: **clean**, 3
+  records at `days`, all 8 schema-required fields present, order matched. Settlement
+  `0x54f4f7384ab31b2bd79b62c5c76f203129bb962e0495971454af295729cbd021`, checked on mainnet.base.org:
+  status 1, block 66,993,149, USDC Transfer of 10000 units from the Passport wallet
+  `0x9Ef47eA8…C447` to the seller's payTo `0x29322Ea7…4f60`. kpass returned the seller's raw bytes
+  (no re-serialisation note). Receipt `rcpt_5a61c228-208b-4c47-b3f8-eb7259a3fb9c`. Graph runs: read
+  `7bb57e4f…` (read+window, 7,725/734 tokens), verify v2 `2183e695…` (unverifiable within its scope:
+  it cannot see the schema or the order; the receipt page now says so). Passport ledger: 10000 units.
