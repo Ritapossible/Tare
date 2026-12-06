@@ -321,3 +321,9 @@ Anyone (human or agent) picking this up should read this file and `SPEC.md` firs
   saving, SERV answered 404 "Graph not found" for a few minutes, then found it. `graph_check`: $0.01
   Base offer → pay, agrees with the guard, contract notes correct (625 ms, run `c9077b1a…`); $0.05 →
   refuse with the cap reason (475 ms, run `45304e42…`). 1,628 in / 36 out tokens each: routing only.
+- 2026-12-06: **Verify graph v3 live: `gr_91fd8a79f7accf97`** (8 nodes). `graph_check` with all three
+  graphs: every line PASS. Seller A dispute + accepted explanation (run `91209723…`), seller B clean
+  with no model call (526 ms, 34 out), real-seller receipt `dispute [schema:fields, requested:count]`
+  agreed and explained (run `9e5ed540…`). Retry branch not yet taken live (first answers accepted).
+  Production settings: TARE_GRAPH_READ=gr_52b765a72a3180bf, TARE_GRAPH_VERIFY=gr_91fd8a79f7accf97,
+  TARE_GRAPH_VERIFY_VERSION=3, TARE_GRAPH_OFFER=gr_d2da5f149112a66d.

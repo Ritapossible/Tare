@@ -168,9 +168,9 @@ Afternoon:
       on Base (`0x54f4f738…d021`, block 66,993,149), published (6 Dec)
 - [x] Tokens per graph run; graph eval (9/9, 6/6) with run ids in `graphs/eval/` (6 Dec)
 - [x] Verify graph v3 spec + code (all promise sources, retry branch); `tare-check-offer` spec + code (6 Dec)
-- [ ] Owner: build `tare-verify-delivery` v3 and `tare-check-offer` in the console (GPT-5.4 Nano as the
-      graph default); set `TARE_GRAPH_OFFER`, new `TARE_GRAPH_VERIFY`, `TARE_GRAPH_VERIFY_VERSION=3`;
-      then `node scripts/graph_check.mjs`
+- [x] Owner built `tare-check-offer` (`gr_d2da5f149112a66d`) and verify v3 (`gr_91fd8a79f7accf97`);
+      `graph_check` all PASS (6 Dec)
+- [ ] Owner: set the four graph variables on Render
 - [ ] Graph Sharding demo video
 - [ ] X post and the form
 

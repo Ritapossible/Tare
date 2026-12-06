@@ -9,11 +9,11 @@ only where text has to be read or written; and a DECISION node only routes, on a
 |---|---|---|---|---|
 | 1 | `tare-check-offer` (`gr_d2da5f149112a66d`) | `TARE_GRAPH_OFFER` | once per buy, **before payment**, on the Kite Passport rail | 4 (3 / 1 / 0) |
 | 2 | `tare-read-claims` (`gr_52b765a72a3180bf`) | `TARE_GRAPH_READ` | twice per buy: the 402 advertisement (before payment), the delivery note (after) | 6 (2 / 2 / 2) |
-| 3 | `tare-verify-delivery` | `TARE_GRAPH_VERIFY` (+ `TARE_GRAPH_VERIFY_VERSION=3`) | once per buy, after payment | 8 (4 / 2 / 2) |
+| 3 | `tare-verify-delivery` v3 (`gr_91fd8a79f7accf97`) | `TARE_GRAPH_VERIFY` (+ `TARE_GRAPH_VERIFY_VERSION=3`) | once per buy, after payment | 8 (4 / 2 / 2) |
 
 18 nodes in all: 9 SCRIPT, 5 DECISION, 4 AGENT. Version 2 of the verify graph
-(`gr_1ccd8c966328cdd5`, 5 nodes, note and advertisement only) is what runs until version 3 is built;
-Tare's code supports both (`TARE_GRAPH_VERIFY_VERSION`, default 2).
+(`gr_1ccd8c966328cdd5`, 5 nodes, note and advertisement only) verified the first mainnet buy; Tare's
+code still supports it (`TARE_GRAPH_VERIFY_VERSION=2`, the default when the variable is unset).
 
 Spec files (the `*.schema.json` files are written from `src/graph.js` by `node scripts/graph_schemas.mjs`):
 
@@ -108,6 +108,20 @@ What the DECISION nodes save, from one `graph_check` run of the verify graph (v2
 B's clean delivery took the `clean` branch in **602 ms, 2,266 tokens in / 34 out** (no model call);
 seller A's dispute took the `explain` branch in 6,907 ms, 4,603 in / 981 out (runs `701567a0…` and
 `b25f76cb…`).
+
+All three graphs together, `graph_check` on 6 Dec 2026 (every line PASS):
+
+| Case | Graph | Branch | Time | Tokens in / out | Run |
+|---|---|---|---|---|---|
+| $0.01 USDC on Base | `tare-check-offer` | `pay` | 516 ms | 1,628 / 36 | `6ddf9c1a…` |
+| $0.05 USDC on Base | `tare-check-offer` | `refuse` | 494 ms | 1,628 / 36 | `60f501c4…` |
+| Seller A note | `tare-read-claims` | `read` | 2,665 ms | 5,797 / 184 | `15376630…` |
+| Seller A, dispute | `tare-verify-delivery` v3 | `explain` | 4,982 ms | 8,307 / 646 | `91209723…` |
+| Seller B, clean | `tare-verify-delivery` v3 | `clean` | 526 ms | 2,759 / 34 | `f047bea7…` |
+| Real seller: schema + order fail | `tare-verify-delivery` v3 | `explain` | 3,803 ms | 8,401 / 491 | `9e5ed540…` |
+
+Every explanation was accepted by code on the first attempt, so no live run has taken the
+`explain+retry` branch yet; it is covered by the unit tests.
 
 `node scripts/graph_check.mjs` checks every configured graph live with no payment (see below).
 
