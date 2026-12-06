@@ -19,7 +19,9 @@ fact by running something, add it to `MEMORY.md`. When you finish a plan item, t
 4. **Blocklist key = seller origin** (`new URL(url).origin`), never a model-returned name.
 5. **A blocklisted origin never reaches `kpass`.**
 6. **Never automate the passkey approval.**
-7. **Testnet only.** No mainnet, no USDC, no live card. Never write "mainnet" in user-facing copy.
+7. **Testnet by default.** Mainnet only through Kite Passport sessions the owner approves with a passkey,
+   only to hosts in Kite's catalog, at most $0.02 per call and $0.30 per session (owner's decision,
+   6 Dec 2026). Never a private key holding mainnet funds in this repo or container, never a live card.
 8. No graph drawing, no chart. SERV Graph Sharding (`gr_` ids) is called only through `src/graph.js`
    (Expansion Round, owner's decision, 5 Dec 2026): graphs read and cross-check, Tare's code decides, and
    the rows never go to a graph. Graph specs live in `graphs/`.

@@ -268,3 +268,13 @@ Anyone (human or agent) picking this up should read this file and `SPEC.md` firs
 1. `kpass agent session execute` output format (body, headers, `--json`?).
 2. `PAYMENT-RESPONSE` encoding: bare hash or base64 JSON with `transaction`.
 3. SERV token-cap parameter name; is 120 enough at `reasoning_effort: low`.
+- 2026-12-06: **Rule 7 changed by the owner** to allow mainnet through Kite Passport only (catalog hosts,
+  passkey-approved session, $0.02/call, $0.30/session). Why: Passport pays only hosts in Kite's catalog,
+  and every catalog service settles in mainnet stablecoins (mostly USDC on Base); no catalog seller is
+  payable on testnet (11 Nov). The owner funded the Passport wallet
+  `0x9Ef47eA89403c6a2637271B655b0C5b99c68C447` with 0.15 USDC on Base (checked by balanceOf on
+  mainnet.base.org). x402 exact on Base needs no ETH: the facilitator submits the transfer.
+  First real target: Weather `GET https://weather.hugen.tokyo/weather/forecast?city=…&days=N`, $0.01,
+  402 says "Daily weather forecast (1-7 days) … max/min temperature, precipitation amount and
+  probability, peak wind speed per day".
+
