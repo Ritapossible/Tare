@@ -317,3 +317,7 @@ Anyone (human or agent) picking this up should read this file and `SPEC.md` firs
   (no re-serialisation note). Receipt `rcpt_5a61c228-208b-4c47-b3f8-eb7259a3fb9c`. Graph runs: read
   `7bb57e4f…` (read+window, 7,725/734 tokens), verify v2 `2183e695…` (unverifiable within its scope:
   it cannot see the schema or the order; the receipt page now says so). Passport ledger: 10000 units.
+- 2026-12-06: **`tare-check-offer` live: `gr_d2da5f149112a66d`** (4 nodes as specified). Right after
+  saving, SERV answered 404 "Graph not found" for a few minutes, then found it. `graph_check`: $0.01
+  Base offer → pay, agrees with the guard, contract notes correct (625 ms, run `c9077b1a…`); $0.05 →
+  refuse with the cap reason (475 ms, run `45304e42…`). 1,628 in / 36 out tokens each: routing only.

@@ -7,7 +7,7 @@ only where text has to be read or written; and a DECISION node only routes, on a
 
 | # | Graph | Env var | When it runs | Nodes (SCRIPT / DECISION / AGENT) |
 |---|---|---|---|---|
-| 1 | `tare-check-offer` | `TARE_GRAPH_OFFER` | once per buy, **before payment**, on the Kite Passport rail | 4 (3 / 1 / 0) |
+| 1 | `tare-check-offer` (`gr_d2da5f149112a66d`) | `TARE_GRAPH_OFFER` | once per buy, **before payment**, on the Kite Passport rail | 4 (3 / 1 / 0) |
 | 2 | `tare-read-claims` (`gr_52b765a72a3180bf`) | `TARE_GRAPH_READ` | twice per buy: the 402 advertisement (before payment), the delivery note (after) | 6 (2 / 2 / 2) |
 | 3 | `tare-verify-delivery` | `TARE_GRAPH_VERIFY` (+ `TARE_GRAPH_VERIFY_VERSION=3`) | once per buy, after payment | 8 (4 / 2 / 2) |
 
