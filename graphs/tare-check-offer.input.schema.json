@@ -1,0 +1,107 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "seller",
+    "offers",
+    "caps",
+    "schema_fields",
+    "example_fields",
+    "order_count",
+    "query"
+  ],
+  "properties": {
+    "seller": {
+      "type": "string"
+    },
+    "offers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scheme",
+          "network",
+          "asset",
+          "amount"
+        ],
+        "properties": {
+          "scheme": {
+            "type": "string"
+          },
+          "network": {
+            "type": "string"
+          },
+          "asset": {
+            "type": "string"
+          },
+          "amount": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "caps": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "per_call_units",
+        "total_left_units"
+      ],
+      "properties": {
+        "per_call_units": {
+          "type": "string"
+        },
+        "total_left_units": {
+          "type": "string"
+        }
+      }
+    },
+    "schema_fields": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
+    "example_fields": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
+    "order_count": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "query": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "value"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

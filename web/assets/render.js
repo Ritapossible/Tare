@@ -397,16 +397,39 @@ export function explanationHTML(r) {
 
 // The SERV Graph Sharding runs behind a receipt: which graph, its run id (find it in the console's
 // Runs panel), how long it took, which branch it took, and whether the verify graph agreed with code.
+const int = (v) => Number.isSafeInteger(v) && v >= 0;
+function tokensText(t) {
+  if (!t || !(int(t.input) || int(t.output))) return `<span class="faint">-</span>`;
+  return `${esc(int(t.input) ? t.input : "?")} / ${esc(int(t.output) ? t.output : "?")}`;
+}
+function totalsText(runs) {
+  const ok = runs.filter((g) => !g.error);
+  if (ok.length < 2) return "";
+  const sum = (f) => ok.reduce((a, g) => a + (f(g) ?? 0), 0);
+  const ms = sum((g) => (Number.isFinite(g.ms) ? g.ms : 0));
+  const tin = sum((g) => (int(g.tokens?.input) ? g.tokens.input : 0));
+  const tout = sum((g) => (int(g.tokens?.output) ? g.tokens.output : 0));
+  return `<p class="faint">${esc(ok.length)} graph runs on this receipt: ${esc(ms)} ms, ${esc(tin)} tokens in and ${esc(tout)} out, as SERV reported them.</p>`;
+}
+
 export function graphRunsHTML(r) {
   const runs = r?.graph_runs ?? [];
   if (!runs.length) return "";
   const row = (g) => `<tr><td><code>${esc(g.graph)}</code></td><td>${g.run_id ? `<span class="hash">${esc(g.run_id)}</span>` : `<span class="faint">none</span>`}</td>
-    <td>${g.error ? `<span class="faint">failed: ${esc(g.error)}</span>` : `${esc(g.path ?? "-")}${Number.isFinite(g.ms) ? ` <span class="faint">${esc(g.ms)} ms</span>` : ""}`}</td></tr>`;
+    <td>${g.error ? `<span class="faint">failed: ${esc(g.error)}</span>` : esc(g.path ?? "-")}</td>
+    <td>${Number.isFinite(g.ms) ? `${esc(g.ms)} ms` : "-"}</td>
+    <td>${tokensText(g.tokens)}</td></tr>`;
   const c = r.graph_check;
   const agree = !c ? "" : c.agrees
     ? `<p class="faint">The verify graph reached the same verdict as Tare's code: ${esc(c.verdict)}${c.failed?.length ? ` (${esc(c.failed.join(", "))})` : ""}.</p>`
     : `<p class="faint">The verify graph said ${esc(c.verdict ?? "nothing")}${c.failed?.length ? ` (${esc(c.failed.join(", "))})` : ""}. Tare's code verdict stands; graphs never decide.</p>`;
+  const oc = r.offer_check;
+  const offer = !oc
+    ? ""
+    : `<p class="faint">Before payment, the offer graph said ${esc(oc.pay === null ? "nothing" : oc.pay ? "pay" : "refuse")}${oc.agrees ? ", the same as Tare's payment guard" : `; Tare's payment guard said ${esc(oc.guard)}, and the guard decides`}.${
+        oc.contract_notes?.length ? ` ${oc.contract_notes.map((n) => esc(n.charAt(0).toUpperCase() + n.slice(1))).join(". ")}.` : ""
+      }</p>`;
   return `<div class="card graph-card"><h2>SERV graph runs</h2>
-    <table class="rules"><thead><tr><th>Graph</th><th>Run id</th><th>Branch</th></tr></thead><tbody>${runs.map(row).join("")}</tbody></table>${agree}</div>`;
+    <table class="rules"><thead><tr><th>Graph</th><th>Run id</th><th>Branch</th><th>Time</th><th>Tokens in / out</th></tr></thead><tbody>${runs.map(row).join("")}</tbody></table>${totalsText(runs)}${offer}${agree}</div>`;
 }
 

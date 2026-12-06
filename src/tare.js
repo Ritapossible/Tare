@@ -2,7 +2,7 @@
 
 import { createBuyer, paymentKey } from "./buy.js";
 import { randomUUID } from "node:crypto";
-import { createKpass, passportCapsFromEnv } from "./kpass.js";
+import { createKpass, passportCapsFromEnv, checkPassportChallenge } from "./kpass.js";
 import { createX402Direct } from "./x402direct.js";
 import { readFileSync, appendFileSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
@@ -12,7 +12,7 @@ import { PROMPT_SHA256 } from "./prompt.js";
 import { createFeedChecker, parseFeedList } from "./feeds.js";
 import { createKiteDirectory } from "./identity.js";
 import { explainReceipt } from "./explain.js";
-import { graphIdsFromEnv, createGraphExtract, createGraphVerify } from "./graph.js";
+import { graphIdsFromEnv, createGraphExtract, createGraphVerify, createGraphOffer } from "./graph.js";
 import { readApiSchema } from "./delivery.js";
 
 export const STORE_PATH = "data/store.json";
@@ -41,7 +41,8 @@ export async function readAdvertisement(url, { fetchImpl = globalThis.fetch, tim
   }
   const d = challenge?.resource?.description ?? challenge?.accepts?.[0]?.description ?? null;
   const description = typeof d === "string" && d.trim() ? d.trim().slice(0, 500) : null;
-  return { description, note: description ? null : "the 402 carries no description" };
+  // The decoded challenge goes along for the offer check (amounts, networks, the seller's example).
+  return { description, challenge, note: description ? null : "the 402 carries no description" };
 }
 
 // TARE_PAYMENT_RAIL: "kpass" (default, Kite Passport) or "x402-direct" (testnet key, Pieverse facilitator).
@@ -78,7 +79,14 @@ export function createTare({
     return extractClaims(prose, { complete });
   };
   const extract = graphs?.read ? createGraphExtract({ graphId: graphs.read, apiKey: process.env.SERV_API_KEY, fallback: direct }) : direct;
-  const verifyGraph = graphs?.verify ? createGraphVerify({ graphId: graphs.verify, apiKey: process.env.SERV_API_KEY }) : null;
+  const verifyGraph = graphs?.verify ? createGraphVerify({ graphId: graphs.verify, apiKey: process.env.SERV_API_KEY, version: graphs.verifyVersion }) : null;
+  // The offer graph cross-checks the Passport guard before payment (the guard alone decides), so it
+  // only runs on the Passport rail.
+  const caps = rail === "kpass" ? passportCapsFromEnv() : null;
+  const checkOffer =
+    graphs?.offer && caps
+      ? createGraphOffer({ graphId: graphs.offer, apiKey: process.env.SERV_API_KEY, caps, spent: () => store.passportSpent(), own: (ch, { spent }) => checkPassportChallenge(ch, { spent, caps }) })
+      : null;
   // One rail instance pays for everything, so feed lookups and buys share the same spending caps.
   const payer = withRawLog(createRail({ rail, store, kpassBin }), onKpassRaw);
   // Paid feeds (opt-in): each lookup is a fresh payment with its own idempotency key.
@@ -96,6 +104,7 @@ export function createTare({
     readApiSchema: process.env.TARE_API_SCHEMA === "0" ? null : (u) => readApiSchema(u),
     findIdentity: identity ? createKiteDirectory() : null,
     verifyGraph,
+    checkOffer,
     explain: (receipt) => {
       complete ??= createServComplete({ apiKey: process.env.SERV_API_KEY });
       return explainReceipt(receipt, { complete });

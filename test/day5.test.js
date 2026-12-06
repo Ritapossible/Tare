@@ -114,7 +114,10 @@ const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64");
 
 test("readAdvertisement returns the 402 resource description", async () => {
   const fetchImpl = async () => resp(402, { "PAYMENT-REQUIRED": b64({ x402Version: 2, resource: { url: "u", description: "  200 records, no nulls.  " }, accepts: [] }) });
-  assert.deepEqual(await readAdvertisement("https://s.test/x", { fetchImpl }), { description: "200 records, no nulls.", note: null });
+  const ad = await readAdvertisement("https://s.test/x", { fetchImpl });
+  assert.equal(ad.description, "200 records, no nulls.");
+  assert.equal(ad.note, null);
+  assert.deepEqual(ad.challenge.accepts, []); // the decoded offer goes along for the offer check
 });
 
 test("readAdvertisement notes every way a 402 can lack a description", async () => {

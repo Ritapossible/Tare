@@ -1,4 +1,4 @@
-// SERV Graph Sharding: Tare's two graphs (graphs/*.prompt.md), built in console.openserv.ai.
+// SERV Graph Sharding: Tare's three graphs (graphs/*.prompt.md), built in console.openserv.ai.
 //
 // A graph is called like a model on SERV's Responses endpoint: its gr_ id is the model name and the
 // run input is JSON in `instructions`. The run id comes back in the x-openserv-request-id header and
@@ -11,6 +11,8 @@
 //   verdict and the hold are decided by check() in Tare's code first; the graph's verdict is compared
 //   and any disagreement is written on the receipt. Its explanation is kept only if checkExplanation
 //   accepts it against the receipt's own facts.
+// - tare-check-offer checks the seller's 402 offer before payment, in code only, and the answer is
+//   compared with the payment guard's (which alone decides whether Tare pays).
 // - When a graph id is not set, or a run fails, Tare does what it did before (direct SERV calls).
 
 import { buildUserMessage, TIME_WORDS } from "./prompt.js";
@@ -18,18 +20,21 @@ import { parseClaims, ground } from "./serv.js";
 import { checkExplanation, explanationFacts } from "./explain.js";
 
 export const GRAPH_BASE_URL = "https://inference-api.openserv.ai/v1";
-export const GRAPH_ENV = { read: "TARE_GRAPH_READ", verify: "TARE_GRAPH_VERIFY" };
-export const GRAPH_NAMES = { read: "tare-read-claims", verify: "tare-verify-delivery" };
+export const GRAPH_ENV = { read: "TARE_GRAPH_READ", verify: "TARE_GRAPH_VERIFY", offer: "TARE_GRAPH_OFFER" };
+export const GRAPH_NAMES = { read: "tare-read-claims", verify: "tare-verify-delivery", offer: "tare-check-offer" };
 const GRAPH_ID = /^gr_[A-Za-z0-9]+$/;
 
-// { read, verify } gr_ ids from the environment; a missing or malformed id is null. TARE_GRAPHS=0 turns both off.
+// { read, verify, offer, verifyVersion } from the environment; a missing or malformed id is null.
+// TARE_GRAPHS=0 turns every graph off. TARE_GRAPH_VERIFY_VERSION: 3 (every promise source, retry
+// loop; graphs/tare-verify-delivery.prompt.md) or 2 (note + advertisement only, the earlier graph).
 export function graphIdsFromEnv(env = process.env) {
-  if (String(env.TARE_GRAPHS ?? "").trim() === "0") return { read: null, verify: null };
+  const verifyVersion = String(env.TARE_GRAPH_VERIFY_VERSION ?? "").trim() === "3" ? 3 : 2;
+  if (String(env.TARE_GRAPHS ?? "").trim() === "0") return { read: null, verify: null, offer: null, verifyVersion };
   const id = (k) => {
     const v = String(env[k] ?? "").trim();
     return GRAPH_ID.test(v) ? v : null;
   };
-  return { read: id(GRAPH_ENV.read), verify: id(GRAPH_ENV.verify) };
+  return { read: id(GRAPH_ENV.read), verify: id(GRAPH_ENV.verify), offer: id(GRAPH_ENV.offer), verifyVersion };
 }
 
 // ---------- schemas (graphs/*.schema.json are written from these by scripts/graph_schemas.mjs) ----------
@@ -72,6 +77,12 @@ const PROMISE = {
   properties: { claims: CLAIMS, measured: MEASURED },
 };
 const strings = { type: "array", items: { type: "string" } };
+const SOURCED_PROMISE = {
+  type: "object",
+  additionalProperties: false,
+  required: ["source", "claims", "measured"],
+  properties: { source: { type: "string", enum: ["note", "advertisement", "schema", "order"] }, claims: CLAIMS, measured: MEASURED },
+};
 
 export const GRAPH_SCHEMAS = {
   "tare-read-claims": {
@@ -92,20 +103,65 @@ export const GRAPH_SCHEMAS = {
     input: {
       type: "object",
       additionalProperties: false,
-      required: ["seller", "shape_ok", "note", "advertisement"],
-      properties: { seller: { type: "string" }, shape_ok: { type: "boolean" }, note: PROMISE, advertisement: PROMISE },
+      required: ["seller", "shape_ok", "promises"],
+      properties: { seller: { type: "string" }, shape_ok: { type: "boolean" }, promises: { type: "array", items: SOURCED_PROMISE } },
     },
     output: {
       type: "object",
       additionalProperties: false,
-      required: ["verdict", "failed", "hold", "explanation", "explanation_note", "path"],
+      required: ["verdict", "failed", "hold", "explanation", "explanation_note", "attempts", "path"],
       properties: {
         verdict: { type: "string", enum: ["clean", "dispute", "unverifiable"] },
         failed: strings,
         hold: { type: "boolean" },
         explanation: nullable("string"),
         explanation_note: nullable("string"),
-        path: { type: "string", enum: ["clean", "explain"] },
+        attempts: { type: "integer", enum: [0, 1, 2] },
+        path: { type: "string", enum: ["clean", "explain", "explain+retry"] },
+      },
+    },
+  },
+  "tare-check-offer": {
+    input: {
+      type: "object",
+      additionalProperties: false,
+      required: ["seller", "offers", "caps", "schema_fields", "example_fields", "order_count", "query"],
+      properties: {
+        seller: { type: "string" },
+        offers: {
+          type: "array",
+          items: {
+            type: "object",
+            additionalProperties: false,
+            required: ["scheme", "network", "asset", "amount"],
+            properties: { scheme: { type: "string" }, network: { type: "string" }, asset: { type: "string" }, amount: nullable("string") },
+          },
+        },
+        caps: {
+          type: "object",
+          additionalProperties: false,
+          required: ["per_call_units", "total_left_units"],
+          properties: { per_call_units: { type: "string" }, total_left_units: { type: "string" } },
+        },
+        schema_fields: { type: ["array", "null"], items: { type: "string" } },
+        example_fields: { type: ["array", "null"], items: { type: "string" } },
+        order_count: nullable("integer"),
+        query: {
+          type: "array",
+          items: { type: "object", additionalProperties: false, required: ["name", "value"], properties: { name: { type: "string" }, value: { type: "string" } } },
+        },
+      },
+    },
+    output: {
+      type: "object",
+      additionalProperties: false,
+      required: ["pay", "units", "reasons", "contract_notes", "path"],
+      properties: {
+        pay: { type: "boolean" },
+        units: nullable("string"),
+        reasons: strings,
+        contract_notes: strings,
+        path: { type: "string", enum: ["refuse", "pay"] },
       },
     },
   },
@@ -130,7 +186,16 @@ const HINT = {
   502: " A step failed; open the run in the graph's Runs panel to see which.",
 };
 
-// One graph run. Returns { output, graph, graph_id, run_id, ms }. Throws on any failure (the error
+// Token use SERV reports for a run (all nodes together), or null. Numbers only, never trusted text.
+export function usageOf(data) {
+  const u = data?.usage;
+  if (!u || typeof u !== "object") return null;
+  const n = (v) => (Number.isSafeInteger(v) && v >= 0 ? v : null);
+  const out = { input: n(u.input_tokens), output: n(u.output_tokens), reasoning: n(u.output_tokens_details?.reasoning_tokens) };
+  return out.input === null && out.output === null ? null : out;
+}
+
+// One graph run. Returns { output, graph, graph_id, run_id, ms, tokens }. Throws on any failure (the error
 // carries run_id when SERV gave one).
 export async function runGraph(graphId, input, { apiKey, fetchImpl = globalThis.fetch, baseUrl = GRAPH_BASE_URL, timeoutMs = 120_000, graph = graphId } = {}) {
   if (!GRAPH_ID.test(String(graphId ?? ""))) throw new Error(`not a graph id: ${graphId || "(empty)"}`);
@@ -166,10 +231,10 @@ export async function runGraph(graphId, input, { apiKey, fetchImpl = globalThis.
   } catch {
     throw fail("returned an answer that is not JSON");
   }
-  return { output, graph, graph_id: graphId, run_id, ms: Date.now() - started };
+  return { output, graph, graph_id: graphId, run_id, ms: Date.now() - started, tokens: usageOf(data) };
 }
 
-const runRecord = (r, extra = {}) => ({ graph: r.graph, graph_id: r.graph_id, run_id: r.run_id, ms: r.ms, ...extra });
+const runRecord = (r, extra = {}) => ({ graph: r.graph, graph_id: r.graph_id, run_id: r.run_id, ms: r.ms, tokens: r.tokens ?? null, ...extra });
 
 // ---------- graph 1: read the seller's text ----------
 // Same contract as serv.extractClaims: → { claims, attempts, notes, graph_run }. Falls back to
@@ -227,18 +292,33 @@ const promiseOf = (claims, measured) =>
     : null;
 
 // The graph's input from a finished receipt: claims and code-measured numbers only (no rows, no prose).
-export function verifyInput(r) {
+// Version 3 sends every promise source; version 2 (the earlier graph) only the note and the 402.
+export function verifyInput(r, { version = 3 } = {}) {
   const shape_ok = !(r.failed ?? []).includes("shape");
-  return {
-    seller: r.origin,
-    shape_ok,
-    note: shape_ok ? promiseOf(r.claims, r.details) : null,
-    advertisement: shape_ok ? promiseOf(r.advertised_claims, r.advertised_details) : null,
-  };
+  if (version === 2) {
+    return {
+      seller: r.origin,
+      shape_ok,
+      note: shape_ok ? promiseOf(r.claims, r.details) : null,
+      advertisement: shape_ok ? promiseOf(r.advertised_claims, r.advertised_details) : null,
+    };
+  }
+  const sources = [
+    ["note", r.claims, r.details],
+    ["advertisement", r.advertised_claims, r.advertised_details],
+    ["schema", r.schema_claims, r.schema_details],
+    ["order", r.requested_claims, r.requested_details],
+  ];
+  const promises = shape_ok
+    ? sources.map(([source, c, d]) => [source, promiseOf(c, d)]).filter(([, p]) => p).map(([source, p]) => ({ source, ...p }))
+    : [];
+  return { seller: r.origin, shape_ok, promises };
 }
 
-// Tare's verdict over the promises the verify graph sees: the delivery note and the advertisement.
-export function graphScope(r) {
+// Tare's verdict over the promises the verify graph sees. Version 3 sees all of them; version 2 only
+// the delivery note and the advertisement.
+export function graphScope(r, { version = 3 } = {}) {
+  if (version === 3) return { verdict: r.status, failed: [...(r.failed ?? [])] };
   const failed = (r.failed ?? []).filter((f) => !/^(schema|requested):/.test(f));
   if (failed.length) return { verdict: "dispute", failed };
   const anyCount = [r.claims, r.advertised_claims].some((c) => c && c.claimed_count !== null && c.claimed_count !== undefined);
@@ -246,11 +326,11 @@ export function graphScope(r) {
 }
 
 // → { graph_run, graph_check, explanation|null, notes }. Never throws, never changes the verdict.
-export function createGraphVerify({ graphId, apiKey, fetchImpl }) {
+export function createGraphVerify({ graphId, apiKey, fetchImpl, version = 3 }) {
   return async (r) => {
     let run;
     try {
-      run = await runGraph(graphId, verifyInput(r), { apiKey, fetchImpl, graph: GRAPH_NAMES.verify });
+      run = await runGraph(graphId, verifyInput(r, { version }), { apiKey, fetchImpl, graph: GRAPH_NAMES.verify });
     } catch (err) {
       return { graph_run: { graph: GRAPH_NAMES.verify, graph_id: graphId, run_id: err?.run_id ?? null, error: String(err?.message ?? err) }, graph_check: null, explanation: null, notes: [`graph ${GRAPH_NAMES.verify} not run: ${err?.message ?? err}`] };
     }
@@ -259,12 +339,16 @@ export function createGraphVerify({ graphId, apiKey, fetchImpl }) {
     const same = (a, b) => Array.isArray(a) && a.length === b.length && [...a].sort().every((x, i) => x === [...b].sort()[i]);
     // The graph checks the delivery note and the 402 advertisement. Promises it is not given (the
     // seller's API schema, the buyer's order) are left out of the comparison.
-    const own = graphScope(r);
+    const own = graphScope(r, { version });
     const agrees = o.verdict === own.verdict && same(failed, own.failed);
-    const graph_check = { verdict: o.verdict ?? null, failed, hold: typeof o.hold === "boolean" ? o.hold : null, agrees };
+    const attempts = [0, 1, 2].includes(o.attempts) ? o.attempts : null;
+    const graph_check = { verdict: o.verdict ?? null, failed, hold: typeof o.hold === "boolean" ? o.hold : null, agrees, version, ...(version === 3 ? { attempts } : {}) };
     const notes = agrees ? [] : [`graph ${GRAPH_NAMES.verify} disagreed (graph: ${o.verdict ?? "no verdict"} [${(failed ?? []).join(", ")}]); Tare's code verdict stands`];
+    // The route must match the code's verdict: a clean delivery never reaches a model.
+    const okPaths = own.verdict === "clean" ? ["clean"] : version === 3 ? ["explain", "explain+retry"] : ["explain"];
+    if (typeof o.path === "string" && !okPaths.includes(o.path)) notes.push(`graph ${GRAPH_NAMES.verify} took the ${o.path} branch, expected ${okPaths.join(" or ")}`);
     let explanation = null;
-    const fullScope = !r.schema_claims && !r.requested_claims; // the graph saw every promise
+    const fullScope = version === 3 || (!r.schema_claims && !r.requested_claims); // the graph saw every promise
     if (r.status !== "clean" && fullScope && typeof o.explanation === "string") {
       const c = checkExplanation(JSON.stringify({ explanation: o.explanation }), explanationFacts(r));
       if (c.ok) explanation = c.text;
@@ -273,5 +357,55 @@ export function createGraphVerify({ graphId, apiKey, fetchImpl }) {
       notes.push(`graph explanation not written: ${o.explanation_note}`);
     }
     return { graph_run: runRecord(run, { path: typeof o.path === "string" ? o.path : null }), graph_check, explanation, notes };
+  };
+}
+
+// ---------- tare-check-offer ----------
+
+// The graph's input, from the decoded 402 and what Tare read before paying. No description text.
+export function offerInput({ url, challenge, caps, spent = 0n, schemaFields = null, exampleFields = null, orderCount = null }) {
+  const u = new URL(url);
+  const str = (v) => (typeof v === "string" ? v : v === undefined || v === null ? "" : String(v));
+  const amount = (a) => {
+    const v = a?.amount ?? a?.maxAmountRequired;
+    return typeof v === "string" ? v : Number.isSafeInteger(v) ? String(v) : null;
+  };
+  const left = caps.total > spent ? caps.total - spent : 0n;
+  return {
+    seller: u.origin,
+    offers: (Array.isArray(challenge?.accepts) ? challenge.accepts : []).map((a) => ({ scheme: str(a?.scheme), network: str(a?.network), asset: str(a?.asset), amount: amount(a) })),
+    caps: { per_call_units: String(caps.perCall), total_left_units: String(left) },
+    schema_fields: schemaFields,
+    example_fields: exampleFields,
+    order_count: Number.isInteger(orderCount) ? orderCount : null,
+    query: [...u.searchParams].map(([name, value]) => ({ name, value })),
+  };
+}
+
+// own: Tare's payment guard on the same challenge → { units } or { reason }. The graph never decides;
+// its answer is compared with own and written on the receipt.
+// → ({ url, challenge, schemaFields, exampleFields, orderCount }) → { graph_run, offer_check, notes }. Never throws.
+export function createGraphOffer({ graphId, apiKey, fetchImpl, caps, spent = () => 0n, own }) {
+  return async ({ url, challenge, schemaFields = null, exampleFields = null, orderCount = null }) => {
+    const spentNow = spent();
+    const input = offerInput({ url, challenge, caps, spent: spentNow, schemaFields, exampleFields, orderCount });
+    let run;
+    try {
+      run = await runGraph(graphId, input, { apiKey, fetchImpl, graph: GRAPH_NAMES.offer });
+    } catch (err) {
+      return { graph_run: { graph: GRAPH_NAMES.offer, graph_id: graphId, run_id: err?.run_id ?? null, error: String(err?.message ?? err) }, offer_check: null, notes: [`graph ${GRAPH_NAMES.offer} not run: ${err?.message ?? err}`] };
+    }
+    const o = run.output ?? {};
+    const mine = own(challenge, { spent: spentNow });
+    const myPay = !mine.reason;
+    const pay = typeof o.pay === "boolean" ? o.pay : null;
+    const units = typeof o.units === "string" ? o.units : null;
+    const agrees = pay === myPay && (!myPay || units === String(mine.units));
+    const list = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === "string").map((x) => x.slice(0, 200)).slice(0, 10) : []);
+    const offer_check = { pay, units, reasons: list(o.reasons), contract_notes: list(o.contract_notes), agrees, guard: myPay ? "pay" : "refuse" };
+    const notes = agrees ? [] : [`graph ${GRAPH_NAMES.offer} disagreed with the payment guard (graph: ${pay === null ? "no answer" : pay ? "pay" : "refuse"}; guard: ${myPay ? "pay" : `refuse, ${mine.reason}`}); the guard decides`];
+    const expectedPath = pay ? "pay" : "refuse";
+    if (typeof o.path === "string" && o.path !== expectedPath) notes.push(`graph ${GRAPH_NAMES.offer} took the ${o.path} branch, expected ${expectedPath}`);
+    return { graph_run: runRecord(run, { path: typeof o.path === "string" ? o.path : null }), offer_check, notes };
   };
 }

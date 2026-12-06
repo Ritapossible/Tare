@@ -7,6 +7,7 @@
     "hold",
     "explanation",
     "explanation_note",
+    "attempts",
     "path"
   ],
   "properties": {
@@ -39,11 +40,20 @@
         "null"
       ]
     },
+    "attempts": {
+      "type": "integer",
+      "enum": [
+        0,
+        1,
+        2
+      ]
+    },
     "path": {
       "type": "string",
       "enum": [
         "clean",
-        "explain"
+        "explain",
+        "explain+retry"
       ]
     }
   }

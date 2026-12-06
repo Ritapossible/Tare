@@ -47,6 +47,18 @@ export function parseDelivery(bodyText) {
   return { kind: "json", prose: null, rows: found.rows, path: found.path };
 }
 
+// The fields of the example record a seller publishes in its 402 (x402 "bazaar" extension,
+// extensions.bazaar.info.output.example), or null. Every key that appears in any example record.
+export function exampleFields(challenge) {
+  const ex = challenge?.extensions?.bazaar?.info?.output?.example;
+  if (ex === undefined || ex === null) return null;
+  const found = findRecords(ex);
+  if (!found) return null;
+  const keys = new Set();
+  for (const r of found.rows) for (const k of Object.keys(r)) if (k.length <= 100) keys.add(k);
+  return keys.size ? [...keys].slice(0, 100) : null;
+}
+
 // ---------- the seller's API schema ----------
 
 function resolveRef(doc, schema, seen = new Set()) {

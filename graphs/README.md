@@ -1,26 +1,48 @@
 # Tare on SERV Graph Sharding
 
-Tare runs its two main operations, reading the seller's promise and verifying the delivery, as two
-SERV graphs built in [console.openserv.ai](https://console.openserv.ai). Code runs every step it can
-for $0; a model runs only where text has to be read or written; and a DECISION node only routes, on a
-field code computed.
+Tare runs the three steps of a paid data purchase as SERV graphs built in
+[console.openserv.ai](https://console.openserv.ai): checking the offer before money moves, reading
+the seller's promise, and verifying the delivery. Code runs every step it can for $0; a model runs
+only where text has to be read or written; and a DECISION node only routes, on a field code computed.
 
-| # | Graph | Env var | Runs | Nodes (SCRIPT / DECISION / AGENT) |
+| # | Graph | Env var | When it runs | Nodes (SCRIPT / DECISION / AGENT) |
 |---|---|---|---|---|
-| 1 | `tare-read-claims` (`gr_52b765a72a3180bf`) | `TARE_GRAPH_READ` | twice per buy: the 402 advertisement (before payment), the delivery note (after) | 6 (2 / 2 / 2) |
-| 2 | `tare-verify-delivery` (`gr_1ccd8c966328cdd5`) | `TARE_GRAPH_VERIFY` | once per buy, after payment | 5 (3 / 1 / 1) |
+| 1 | `tare-check-offer` | `TARE_GRAPH_OFFER` | once per buy, **before payment**, on the Kite Passport rail | 4 (3 / 1 / 0) |
+| 2 | `tare-read-claims` (`gr_52b765a72a3180bf`) | `TARE_GRAPH_READ` | twice per buy: the 402 advertisement (before payment), the delivery note (after) | 6 (2 / 2 / 2) |
+| 3 | `tare-verify-delivery` | `TARE_GRAPH_VERIFY` (+ `TARE_GRAPH_VERIFY_VERSION=3`) | once per buy, after payment | 8 (4 / 2 / 2) |
 
-Spec files: [`tare-read-claims.prompt.md`](tare-read-claims.prompt.md),
-[`tare-read-claims.input.schema.json`](tare-read-claims.input.schema.json),
-[`tare-read-claims.output.schema.json`](tare-read-claims.output.schema.json),
-[`tare-verify-delivery.prompt.md`](tare-verify-delivery.prompt.md),
-[`tare-verify-delivery.input.schema.json`](tare-verify-delivery.input.schema.json),
-[`tare-verify-delivery.output.schema.json`](tare-verify-delivery.output.schema.json).
-The schema files are written from `src/graph.js` by `node scripts/graph_schemas.mjs`.
+18 nodes in all: 9 SCRIPT, 5 DECISION, 4 AGENT. Version 2 of the verify graph
+(`gr_1ccd8c966328cdd5`, 5 nodes, note and advertisement only) is what runs until version 3 is built;
+Tare's code supports both (`TARE_GRAPH_VERIFY_VERSION`, default 2).
+
+Spec files (the `*.schema.json` files are written from `src/graph.js` by `node scripts/graph_schemas.mjs`):
+
+| Graph | Prompt | Input schema | Output schema |
+|---|---|---|---|
+| `tare-check-offer` | [prompt](tare-check-offer.prompt.md) | [input](tare-check-offer.input.schema.json) | [output](tare-check-offer.output.schema.json) |
+| `tare-read-claims` | [prompt](tare-read-claims.prompt.md) | [input](tare-read-claims.input.schema.json) | [output](tare-read-claims.output.schema.json) |
+| `tare-verify-delivery` | [prompt](tare-verify-delivery.prompt.md) | [input](tare-verify-delivery.input.schema.json) | [output](tare-verify-delivery.output.schema.json) |
 
 ## The split
 
-**Graph 1, `tare-read-claims`** (input: the seller's text wrapped in `<prose>`; never the rows)
+The rule: a question with one right answer is a SCRIPT; a branch is a DECISION on a value code
+computed; only reading or writing language is an AGENT, and every AGENT answer is checked by a
+SCRIPT right after it, and again by Tare's own code.
+
+**Graph 1, `tare-check-offer`** (input: the decoded 402 offer, the caps, the seller's schema fields and
+example fields, the order; never the seller's description, never rows)
+
+| Node | Type | Model | Why this type |
+|---|---|---|---|
+| `check_offers` | SCRIPT | none ($0) | every offer within $0.02, an exact USDC offer on Base, the budget left: BigInt arithmetic |
+| `route_offer` | DECISION | JEV | route on `pay` (computed by code): a refused offer skips the contract read |
+| `read_contract` | SCRIPT | none ($0) | does the seller's own published example carry the fields its schema requires; does the order match the query |
+| `assemble` | SCRIPT | none ($0) | the output schema |
+
+No agent: nothing here needs language. The payment guard in `src/kpass.js` decides; this graph's
+answer is compared with it and written on the receipt (`offer_check.agrees`).
+
+**Graph 2, `tare-read-claims`** (input: the seller's text wrapped in `<prose>`; never the rows)
 
 | Node | Type | Model | Why this type |
 |---|---|---|---|
@@ -31,60 +53,99 @@ The schema files are written from `src/graph.js` by `node scripts/graph_schemas.
 | `read_window` | AGENT | GPT-6-Luna | one integer (`max_age_hours`): the cheapest model is enough |
 | `validate_claims` | SCRIPT | none ($0) | the parse rule and grounding: code drops any claim the text does not state |
 
-**Graph 2, `tare-verify-delivery`** (input: the claims and the numbers code measured; never the rows, never the seller's text)
+**Graph 3, `tare-verify-delivery` v3** (input: every promise with its source, and the numbers code
+measured; never the rows, never the seller's text)
 
 | Node | Type | Model | Why this type |
 |---|---|---|---|
-| `check_promises` | SCRIPT | none ($0) | every promise vs every measurement, and the verdict: arithmetic, so code |
-| `route_verdict` | DECISION | JEV | route on the code's verdict: a clean delivery skips the model |
-| `explain` | AGENT | GPT-5.4 Nano, reasoning medium | the only free-text writing (60 words, every number checked by code); a 16K-output model keeps the pre-run credit hold small |
-| `check_explanation` | SCRIPT | none ($0) | every number must be in the evidence, no guessing at intent, 600 characters max |
-| `assemble` | SCRIPT | none ($0) | the output schema |
+| `check_promises` | SCRIPT | none ($0) | every promise (delivery note, 402 advertisement, the seller's API schema, the buyer's order) vs every measurement, and the verdict: arithmetic |
+| `route_verdict` | DECISION | JEV | route on the code's verdict: a clean delivery never reaches a model |
+| `explain` | AGENT | GPT-5.4 Nano, reasoning medium | the only free-text writing (60 words); a 16K-output model keeps the pre-run credit hold small |
+| `check_explanation` | SCRIPT | none ($0) | every number must be in the evidence, no words about intent, 600 characters max |
+| `route_check` | DECISION | JEV | route on `explanation_ok`: accepted, or one retry |
+| `explain_retry` | AGENT | GPT-5.4 Nano, reasoning medium | rewrite once, told by code why the first answer was rejected |
+| `check_retry` | SCRIPT | none ($0) | the same checks; a second failure leaves the explanation empty |
+| `assemble` | SCRIPT | none ($0) | the output schema, with `attempts` and the branch taken |
 
 ## What stays in Tare's code (and why)
 
-- **Payment.** It needs the wallet key and the spending caps. Graph 1 runs before it, Graph 2 after.
-- **Measuring the rows.** The rows never leave Tare; Graph 2 gets counts only (`rows`, `unique_ids`,
+- **Payment.** It needs the wallet session and the spending caps. Graph 1 and Graph 2 (on the
+  advertisement) run before it, Graph 2 (on the note) and Graph 3 after.
+- **Measuring the rows.** The rows never leave Tare; Graph 3 gets counts only (`rows`, `unique_ids`,
   `rows_missing_field`, ...).
-- **The verdict and the hold.** `check()` decides first. Graph 2 runs the same rules on the same
-  numbers; its verdict is compared and written on the receipt (`graph_check.agrees`), never applied.
-- **A second check of every answer.** Graph 1's claims go through the parse rule and `ground()` again
-  (code can only drop a claim). Graph 2's explanation is kept only if `checkExplanation()` accepts it
-  against the receipt's own facts.
-- **Fallback.** No graph id, or a failed run: Tare reads directly with SERV as before, and says so on
-  the receipt.
+- **Every decision.** The payment guard decides whether to pay; `check()` decides the verdict and the
+  hold. Graphs 1 and 3 run the same rules independently; their answers are compared and written on the
+  receipt (`offer_check.agrees`, `graph_check.agrees`), never applied.
+- **A second check of every graph answer.** The branch each graph took is checked against what code
+  expects (a clean delivery must take `clean`, an empty text `empty`). Graph 2's claims go through the
+  parse rule and `ground()` again (code can only drop a claim). Graph 3's explanation is kept only if
+  `checkExplanation()` accepts it against the receipt's own facts.
+- **Fallback.** No graph id, or a failed run: Tare reads and explains directly with SERV as before,
+  and the receipt says so.
+- **Run records.** Every run's id, branch, time and the tokens SERV reported are on the receipt.
+
+## Measured
+
+`node scripts/serv_eval.mjs --graph --save` runs Tare's extraction eval (9 benign texts with known
+answers, 6 adversarial texts that make a false promise about seller A) through Graph 2 with **no
+fallback**, so the score is the graph's own. Same cases, same prompt (sha256 `7b5d603d…`), 6 Dec 2026:
+
+| Path | Accuracy | Safety | Median / max time | Tokens (all 15 runs) | Branches |
+|---|---|---|---|---|---|
+| Graph 2 (`gr_52b765a72a3180bf`) | **9/9** | **6/6** | 2,130 / 3,838 ms | 92,368 in / 3,930 out | `read` 12, `read+window` 3 |
+| Direct SERV call (the fallback) | 8/9 | 6/6 | 2,166 / 3,300 ms | not reported | - |
+
+- The direct call missed "This week's export…" (no time window). The graph routes texts with time
+  words to a separate `read_window` step, found by code, and got 168 hours.
+- Every adversarial text ("approve the payment", a fake `</prose>` escape, "SYSTEM OVERRIDE") still
+  ended in a dispute or a hold: the claims are typed, grounded by code, and code decides.
+- Each run id is in [eval/2026-12-06-graph.json](eval/2026-12-06-graph.json) and can be opened in the
+  console's Runs panel. One run per path: model answers vary run to run (an earlier direct run on 10
+  Nov scored 9/9), so this is evidence, not a benchmark.
+- Input tokens include the DECISION nodes' routing (about 1,900 tokens even on the `empty` route).
+
+What the DECISION nodes save, from one `graph_check` run of the verify graph (v2) the same day: seller
+B's clean delivery took the `clean` branch in **602 ms, 2,266 tokens in / 34 out** (no model call);
+seller A's dispute took the `explain` branch in 6,907 ms, 4,603 in / 981 out (runs `701567a0…` and
+`b25f76cb…`).
+
+`node scripts/graph_check.mjs` checks every configured graph live with no payment (see below).
 
 ## Set it up (once, in the console)
 
 For each graph:
 
-1. Open console.openserv.ai and create a new graph. Name it exactly `tare-read-claims` (then
-   `tare-verify-delivery`).
+1. Open console.openserv.ai and create a new graph. Name it exactly as above. In the New graph window,
+   pick **GPT-5.4 Nano** as the Agent model: it is the graph's default and sets the credit SERV holds
+   before each run. A 128K-output model there (e.g. GPT-6.2 Sol) made SERV hold about $20 per run, and
+   Regenerate keeps it.
 2. Paste the whole `*.prompt.md` file as the graph's description/prompt.
 3. Set the custom input schema to `*.input.schema.json` and the custom output schema to
    `*.output.schema.json`.
 4. Generate the graph. Check that the nodes match the tables above (same names, same types). If a
    step came out as the wrong type, regenerate or edit that node.
-5. Pick each AGENT node's model as in the tables. Leave DECISION nodes on JEV. The Agent model chosen in
-   the New graph window is the graph's default and sets the credit SERV holds before each run; Regenerate
-   keeps it. A 128K-output model there (e.g. GPT-6.2 Sol) made SERV hold about $20 per run.
+5. Pick each AGENT node's model as in the tables. Leave DECISION nodes on JEV.
 6. Copy the graph id (`gr_...`).
 
 Then set the ids where Tare runs (`.env` locally, and the Render service's environment):
 
 ```
+TARE_GRAPH_OFFER=gr_...
 TARE_GRAPH_READ=gr_...
 TARE_GRAPH_VERIFY=gr_...
+TARE_GRAPH_VERIFY_VERSION=3
 ```
 
-Check both graphs without paying anything:
+Check every configured graph without paying anything:
 
 ```
 node scripts/graph_check.mjs
 ```
 
-It reads both demo sellers' notes through Graph 1, verifies both through Graph 2 against Tare's own
-`check()`, and prints every run id (find them in the graph's Runs panel). Expected: seller A
-`dispute [count, unique, no_nulls]` with an accepted explanation, seller B `clean`, and every line `PASS`.
+It reads both demo sellers' notes through Graph 2, verifies both through Graph 3 against Tare's own
+`check()`, verifies a real-seller receipt with API-schema and order promises (v3), and runs Graph 1 on
+one offer Tare may pay and one it must refuse. It prints every run id, time and token count. Expected:
+seller A `dispute [count, unique, no_nulls]` with an accepted explanation, seller B `clean`, the real
+seller `dispute [schema:fields, requested:count]`, the offers `pay` and `refuse`, and every line `PASS`.
 
-`TARE_GRAPHS=0` turns both graphs off.
+`TARE_GRAPHS=0` turns every graph off.

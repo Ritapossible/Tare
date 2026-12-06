@@ -21,10 +21,11 @@ function specVerify(input) {
     if (c.max_age_hours !== null && m.rows_outside_window > 0) out.push("fresh");
     return out;
   };
-  const failed = !input.shape_ok ? ["shape"] : [...rules(input.note), ...(input.advertisement ? rules(input.advertisement).map((f) => `advertised:${f}`) : [])];
-  const anyCount = input.note?.claims.claimed_count != null || input.advertisement?.claims.claimed_count != null;
+  const PREFIX = { note: "", advertisement: "advertised:", schema: "schema:", order: "requested:" };
+  const failed = !input.shape_ok ? ["shape"] : input.promises.flatMap((p) => rules(p).map((f) => PREFIX[p.source] + f));
+  const anyCount = input.promises.some((p) => p.claims.claimed_count != null);
   const verdict = failed.length ? "dispute" : anyCount ? "clean" : "unverifiable";
-  return { verdict, failed, hold: verdict !== "clean" };
+  return { verdict, failed, hold: verdict !== "clean", attempts: verdict === "clean" ? 0 : 1, path: verdict === "clean" ? "clean" : "explain" };
 }
 
 // A fake SERV Responses endpoint that runs Tare's two graphs. Records every request body.
@@ -60,9 +61,9 @@ function buyer({ graphs, explain = null, serv = fakeServ(HONEST) }) {
 }
 
 test("graph ids come from TARE_GRAPH_READ / TARE_GRAPH_VERIFY; malformed ids and TARE_GRAPHS=0 turn them off", () => {
-  assert.deepEqual(graphIdsFromEnv({ TARE_GRAPH_READ: " gr_abc123 ", TARE_GRAPH_VERIFY: "gr_def456" }), { read: "gr_abc123", verify: "gr_def456" });
-  assert.deepEqual(graphIdsFromEnv({ TARE_GRAPH_READ: "abc", TARE_GRAPH_VERIFY: "" }), { read: null, verify: null });
-  assert.deepEqual(graphIdsFromEnv({ TARE_GRAPH_READ: "gr_abc", TARE_GRAPH_VERIFY: "gr_def", TARE_GRAPHS: "0" }), { read: null, verify: null });
+  assert.deepEqual(graphIdsFromEnv({ TARE_GRAPH_READ: " gr_abc123 ", TARE_GRAPH_VERIFY: "gr_def456" }), { read: "gr_abc123", verify: "gr_def456", offer: null, verifyVersion: 2 });
+  assert.deepEqual(graphIdsFromEnv({ TARE_GRAPH_READ: "abc", TARE_GRAPH_VERIFY: "", TARE_GRAPH_OFFER: "gr_off1", TARE_GRAPH_VERIFY_VERSION: "3" }), { read: null, verify: null, offer: "gr_off1", verifyVersion: 3 });
+  assert.deepEqual(graphIdsFromEnv({ TARE_GRAPH_READ: "gr_abc", TARE_GRAPH_VERIFY: "gr_def", TARE_GRAPH_OFFER: "gr_x", TARE_GRAPHS: "0" }), { read: null, verify: null, offer: null, verifyVersion: 2 });
 });
 
 test("a graph run is a Responses call: gr_ id as the model, JSON input in instructions, run id from the header", async () => {
@@ -127,11 +128,12 @@ test("the verify graph gets claims and measured numbers only; its verdict is com
   const { b, store } = buyer({ graphs: g });
   const r = await b.buy(A_URL);
   assert.equal(r.status, "dispute");
-  assert.deepEqual(r.graph_check, { verdict: "dispute", failed: r.failed, hold: true, agrees: true });
+  assert.deepEqual(r.graph_check, { verdict: "dispute", failed: r.failed, hold: true, agrees: true, version: 3, attempts: 1 });
   assert.deepEqual(r.graph_runs.map((x) => x.graph), ["tare-read-claims", "tare-verify-delivery"]);
   const input = g.calls.find((c) => c.body.model === VERIFY_ID).input;
-  assert.deepEqual(Object.keys(input).sort(), ["advertisement", "note", "seller", "shape_ok"]);
-  assert.deepEqual(Object.keys(input.note.measured).sort(), ["duplicate_ids", "empty_values", "rows", "rows_missing_field", "rows_outside_window", "unique_ids"]);
+  assert.deepEqual(Object.keys(input).sort(), ["promises", "seller", "shape_ok"]);
+  assert.deepEqual(input.promises.map((p) => p.source), ["note"]);
+  assert.deepEqual(Object.keys(input.promises[0].measured).sort(), ["duplicate_ids", "empty_values", "rows", "rows_missing_field", "rows_outside_window", "unique_ids"]);
   assert.ok(!JSON.stringify(input).includes("Delivered"), "no seller prose in the verify graph");
 
   // A graph that says "clean" on a dispute changes nothing but a note.
@@ -206,4 +208,168 @@ test("a read graph that takes the wrong route is not trusted: Tare reads directl
   const out = await createGraphExtract({ graphId: READ_ID, apiKey: "k", fetchImpl: g.fetchImpl, fallback: direct })(JSON.parse(BODY_B).prose);
   assert.equal(out.claims.claimed_count, 200);
   assert.match(out.notes[0], /wrong route \(empty\)/);
+});
+
+import { usageOf } from "../src/graph.js";
+import { graphRunsHTML as runsHTML2 } from "../web/assets/render.js";
+
+test("usageOf keeps only whole token counts SERV reported", () => {
+  assert.deepEqual(usageOf({ usage: { input_tokens: 1942, output_tokens: 33, output_tokens_details: { reasoning_tokens: 0 } } }), { input: 1942, output: 33, reasoning: 0 });
+  assert.equal(usageOf({}), null);
+  assert.equal(usageOf({ usage: { input_tokens: "lots" } }), null);
+  assert.deepEqual(usageOf({ usage: { input_tokens: -1, output_tokens: 5 } }), { input: null, output: 5, reasoning: null });
+});
+
+test("graph card shows time and tokens per run and the totals, all escaped", () => {
+  const html = runsHTML2({
+    graph_runs: [
+      { graph: "tare-read-claims", run_id: "r1", path: "read", ms: 1200, tokens: { input: 2000, output: 40 } },
+      { graph: "tare-verify-delivery", run_id: "r2", path: "<b>clean</b>", ms: 800, tokens: null },
+    ],
+  });
+  assert.match(html, /2000 \/ 40/);
+  assert.match(html, /2 graph runs on this receipt: 2000 ms, 2000 tokens in and 40 out/);
+  assert.doesNotMatch(html, /<b>clean/);
+});
+
+// ---- verify graph v3: every promise source, the retry branch; v2 compatibility -----------------
+
+import { offerInput, createGraphOffer, graphScope } from "../src/graph.js";
+import { checkPassportChallenge, BASE_USDC, PASSPORT_CAPS } from "../src/kpass.js";
+
+const WEATHER = JSON.stringify({ city: "Tokyo", days: [{ date: "2026-12-06", temp_max_c: 14 }, { date: "2026-12-07", temp_max_c: 15 }] });
+
+function jsonBuyer({ graphs, explain = null, version = 3, checkOffer = null, readAdvertisement = null }) {
+  const store = memoryStore();
+  let n = 0;
+  const b = createBuyer({
+    store,
+    kpass: { async execute() { return { status: 200, bodyText: WEATHER, paymentHash: "0xTEST_HASH_W", raw: "(fake)" }; } },
+    extract: async () => assert.fail("no seller text to read"),
+    verifyGraph: createGraphVerify({ graphId: VERIFY_ID, apiKey: "test-key", fetchImpl: graphs.fetchImpl, version }),
+    readApiSchema: async () => ({ url: "https://w.test/openapi.json", doc: { components: {} }, schema: { type: "object", properties: { days: { type: "array", items: { type: "object", required: ["date", "temp_max_c", "wind_max_kmh"] } } } } }),
+    checkOffer,
+    readAdvertisement,
+    explain,
+    promptSha256: "x",
+    now: () => "2026-12-06T00:00:00.000Z",
+    newId: () => `w${++n}`,
+  });
+  return { store, buy: (u, o) => b.buy(u, o) };
+}
+
+test("verify v3 sees the seller's API schema and the buyer's order, and agrees with code on both", async () => {
+  const g = fakeGraphs({ verify: specVerify });
+  const r = await jsonBuyer({ graphs: g, explain: async () => ({ explanation: "direct", notes: [] }) }).buy("https://w.test/weather?days=3", { expect: { count: 3 } });
+  assert.equal(r.status, "dispute");
+  assert.deepEqual(r.failed, ["schema:fields", "requested:count"]);
+  const input = g.calls.find((c) => c.body.model === VERIFY_ID).input;
+  assert.deepEqual(input.promises.map((p) => p.source), ["schema", "order"]);
+  assert.ok(!JSON.stringify(input).includes("Tokyo"), "no delivered values reach the graph");
+  assert.equal(r.graph_check.agrees, true);
+});
+
+test("verify v3: an explanation accepted on the retry branch is kept; a clean route on a dispute is noted", async () => {
+  const text = "The buyer's order asked for 3 records and 2 arrived.";
+  const g = fakeGraphs({ verify: (i) => ({ ...specVerify(i), explanation: text, explanation_note: null, attempts: 2, path: "explain+retry" }) });
+  const r = await jsonBuyer({ graphs: g, explain: async () => assert.fail("graph explanation used") }).buy("https://w.test/weather?days=3", { expect: { count: 3 } });
+  assert.equal(r.explanation, text);
+  assert.equal(r.graph_check.attempts, 2);
+  assert.equal(r.graph_runs.at(-1).path, "explain+retry");
+
+  const wrong = fakeGraphs({ verify: (i) => ({ ...specVerify(i), explanation: null, explanation_note: null, path: "clean" }) });
+  const r2 = await jsonBuyer({ graphs: wrong, explain: async () => ({ explanation: "direct", notes: [] }) }).buy("https://w.test/weather?days=3", { expect: { count: 3 } });
+  assert.match(r2.graph_notes.join(" "), /took the clean branch, expected explain or explain\+retry/);
+  assert.equal(r2.status, "dispute");
+});
+
+test("verify v2 (the earlier graph) still gets its own input, and is compared only on what it sees", async () => {
+  const v2 = (input) => {
+    assert.deepEqual(Object.keys(input).sort(), ["advertisement", "note", "seller", "shape_ok"]);
+    return { verdict: "unverifiable", failed: [], hold: true, explanation: null, explanation_note: null, path: "explain" };
+  };
+  const r = await jsonBuyer({ graphs: fakeGraphs({ verify: v2 }), version: 2, explain: async () => ({ explanation: "direct", notes: [] }) }).buy("https://w.test/weather?days=3", { expect: { count: 3 } });
+  assert.equal(r.graph_check.agrees, true);
+  assert.equal(r.explanation, "direct");
+  assert.deepEqual(graphScope(r, { version: 2 }), { verdict: "unverifiable", failed: [] });
+});
+
+// ---- tare-check-offer: before payment, code only, compared with the guard --------------------
+
+const OFFER = { scheme: "exact", network: BASE_USDC.network, asset: BASE_USDC.asset, amount: "10000", payTo: "0x" + "0".repeat(40) };
+const CHALLENGE = {
+  accepts: [OFFER, { scheme: "exact", network: "solana:x", asset: "EPj", amount: "10000" }],
+  extensions: { bazaar: { info: { output: { example: { city: "Tokyo", days: [{ date: "2026-02-21", temp_max_c: 15.2 }] } } } } },
+};
+// The offer graph's steps, written straight from graphs/tare-check-offer.prompt.md.
+function specOffer(i) {
+  const reasons = [];
+  if (!i.offers.length) reasons.push("no payment options");
+  for (const o of i.offers) {
+    if (typeof o.amount !== "string" || !/^\d+$/.test(o.amount)) reasons.push(`unreadable amount on ${o.network}`);
+    else if (BigInt(o.amount) > BigInt(i.caps.per_call_units)) reasons.push(`${o.amount} units on ${o.network} is above the per-call cap`);
+  }
+  const base = i.offers.find((o) => o.scheme === "exact" && (o.network === "eip155:8453" || o.network === "base") && o.asset.toLowerCase() === BASE_USDC.asset.toLowerCase());
+  if (!base) reasons.push("no exact USDC offer on Base");
+  else if (/^\d+$/.test(base.amount ?? "") && BigInt(base.amount) > BigInt(i.caps.total_left_units)) reasons.push("above what is left of the total budget");
+  const pay = reasons.length === 0;
+  const contract_notes = [];
+  if (pay) {
+    if (i.schema_fields && i.example_fields) for (const f of i.schema_fields) if (!i.example_fields.includes(f)) contract_notes.push(`the seller's own example omits required field ${f}`);
+    if (i.order_count !== null) {
+      const m = i.query.find((q) => /^\d+$/.test(q.value) && Number(q.value) === i.order_count);
+      contract_notes.push(m ? `the order (${i.order_count}) matches the query ${m.name}=${m.value}` : `the order (${i.order_count}) is not a value in the query`);
+    }
+  }
+  return { pay, units: pay ? base.amount : null, reasons, contract_notes, path: pay ? "pay" : "refuse" };
+}
+const OFFER_ID = "gr_TESToffer0001";
+function offerGraph(fn, { spent = () => 0n } = {}) {
+  const calls = [];
+  const fetchImpl = async (_u, init) => {
+    const body = JSON.parse(init.body);
+    calls.push(JSON.parse(body.instructions));
+    return { ok: true, status: 200, headers: new Map([["x-openserv-request-id", "run_TEST_offer"]]), text: async () => JSON.stringify({ output_text: JSON.stringify(fn(JSON.parse(body.instructions))) }) };
+  };
+  const check = createGraphOffer({ graphId: OFFER_ID, apiKey: "k", fetchImpl, caps: PASSPORT_CAPS, spent, own: (ch, o) => checkPassportChallenge(ch, { ...o, caps: PASSPORT_CAPS }) });
+  return { calls, check };
+}
+
+test("offerInput: amounts as strings, the budget left, the query; never the description", () => {
+  const i = offerInput({ url: "https://w.test/f?city=Tokyo&days=3", challenge: { ...CHALLENGE, resource: { description: "Daily forecast" } }, caps: PASSPORT_CAPS, spent: 140_000n, orderCount: 3 });
+  assert.deepEqual(i.caps, { per_call_units: "20000", total_left_units: "10000" });
+  assert.deepEqual(i.query, [{ name: "city", value: "Tokyo" }, { name: "days", value: "3" }]);
+  assert.equal(i.offers[0].amount, "10000");
+  assert.ok(!JSON.stringify(i).includes("Daily forecast"));
+});
+
+test("offer graph agrees with the guard on a Base USDC offer, and reads the seller's own contract", async () => {
+  const g = offerGraph(specOffer);
+  const o = await g.check({ url: "https://w.test/f?days=3", challenge: CHALLENGE, schemaFields: ["date", "temp_max_c", "wind_max_kmh"], exampleFields: ["date", "temp_max_c"], orderCount: 3 });
+  assert.equal(o.offer_check.agrees, true);
+  assert.equal(o.offer_check.units, "10000");
+  assert.deepEqual(o.offer_check.contract_notes, ["the seller's own example omits required field wind_max_kmh", "the order (3) matches the query days=3"]);
+  assert.deepEqual(o.notes, []);
+});
+
+test("offer graph saying pay where the guard refuses is only a note: the guard decides", async () => {
+  const g = offerGraph(() => ({ pay: true, units: "50000", reasons: [], contract_notes: [], path: "pay" }));
+  const o = await g.check({ url: "https://w.test/f", challenge: { accepts: [{ ...OFFER, amount: "50000" }] } });
+  assert.equal(o.offer_check.agrees, false);
+  assert.equal(o.offer_check.guard, "refuse");
+  assert.match(o.notes[0], /disagreed with the payment guard.*the guard decides/);
+});
+
+test("the offer graph runs before payment and lands on the receipt with its run", async () => {
+  const g = offerGraph(specOffer);
+  const r = await jsonBuyer({
+    graphs: fakeGraphs({ verify: specVerify }),
+    explain: async () => ({ explanation: "direct", notes: [] }),
+    checkOffer: g.check,
+    readAdvertisement: async () => ({ description: null, challenge: CHALLENGE }),
+  }).buy("https://w.test/weather?days=2", { expect: { count: 2 } });
+  assert.equal(g.calls.length, 1);
+  assert.equal(r.offer_check.agrees, true);
+  assert.deepEqual(r.offer_check.contract_notes, ["the seller's own example omits required field wind_max_kmh", "the order (2) matches the query days=2"]);
+  assert.equal(r.graph_runs[0].graph, "tare-check-offer");
 });

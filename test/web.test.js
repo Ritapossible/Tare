@@ -146,3 +146,14 @@ test("the schema promise block escapes field names and the schema URL", () => {
   assert.doesNotMatch(html, /<img|<b>/);
   assert.match(html, /In the buyer&#39;s order/);
 });
+
+import { graphRunsHTML as runs3 } from "../web/assets/render.js";
+
+test("the offer check reads as evidence: the guard decides, seller notes are escaped", () => {
+  const html = runs3({
+    graph_runs: [{ graph: "tare-check-offer", run_id: "r0", path: "pay", ms: 900, tokens: { input: 10, output: 5 } }],
+    offer_check: { pay: true, agrees: false, guard: "refuse", contract_notes: ["the seller's own example omits required field <script>"] },
+  });
+  assert.match(html, /the offer graph said pay; Tare's payment guard said refuse, and the guard decides/);
+  assert.doesNotMatch(html, /<script>/);
+});

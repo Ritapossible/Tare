@@ -166,6 +166,11 @@ Afternoon:
 - [x] Passport rail: success parser, `--session-id`, `--no-browser`, Base-USDC guard + ledger (6 Dec)
 - [ ] Owner: approve a separate Passport session with a passkey ($0.02/call, $0.15 total), then one
       live buy of Weather `days=3 --expect-count 3`, check it on basescan, publish
+- [x] Tokens per graph run; graph eval (9/9, 6/6) with run ids in `graphs/eval/` (6 Dec)
+- [x] Verify graph v3 spec + code (all promise sources, retry branch); `tare-check-offer` spec + code (6 Dec)
+- [ ] Owner: build `tare-verify-delivery` v3 and `tare-check-offer` in the console (GPT-5.4 Nano as the
+      graph default); set `TARE_GRAPH_OFFER`, new `TARE_GRAPH_VERIFY`, `TARE_GRAPH_VERIFY_VERSION=3`;
+      then `node scripts/graph_check.mjs`
 - [ ] Graph Sharding demo video
 - [ ] X post and the form
 

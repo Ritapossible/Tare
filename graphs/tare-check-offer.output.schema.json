@@ -1,0 +1,41 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "pay",
+    "units",
+    "reasons",
+    "contract_notes",
+    "path"
+  ],
+  "properties": {
+    "pay": {
+      "type": "boolean"
+    },
+    "units": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "contract_notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "path": {
+      "type": "string",
+      "enum": [
+        "refuse",
+        "pay"
+      ]
+    }
+  }
+}

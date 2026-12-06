@@ -9,7 +9,7 @@
 
 import { createHash, randomUUID } from "node:crypto";
 import { check, shapeFailure } from "./check.js";
-import { parseDelivery, requiredFields } from "./delivery.js";
+import { parseDelivery, requiredFields, exampleFields, findRecords } from "./delivery.js";
 
 const NO_CLAIMS = { claimed_count: null, unique: null, fields: null, no_nulls: null, max_age_hours: null };
 
@@ -32,7 +32,7 @@ export function originOf(url) {
 export function createBuyer(deps) {
   const now = deps.now ?? (() => new Date().toISOString());
   const newId = deps.newId ?? (() => randomUUID());
-  const { store, kpass, extract, promptSha256, paymentRail = null, feedCheck = null, readAdvertisement = null, findIdentity = null, explain = null, verifyGraph = null, readApiSchema = null } = deps;
+  const { store, kpass, extract, promptSha256, paymentRail = null, feedCheck = null, readAdvertisement = null, findIdentity = null, explain = null, verifyGraph = null, readApiSchema = null, checkOffer = null } = deps;
 
   // Buys run strictly one at a time, so two clicks can never race past the checks below.
   let queue = Promise.resolve();
@@ -78,6 +78,7 @@ export function createBuyer(deps) {
       schema_notes: [],
       graph_runs: [], // SERV Graph Sharding runs for this buy: { graph, graph_id, run_id, ms, path?, error? }
       graph_notes: [],
+      offer_check: null, // tare-check-offer vs the payment guard, before payment (evidence only)
       created_at: now(),
     };
 
@@ -120,10 +121,12 @@ export function createBuyer(deps) {
 
     // 3c. The seller's advertisement: the description in its 402 payment request, read with an
     //     unpaid request before any money moves. Problems are noted, never fatal.
+    let challenge = null;
     if (readAdvertisement) {
       try {
         const ad = await readAdvertisement(url);
         base.advertised = ad?.description ?? null;
+        challenge = ad?.challenge ?? null;
         if (ad?.note) base.ad_notes.push(ad.note);
       } catch (err) {
         base.ad_notes.push(`advertisement unavailable: ${err?.message ?? err}`);
@@ -140,6 +143,20 @@ export function createBuyer(deps) {
       } catch (err) {
         base.schema_notes.push(`API schema not read: ${err?.message ?? err}`);
       }
+    }
+
+    // 3c3. The offer graph: the 402 offer and the seller's own contract, checked before payment by a
+    //      code-only graph and compared with the payment guard. Evidence only: the guard decides.
+    if (checkOffer && challenge) {
+      let schemaFields = null;
+      if (apiSchema?.doc) {
+        const sample = findRecords(challenge?.extensions?.bazaar?.info?.output?.example ?? null);
+        schemaFields = requiredFields(apiSchema.doc, apiSchema.schema, sample?.path ?? []);
+      }
+      const o = await checkOffer({ url, challenge, schemaFields, exampleFields: exampleFields(challenge), orderCount: base.requested_claims?.claimed_count ?? null });
+      base.graph_runs = [...base.graph_runs, o.graph_run];
+      base.offer_check = o.offer_check;
+      base.graph_notes = [...base.graph_notes, ...o.notes];
     }
 
     // 3d. Seller identity: is this origin a registered agent in Kite Passport's directory?

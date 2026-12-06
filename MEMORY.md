@@ -294,3 +294,14 @@ Anyone (human or agent) picking this up should read this file and `SPEC.md` firs
   paying, kept across resets) refuses past $0.15 (env can only lower; hard ceiling $0.30). Success JSON
   parsed from `payment.transaction_hash` / `payment.status_code` / `x402.response_body_base64`
   (raw bytes preferred). Receipts record `payment_network`; Base hashes link to basescan.
+- 2026-12-06: **Graph Sharding upgrade.** Added: tokens per run from the Responses `usage` field (on every receipt and in
+  `graph_check`); verify graph **v3** (every promise source incl. API schema and order, so a real-seller
+  receipt is fully cross-checked; one in-graph retry of a rejected explanation; branch checked by code);
+  a third, **code-only graph `tare-check-offer`** before payment, compared with the Passport guard (the
+  guard decides) and reading the seller's own contract (schema fields vs its published bazaar example,
+  order vs query). Code supports verify v2 and v3 (`TARE_GRAPH_VERIFY_VERSION`, default 2).
+- 2026-12-06: **Graph eval** (`serv_eval --graph --save`, no fallback): read graph accuracy 9/9, safety
+  6/6, median 2,130 ms, 92,368 in / 3,930 out tokens for 15 runs; direct path same day 8/9 (missed the
+  "this week" window), 6/6. Results in `graphs/eval/2026-12-06-*.json` with run ids. Even the `empty`
+  route costs ~1,900 input tokens (DECISION routing). Live `graph_check` (v2): clean branch 602 ms /
+  34 output tokens vs explain branch 6,907 ms / 981.
