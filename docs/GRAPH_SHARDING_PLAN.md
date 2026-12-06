@@ -1,5 +1,12 @@
 # Tare on SERV Graph Sharding (Hackathon 02 Expansion Round)
 
+> **Status: done, and changed from this plan.** This is the first plan (1 Dec), written before the
+> console was available. What was built is in [`graphs/README.md`](../graphs/README.md): three graphs
+> (`tare-check-offer`, `tare-read-claims`, `tare-verify-delivery` v3), 18 nodes. Differences from the
+> plan: payment, measuring the rows and every decision stay in Tare's code (rows never go to a graph);
+> DECISION nodes only route on values code computed; the third graph checks the 402 offer before
+> payment instead of recording. The owner lifted rule 8 for `src/graph.js` on 5 Dec.
+
 Source: https://www.openserv.ai/hackathon-2-expansion-round (published 1 Dec 2026).
 
 ## What the round asks

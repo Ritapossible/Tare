@@ -337,3 +337,12 @@ Anyone (human or agent) picking this up should read this file and `SPEC.md` firs
   `schema:fields` / `requested:count` rules, `payment_network` / `graph_runs` / `offer_check` receipt fields,
   the first mainnet buy, the kpass 6.13.13 live session steps, the graph and Passport env vars, and the
   Passport guard in Security and Troubleshooting. `web/check.html` had nothing stale.
+- 6 Dec 2026, docs: SPEC.md now states testnet by default plus the owner-approved Passport mainnet
+  rule, a "SERV graphs" section (replacing the old "do not call gr_" line), the four promise sources
+  and records in any JSON, `schema:fields` / `requested:count`, the Passport guard, kpass 6.13.13 live
+  commands and the Expansion Round deliverables. ARCHITECTURE.md has a new picture, trust rows for the
+  offer, API schema and graph output, the full module list, receipt fields and the kpass success shape
+  seen live. WRITEUP.md gains "Expansion Round" and "The first mainnet buy" sections; on that buy the
+  v2 verify graph saw only note + advertisement (it said unverifiable on that scope and matched code
+  there), so the write-up says exactly that. RUNBOOK gains the 6 Dec run; GRAPH_SHARDING_PLAN is marked
+  done/superseded; LAUNCH has the Expansion Round X post (about 270 + 258 chars) and video script.

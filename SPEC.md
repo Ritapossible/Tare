@@ -1,7 +1,12 @@
 # Tare — Spec
 
-SERV Hackathon 02, **Kite track**. Deadline **15 November 2026, 23:59 UTC**.
-Kite **testnet** only. pieUSD from the faucet. No mainnet, no USDC, no live card.
+SERV Hackathon 02, **Kite track** (submitted 15 November 2026), then the **Expansion Round (SERV
+Graph Sharding)**, December 2026.
+
+Kite **testnet** by default, with pieUSD from the faucet. Mainnet only through Kite Passport sessions
+the owner approves with a passkey, only to sellers in Kite's catalog, only USDC on Base, at most $0.02
+per call and $0.30 per session (owner's decision, 6 Dec 2026; CLAUDE.md rule 7). Never a private key
+holding mainnet funds, never a live card.
 
 This file is the source of truth for behaviour. If code and this file disagree, this file wins
 until it is changed on purpose (and the change is logged in `MEMORY.md`).
@@ -35,9 +40,10 @@ Internal names stay as they are (store schema, tests, rules in CLAUDE.md). Every
 
 | Component | May do | May not do |
 |---|---|---|
-| SERV Reasoning | Extract claims from the seller's prose | Count rows, decide allow/dispute, pay, see the array |
-| Tare code | Count, compare, decide, blocklist, call `kpass` | Ask the model for a verdict |
-| Kite Passport (`kpass`) | Pay, return body + `PAYMENT-RESPONSE` hash | — |
+| SERV Reasoning | Extract claims from the seller's prose; explain a final dispute from code-measured facts | Count rows, decide allow/dispute, pay, see the array |
+| SERV graphs (`gr_…`) | Read claims (`tare-read-claims`); re-run Tare's rules on numbers (`tare-verify-delivery`) and on the 402 offer (`tare-check-offer`) | Decide anything that is applied; see the rows or, except `tare-read-claims`, the seller's text |
+| Tare code | Count, compare, decide, blocklist, guard the payment, call `kpass` | Ask a model or a graph for a verdict, or apply one |
+| Kite Passport (`kpass`) | Pay inside an owner-approved session, return body + settlement hash | — |
 
 A missing `PAYMENT-RESPONSE` hash is a failure. **Never invent a hash.** Every hash on any page,
 log, README or video must be one `kpass` returned.
@@ -56,8 +62,9 @@ log, README or video must be one `kpass` returned.
   `serv_prompt_guard` is **not** declared by default: it blocks injection-looking prose, which would
   turn a seller's injection attempt from a dispute into `paid_unchecked`. `TARE_SERV_TOOLS=none` sends no tools.
 - `temperature` is not set.
-- Do not call a graph-sharding or `gr_` API. Do not draw a fake graph. Multipath builds SERV's
-  reasoning prompt from the system prompt; it does not run branches and does not authorize anything.
+- Graph Sharding (`gr_` ids) is called only through `src/graph.js` (see **SERV graphs** below). No
+  graph drawing, no chart. Multipath builds SERV's reasoning prompt from the system prompt; it does
+  not run branches and does not authorize anything.
 
 System prompt, stored verbatim in `src/prompt.js` and hashed (sha256, shown in the UI and README):
 
@@ -107,6 +114,53 @@ User message: `<prose>…</prose>` containing the seller's prose only. Any liter
   failures are recorded as `advertised:<rule>`. A missing or unreadable ad is noted (`ad_notes`) and
   never changes the verdict. The receipt keeps both texts word for word (`promise`, `advertised`).
 
+## SERV graphs (Expansion Round, added 5–6 Dec)
+
+Three graphs built in console.openserv.ai, called with `POST /v1/responses`
+`{model: <gr_id>, instructions: JSON.stringify(input)}` through `src/graph.js` only. Specs, schemas
+and measurements are in `graphs/`.
+
+| Graph | Env var | Runs | Nodes (SCRIPT / DECISION / AGENT) |
+|---|---|---|---|
+| `tare-check-offer` | `TARE_GRAPH_OFFER` | before payment, Passport rail only | 4 (3 / 1 / 0) |
+| `tare-read-claims` | `TARE_GRAPH_READ` | on the 402 advertisement and the delivery note | 6 (2 / 2 / 2) |
+| `tare-verify-delivery` v3 | `TARE_GRAPH_VERIFY`, `TARE_GRAPH_VERIFY_VERSION=3` | after payment | 8 (4 / 2 / 2) |
+
+Rules:
+
+- **Code decides.** The payment guard decides whether to pay; `check()` decides the verdict and the
+  hold. The offer and verify graphs' answers are compared and recorded (`offer_check.agrees`,
+  `graph_check.agrees`), never applied.
+- **The rows never go to a graph.** The verify graph gets counts only; the offer graph gets the decoded
+  offer, the caps, field names and the order count, never the seller's description.
+- **Graph claims are re-checked.** `tare-read-claims` output goes through the parse rule and `ground()`
+  again; code can only drop a claim. A verify-graph explanation is kept only if `checkExplanation()`
+  accepts it against the receipt's own facts.
+- **Branches are checked.** A clean delivery must take `clean`, an empty text `empty`; anything else is
+  a note on the receipt.
+- **Fallback.** No id, `TARE_GRAPHS=0`, or a failed run ⇒ the direct SERV call, and the receipt says so.
+- **Evidence.** Every run is in `graph_runs`: graph, id, run id (`x-openserv-request-id`), branch,
+  ms, tokens (`usage`).
+- Verify v2 (`gr_1ccd8c966328cdd5`) sees only the note and the advertisement; for it, `graphScope()`
+  compares only those sources. It verified the first mainnet buy and stays supported.
+
+## Delivery and promise sources (added 6 Dec)
+
+- **Records.** Tare's demo sellers send `{prose, rows}`. For any other JSON body, `findRecords()`
+  (`src/delivery.js`) takes the largest array of objects (depth ≤ 5) and records its path; no such
+  array ⇒ `shape`. The `prose` is then absent, and the receipt says there was no delivery note.
+- **Four promise sources**, each checked with the same rules against the same records:
+
+| Source | Read by | Failure prefix |
+|---|---|---|
+| Delivery note | SERV (graph or direct) | none |
+| 402 advertisement (`resource.description`) | SERV (graph or direct) | `advertised:` |
+| The seller's API schema (OpenAPI, linked from the 402) | code: required fields of the response's record schema | `schema:` |
+| The buyer's order (`--expect-count N`) | the operator | `requested:` |
+
+  A missing or unreadable advertisement or schema is noted (`ad_notes`, `schema_notes`) and never
+  changes the verdict.
+
 ## Check (pure code)
 
 Input: `rows` (the paid array) and `claims`.
@@ -127,11 +181,13 @@ Rules, all evaluated, every failure recorded by name:
 | `no_nulls` | `no_nulls === true` and some checked value is `null` or `""`. Checked keys = `fields` if given, otherwise every key of every row |
 | `fresh` | `max_age_hours` is set and some row's `ts` is missing, unparseable, older than the window, or more than 5 minutes in the future (measured at delivery time) |
 | `advertised:<rule>` | the same rules, applied to the claims in the seller's 402 description |
+| `schema:fields` | the seller's own API schema requires a field some record lacks |
+| `requested:count` | the buyer's order count differs from the number of records delivered |
 
 Verdict:
 
 - any failure ⇒ `dispute`
-- no failure and `claimed_count === null` ⇒ `unverifiable` (**fail closed**: a label with no count
+- no failure and no `claimed_count` from any source (note, advertisement, order) ⇒ `unverifiable` (**fail closed**: a label with no count
   claim cannot be verified, whether the seller said nothing or the model was steered into nulls)
 - otherwise ⇒ `clean`
 
@@ -148,17 +204,22 @@ Buys run **one at a time** (an in-process queue), so two clicks can never race p
 2. If `origin` is blocklisted, store and return `refused`. **Do not call `kpass`.**
 3. If any receipt for `origin` is still `pending` (a crash mid-payment: unknown whether it settled),
    store and return `refused`. A human resolves it.
+   Before paying (none of these can stop a buy except a trusted-feed hold): trusted feeds
+   (`TARE_FEEDS`), the 402 advertisement, the seller's API schema, the offer graph (Passport rail
+   only, evidence), and the seller's identity in Kite's directory (evidence).
 4. Write a `pending` receipt for the key **before** calling `kpass`. Increment `kpass_calls`.
-5. Pay through the payment rail: `kpass session execute --method GET --url <url> --idempotency-key <key>`
-   (kpass 6.13.1), or the `x402-direct` rail. Read status, body, and the `PAYMENT-RESPONSE`
-   settlement hash.
+5. Pay through the payment rail: `kpass session execute --method GET --url <url> --idempotency-key <key>
+   [--session-id <id>] --output json --no-interactive --no-browser` (kpass 6.13.13), or the
+   `x402-direct` rail. On Passport, the guard (below) runs first; a refusal is `failed` and nothing is
+   paid. Read status, body, the settlement hash (kpass `payment.transaction_hash`, or
+   `PAYMENT-RESPONSE`) and the network (`payment_network`).
    - Non-200 or `kpass` error ⇒ `failed`, store the error, no hash.
    - 200 but no hash ⇒ `paid_unverified`. Stop. Do not dispute without a hash-backed payment record,
      do not invent a hash.
-6. Store `body_sha256` (sha256 of the raw body bytes). If the body fails the shape check ⇒ `dispute`
-   on `shape` without calling SERV. Otherwise run SERV on the prose only.
+6. Store `body_sha256` (sha256 of the raw body bytes). If no records are found ⇒ `dispute` on `shape`
+   without calling SERV. Otherwise run SERV (graph or direct) on the delivery note only.
    - `SERV_INVALID` or `SERV_API` ⇒ `paid_unchecked`, keep the real hash, no block. Visible error.
-7. Run CHECK.
+7. Run CHECK on every promise source; then the verify graph, if set, for comparison.
    - `dispute` or `unverifiable`: blocklist `origin` with that reason; receipt stores hash, claims,
      count, unique_count, failed rules, body hash, prompt hash.
    - `clean`: the same receipt, no block.
@@ -177,18 +238,28 @@ blocklisted.
 Two interchangeable rails behind the same interface (`execute(url, { idempotencyKey })` →
 status, body, settlement hash), chosen by `TARE_PAYMENT_RAIL`:
 
-- **`kpass`** (default): Kite Passport, `kpass session execute --method GET --url … --idempotency-key …`
-  inside a passkey-approved session (0.05 per payment, 1 total, 1 h).
+- **`kpass`** (default): Kite Passport, `kpass session execute …` inside a session the owner approved
+  with a passkey (`TARE_KPASS_SESSION`). Live Passport settles USDC on Base. **The guard**
+  (`checkPassportChallenge()` in `src/kpass.js`), before kpass runs: an unpaid GET reads the 402;
+  every offer must be ≤ 20000 units ($0.02), one must be scheme `exact`, network `eip155:8453`, asset
+  `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`, and Tare's lifetime Passport ledger plus this amount
+  must stay ≤ 150000 units ($0.15). `TARE_PASSPORT_MAX_PER_CALL` / `TARE_PASSPORT_MAX_TOTAL` can only
+  lower the caps; the total never goes above $0.30. The amount is reserved in the ledger before
+  paying (can over-count, never under-count). Kite enforces the session's own caps as a second line.
 - **`x402-direct`**: Tare signs the standard x402 `exact` payment (EIP-3009) with a testnet-only key
   (`data/x402-testnet.key`, 0600, gitignored); the seller's middleware verifies it and the Pieverse
   facilitator settles on Kite testnet. Nothing is signed unless the requirement is Kite testnet
   `eip155:2368` + testnet pieUSD, scheme `exact`, amount ≤ 0.05 and spent + amount ≤ 1 pieUSD (Tare's
   ledger), and the x402 client's own spend controls allow only testnet pieUSD, capped.
 
-Why two: Kite Passport (prod and dev, CLI 6.13.1) only pays hosts in Kite's executable service catalog
-(`payment_target_forbidden / host_not_in_executable_catalog`). Until Tare's sellers are allowlisted,
-the published run uses `x402-direct`. Every hash is still a real Kite testnet settlement returned in
-`PAYMENT-RESPONSE`, never invented.
+Why two: Kite Passport only pays hosts in Kite's executable service catalog
+(`payment_target_forbidden / host_not_in_executable_catalog`), so the demo sellers are paid with
+`x402-direct` on Kite testnet, and catalog sellers with Passport on Base. Every hash is a real
+settlement returned by the rail, never invented; each receipt names its network.
+
+First mainnet buy (6 Dec 2026): `weather.hugen.tokyo` 3-day Tokyo forecast, `--expect-count 3`,
+10000 units USDC on Base, verified; tx `0x54f4f7384ab31b2bd79b62c5c76f203129bb962e0495971454af295729cbd021`
+(Base block 66,993,149), receipt `rcpt_5a61c228-208b-4c47-b3f8-eb7259a3fb9c`.
 
 ## Seller records and trusted feeds
 
@@ -244,6 +315,20 @@ Rows: 200 objects, distinct ids, both fields set. Expected: clean.
 Payloads are generated deterministically by `sellers/generate.mjs` and committed.
 
 ## Kite commands (human, once per session)
+
+Live (Base mainnet, kpass 6.13.13). The owner opens the approval link and approves with a passkey:
+
+```
+kpass sandbox off
+kpass agent:register --type claude
+kpass session create --separate --preview --price 0.01 --delegation \
+  '{"task":{"summary":"tare paid data check"},"payment_policy":{"max_amount_per_tx":"0.02","max_total_amount":"0.15","ttl_seconds":7200}}'
+# the same command without --preview prints the approval link
+kpass session status --request-id <id> --wait
+export TARE_KPASS_SESSION=<agent_session_id>
+```
+
+Testnet (as used for the demo sellers, kpass 6.13.1):
 
 ```
 kpass sandbox on
@@ -302,7 +387,10 @@ A second buy of A shows `refused` and no new hash. Plain text, no chart.
 9. kpass returns 200 with no hash: `paid_unverified`, no dispute, no invented hash.
 10. Seller config where A and B share an origin: the test fails.
 
-Additional required tests: fail-closed `unverifiable`; concurrent double click pays once; concurrent
+Additional required tests: the Passport guard refuses non-Base, over-cap and over-ledger offers before
+kpass runs; graph answers are compared, never applied; a graph claim the text does not state is
+dropped; records are found in arbitrary JSON; schema and order promises fail as `schema:fields` and
+`requested:count`; fail-closed `unverifiable`; concurrent double click pays once; concurrent
 buys are serialized; an unresolved `pending` refuses; `pending` exists while kpass runs.
 Test 7 only proves the code ignores the prose; real injection resistance is measured live by
 `scripts/serv_eval.mjs` (results recorded in MEMORY.md).
@@ -319,3 +407,11 @@ Test 7 only proves the code ignores the prose; real injection resistance is meas
 - Video < 90 s: (1) pay A — 1240 claimed vs 860 unique, the testnet hash, dispute; (2) buy A again —
   refused, no new hash; (3) pay B — clean, testnet hash. Never say the count ran inside SERV. Never say mainnet.
 - Submit repo, video, write-up, X post at https://openserv.typeform.com/submissions02.
+
+Expansion Round (Graph Sharding):
+
+- The X post shows the console and the graph submission and explains how Graph Sharding is used:
+  three graphs, code where the answer is fixed, a model only to read or write language.
+- Video: the graphs in the console, a receipt's graph runs (id, branch, time, tokens), seller A
+  disputed through the verify graph, seller B clean with no model call, and the mainnet buy on Base.
+  Only real hashes and real run ids.

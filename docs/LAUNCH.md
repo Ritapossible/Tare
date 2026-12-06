@@ -1,6 +1,45 @@
 # Launch drafts
 
-## X post (tags @openservai)
+## Expansion Round X post (Graph Sharding; tags @openservai)
+
+Attach: the console's graph list with the three graphs, and the `tare-verify-delivery` canvas.
+
+> Tare now runs on @openservai Graph Sharding: 3 graphs, 18 nodes.
+>
+> Check the offer: code only, 0.5 s.
+> Read the promise: a model, grounded by code.
+> Verify the delivery: a clean one never reaches a model.
+>
+> Graphs read and cross-check. Code decides.
+>
+> https://tare-agent.vercel.app
+
+Reply in the thread (second post):
+
+> Measured: read graph 9/9 accuracy, 6/6 injection safety, no fallback. Every run id, branch, time and
+> token count is on the receipt.
+>
+> First mainnet buy: $0.01 USDC on Base via Kite Passport, checked against the seller's own API schema.
+> https://basescan.org/tx/0x54f4f7384ab31b2bd79b62c5c76f203129bb962e0495971454af295729cbd021
+
+About 270 and 258 characters (links count as 23); recount after any edit.
+
+## Expansion Round video (under 2 min)
+
+| Time | Screen | Voice |
+|---|---|---|
+| 0-10 s | Landing hero, then the Graph Sharding section | "Tare checks what an agent's payment bought. It now runs on three SERV graphs." |
+| 10-30 s | console.openserv.ai: graph list, then the `tare-check-offer` canvas | "Before paying, a graph with no model checks the offer against the caps and the seller's own contract. Every node here is code." |
+| 30-50 s | `tare-read-claims` canvas, then `serv_eval --graph` output: 9/9, 6/6 | "A model reads the seller's promise. Code drops any claim the text does not state. Nine of nine, and six of six injection attempts stopped." |
+| 50-75 s | `tare-verify-delivery` canvas; terminal `graph_check`: seller A explain, seller B clean 526 ms | "After payment, the verify graph checks every promise on numbers only. A clean delivery never reaches a model. A dispute gets a short explanation, and code checks every number in it." |
+| 75-100 s | Console receipt for the weather buy: Paid on Base, schema and order checks, graph runs table | "The first mainnet buy: one cent of USDC on Base through Kite Passport, approved with a passkey, checked against the seller's API schema and the order." |
+| 100-115 s | Graph runs table on a receipt: run ids, time, tokens | "Every run is on the receipt. Graphs read and cross-check. Tare's code decides." |
+
+Only real run ids and real hashes on screen.
+
+## Kite track (15 Nov)
+
+### X post (tags @openservai)
 
 > Agents pay first. Nobody checks the goods.
 >
@@ -21,7 +60,7 @@ Short variant:
 > code counts the rows. Kite testnet.
 > https://tare-agent.vercel.app
 
-## Video script (under 90 s)
+### Video script (under 90 s)
 
 Record from a fresh `node scripts/reset.mjs`, console at http://127.0.0.1:4020, sellers awake
 (open both seller URLs a minute before recording; Render's free tier sleeps).

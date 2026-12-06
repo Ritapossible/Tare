@@ -1,6 +1,6 @@
 # Tare: the label is not the delivery
 
-**Track:** Kite · **Live site:** https://tare-agent.vercel.app · **Repo:** https://github.com/Ritapossible/Tare ·
+**Track:** Kite, then the Expansion Round (SERV Graph Sharding) · **Live site:** https://tare-agent.vercel.app · **Repo:** https://github.com/Ritapossible/Tare ·
 **Demo video:** https://x.com/RitaCryptoTips/status/2120768705210532348
 
 ## What Tare does
@@ -16,20 +16,23 @@ Pay per record? Then someone has to count the records.
 Tare is an independent check of what an x402 data seller delivered:
 
 1. **Before paying**, it reads the seller's 402 advertisement (`resource.description` in
-   PAYMENT-REQUIRED). That is the promise made before any money moves.
-2. **It pays** 0.001 testnet pieUSD over x402 on Kite testnet, inside hard caps, and keeps the
-   settlement hash returned in PAYMENT-RESPONSE. It never makes one up.
-3. **SERV Reasoning reads the seller's words**, never the rows, and turns them into typed claims.
-4. **Plain code counts** the rows, distinct ids, fields, empty values and timestamp ages, and checks
-   every claim. A broken claim is a dispute.
+   PAYMENT-REQUIRED), the promise made before any money moves, and the seller's published API schema.
+   It refuses an offer outside hard caps.
+2. **It pays** over x402 and keeps the settlement hash the rail returned. It never makes one up. The
+   demo sellers are paid 0.001 testnet pieUSD on Kite testnet; a seller in Kite's catalog is paid in
+   USDC on Base through a Kite Passport session the owner approves with a passkey.
+3. **SERV reads the seller's words**, never the rows, and turns them into typed claims.
+4. **Plain code counts** the records, distinct ids, fields, empty values and timestamp ages, and checks
+   every promise: the delivery note, the advertisement, the fields the seller's own API schema
+   requires, and the buyer's order. A broken promise is a dispute.
 5. **It keeps a record.** A disputed seller is held: the next buy is stopped before any payment is
    attempted. Records are published as an opt-in feed, so another agent can be warned before it
    pays the same seller.
 
-Tare works after the payment, whoever pays. Kite Passport can pay inside a capped, time-limited
-session without the agent holding a key, but it only pays sellers in Kite's catalog, and Tare's
-sellers are not listed yet. So the published run paid with a testnet-only key that Tare holds,
-capped at 0.05 per payment and 1 pieUSD in total.
+Tare checks what was bought, whoever pays. Kite Passport pays inside a capped, time-limited session
+without the agent holding a key, but only to sellers in Kite's catalog. So Tare's own demo sellers were
+paid with a testnet-only key Tare holds (0.05 per payment, 1 pieUSD in total), and a real catalog
+seller was paid through Passport on Base mainnet ($0.02 per call, $0.15 per session).
 
 ## How SERV Reasoning powers it
 
@@ -93,16 +96,61 @@ Two things we learned by running it, both now in the design:
   records"; counts and "no nulls" on real service descriptions, see below). Code now grounds every
   claim in the seller's own words and drops the rest.
 
+## Expansion Round: Tare on SERV Graph Sharding
+
+Each step of a purchase now runs as a SERV graph built in console.openserv.ai. The split follows one
+rule: a question with one right answer is a SCRIPT node; a branch is a DECISION node on a value code
+computed; only reading or writing language is an AGENT node, and every AGENT answer is checked by a
+SCRIPT right after it, and again by Tare's own code.
+
+| Graph | When | Nodes (SCRIPT / DECISION / AGENT) | What it does |
+|---|---|---|---|
+| `tare-check-offer` (`gr_d2da5f149112a66d`) | before payment | 4 (3 / 1 / 0) | checks every payment option against the caps, then reads the seller's own contract: does its published example carry the fields its schema requires, does the order match the query. No model. |
+| `tare-read-claims` (`gr_52b765a72a3180bf`) | on the 402 advertisement and the delivery note | 6 (2 / 2 / 2) | empty text skips both models; GPT-5.4 Mini reads the four claims; a cheaper model (GPT-6-Luna) reads a time window only when code found time words; code drops ungrounded claims |
+| `tare-verify-delivery` v3 (`gr_91fd8a79f7accf97`) | after payment | 8 (4 / 2 / 2) | checks every promise by its source on numbers only; a clean delivery never reaches a model; for a dispute, GPT-5.4 Nano writes 60 words, code checks every number, one retry with code's reason if rejected |
+
+18 nodes: 9 SCRIPT, 5 DECISION, 4 AGENT. **No graph decides.** Tare's payment guard decides whether to
+pay, and `check()` decides the verdict and the hold; the offer and verify graphs run the same rules
+independently and their answers are compared on the receipt (`offer_check.agrees`,
+`graph_check.agrees`). The rows never go to a graph. Every run's id, branch, time and tokens are on
+the receipt, and code checks the branch too (a clean delivery must take `clean`).
+
+**Measured, 6 Dec 2026.**
+
+- `node scripts/serv_eval.mjs --graph --save`, no fallback: the read graph scored **9/9** on honest
+  seller texts and **6/6** on injection attempts. The direct call scored 8/9 and 6/6 the same day: it
+  missed "This week's export…", which the graph routes to its separate time-window step.
+- `node scripts/graph_check.mjs`, every line PASS: seller B clean in 526 ms, 2,759 tokens in / 34 out
+  (no model call); seller A's dispute explained in 4,982 ms, 8,307 / 646; a real-seller receipt
+  failing `schema:fields` and `requested:count` explained in 3,803 ms; the offer graph paid a $0.01
+  offer in 516 ms and refused a $0.05 one in 494 ms.
+- Run ids and per-case results are in `graphs/eval/` and `graphs/README.md`. The `explain+retry`
+  branch has not been taken live yet (every explanation passed on the first try); unit tests cover it.
+
+## The first mainnet buy
+
+On 6 Dec 2026 Tare bought a 3-day Tokyo forecast from `weather.hugen.tokyo`, a seller in Kite's
+catalog, through a Kite Passport session the owner approved with a passkey ($0.02 per call, $0.15
+total, 2 hours). Before kpass ran, Tare's guard read the seller's 402 and accepted only because it
+offered USDC on Base within the caps. It paid 10000 units ($0.01): tx
+`0x54f4f7384ab31b2bd79b62c5c76f203129bb962e0495971454af295729cbd021`, Base block 66,993,149. The
+seller's JSON had no prose and no `rows` key; Tare found the 3 forecast records, checked them against
+the fields the seller's own API schema requires and against the order of 3 days, and verified it.
+The verify graph then in use (v2) sees only the delivery note and the advertisement; on those alone it
+matched Tare's code. That gap is why v3 now takes the schema and order promises too. Receipt `rcpt_5a61c228-208b-4c47-b3f8-eb7259a3fb9c` is on the live site.
+
 ## What was built during the hackathon
 
 All of it, from 8 Nov 2026:
 
 - The buyer (`src/`): payment order with idempotency, a one-at-a-time queue, a pending lock so a
   timed-out payment can never be paid twice, hold checks before any payment, the SERV extraction with
-  one retry, the code checks, and receipts. 204 tests (`npm test`), with SERV and the wallet faked.
+  one retry, the code checks, and receipts. 204 tests at the Kite-track deadline, 254 after the
+Expansion Round (`npm test`), with SERV, the graphs and the wallet faked.
   Key rules are mutation-checked: each fix was undone to confirm a test fails.
-- Two payment rails behind one interface: Kite Passport (`kpass`) and `x402-direct`, a standard
-  x402 signer capped by Tare at 0.05 per payment and 1 pieUSD in total, testnet chain 2368 only.
+- Two payment rails behind one interface: Kite Passport (`kpass`), guarded by Tare before it runs
+  (USDC on Base only, $0.02 per call, a lifetime ledger capped at $0.15), and `x402-direct`, a
+  standard x402 signer capped by Tare at 0.05 per payment and 1 pieUSD in total, testnet chain 2368 only.
 - Two sellers on Render, each the unchanged Kite x402 Express template on its own origin, serving
   committed payloads. Seller A over-promises (1,240 rows, only 860 unique ids, 40 empty timestamps);
   seller B is honest (200 of 200).
@@ -112,7 +160,7 @@ All of it, from 8 Nov 2026:
 - Shared seller records: `/records.json`, `/check`, and a "Verified by Tare" SVG badge that only a
   verified seller in good standing gets.
 
-## The live run
+## The live run (Kite track)
 
 Real Kite testnet settlements, 0.001 pieUSD each, verified on-chain:
 
@@ -126,9 +174,10 @@ Real Kite testnet settlements, 0.001 pieUSD each, verified on-chain:
 **About the payment rail, plainly.** Kite Passport worked up to the payment: account, sandbox mode,
 a registered agent and a passkey-approved session. Then `kpass session execute` returned
 `host_not_in_executable_catalog`, because Tare's sellers are not in Kite's service catalog. Kite has
-been asked to list them. The published run therefore used `x402-direct`: the same x402 payment,
+been asked to list them. The demo run therefore used `x402-direct`: the same x402 payment,
 signed with a testnet-only key, settled by the Pieverse facilitator on Kite testnet. The payee is the
-owner's Kite Passport wallet. No Passport payment hash exists for this run and none is shown.
+owner's Kite Passport wallet. No Passport payment hash exists for this run and none is shown. Passport
+itself was then used live for a catalog seller on Base (above).
 
 ## Verifiable identity, with Kite Passport
 
@@ -190,8 +239,9 @@ What this says:
   that state a promise and keep it. That is the incentive: say what you deliver, and prove it.
 - **The model must not be trusted to admit a text says nothing.** Grounding in code is what makes
   SERV safe to use on text nobody wrote for Tare.
-- **Limit:** Tare's row checks need a delivery with rows. Most x402 responses are arbitrary JSON;
-  reading the 402 advertisement works on any x402 seller.
+- **Since then:** Tare finds the list of records in arbitrary JSON, and checks two promises no seller
+  copy is needed for: the fields the seller's own API schema requires, and the buyer's order. That is
+  how the mainnet weather buy was checked.
 
 ## Why it matters now
 
@@ -209,9 +259,11 @@ What this says:
   33,245 paid resources. Of 1,000 descriptions we read, 11 stated a number of items and none said
   "unique" or "no nulls" (`scripts/real_probe.mjs`, above).
 
-## Testnet
+## Testnet by default
 
-Everything runs on Kite testnet with testnet pieUSD. That is our choice, not a hackathon rule: no
-real money moves while the project is built and judged, and the direct rail refuses to sign anything
-else. The network, asset and caps live in one config block (`src/x402direct.js`, `KITE_TESTNET`), and
-nothing in the checking logic depends on the network.
+Tare runs on Kite testnet with testnet pieUSD by default. That is our choice, not a hackathon rule,
+and the direct rail refuses to sign anything else. Real money moves only on purpose: through a Kite
+Passport session the owner approves with a passkey, only to sellers in Kite's catalog, only USDC on
+Base, at most $0.02 per call, with Tare's own lifetime ledger capped at $0.15 (never above $0.30).
+Tare holds no key with mainnet funds. Nothing in the checking logic depends on the network; each
+receipt names the network it settled on.
