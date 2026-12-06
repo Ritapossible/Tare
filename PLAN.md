@@ -157,7 +157,7 @@ Afternoon:
 - [x] Receipt page shows the graph run ids and whether the verify graph agreed with code
 - [x] `scripts/graph_check.mjs`: live check of both graphs, no payment
 - [x] Owner: build both graphs in console.openserv.ai (`gr_52b765a72a3180bf`, `gr_1ccd8c966328cdd5`)
-- [ ] Owner: set `TARE_GRAPH_READ` / `TARE_GRAPH_VERIFY` on Render
+- [x] ~~Set graph ids on Render~~: not needed. Only the buyer calls graphs; the site is static and the sellers never call one (6 Dec)
 - [x] Run `node scripts/graph_check.mjs` until every line passes (5 Dec: all PASS)
 - [x] One testnet run through both graphs, then publish (5 Dec)
 - [x] Owner: CLAUDE.md rule 8 / 10 wording for Graph Sharding
@@ -170,7 +170,6 @@ Afternoon:
 - [x] Verify graph v3 spec + code (all promise sources, retry branch); `tare-check-offer` spec + code (6 Dec)
 - [x] Owner built `tare-check-offer` (`gr_d2da5f149112a66d`) and verify v3 (`gr_91fd8a79f7accf97`);
       `graph_check` all PASS (6 Dec)
-- [ ] Owner: set the four graph variables on Render
 - [ ] Graph Sharding demo video
 - [ ] X post and the form
 

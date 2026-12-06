@@ -141,7 +141,9 @@ For each graph:
 5. Pick each AGENT node's model as in the tables. Leave DECISION nodes on JEV.
 6. Copy the graph id (`gr_...`).
 
-Then set the ids where Tare runs (`.env` locally, and the Render service's environment):
+Then set the ids in the environment of the machine that runs Tare's buyer (`npm run app` or
+`scripts/buy.mjs`). `.env` holds `SERV_API_KEY` only, so export these in the shell. The hosted site is
+static and the demo sellers never call a graph, so neither needs them:
 
 ```
 TARE_GRAPH_OFFER=gr_...

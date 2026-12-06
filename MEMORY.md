@@ -327,3 +327,6 @@ Anyone (human or agent) picking this up should read this file and `SPEC.md` firs
   agreed and explained (run `9e5ed540…`). Retry branch not yet taken live (first answers accepted).
   Production settings: TARE_GRAPH_READ=gr_52b765a72a3180bf, TARE_GRAPH_VERIFY=gr_91fd8a79f7accf97,
   TARE_GRAPH_VERIFY_VERSION=3, TARE_GRAPH_OFFER=gr_d2da5f149112a66d.
+- 2026-12-06: Correction: graph ids belong only where Tare's **buyer** runs (operator machine, or this
+  session). The site (Vercel) is static and the Render services are the demo sellers: neither calls a
+  graph, so no hosted environment needs `TARE_GRAPH_*`.
