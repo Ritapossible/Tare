@@ -214,7 +214,14 @@ header[data-nav] + main > .hero:first-child { margin-top: -96px; }
   justify-content: center; gap: 12px 30px; color: var(--muted); font-size: 16px;
 }
 .hero-facts li { display: inline-flex; align-items: center; gap: 10px; }
-.hero-facts svg { width: 20px; height: 20px; color: var(--text); }
+.hero-facts svg { width: 20px; height: 20px; color: var(--text); flex-shrink: 0; }
+.hero-facts [data-icon] { display: inline-flex; flex-shrink: 0; }
+@media (max-width: 640px) {
+  /* one fact per line, icons in a column, a wrapped line stays beside its icon */
+  .hero-facts { display: grid; justify-content: center; justify-items: start; gap: 14px; text-align: left; font-size: 15px; }
+  .hero-facts li { display: flex; align-items: flex-start; max-width: 100%; }
+  .hero-facts li > span:last-child { padding-top: 1px; }
+}
 
 /* problem */
 .problem .display { font-size: clamp(44px, 7.4vw, 92px); line-height: 1; }
@@ -560,6 +567,8 @@ table.receipts { width: 100%; border-collapse: collapse; font-size: 15px; }
 .rules { width: 100%; border-collapse: collapse; font-size: 15px; }
 .rules th { text-align: left; font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--faint); font-weight: 500; padding: 0 10px 12px 0; }
 .rules td { padding: 14px 10px 14px 0; border-top: 1px solid var(--border); vertical-align: top; }
+.rules td { overflow-wrap: anywhere; }
+.rules td code { overflow-wrap: normal; word-break: normal; }
 .res { font-weight: 700; }
 .res-pass { color: var(--ok); }
 .res-fail { color: var(--orange); }
@@ -573,7 +582,7 @@ dl.facts dd { margin: 4px 0 0; overflow-wrap: anywhere; }
 }
 .copy:hover { color: var(--text); }
 .verdict-hero { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-bottom: 28px; }
-.verdict-hero .display { font-size: clamp(44px, 7vw, 80px); }
+.verdict-hero .display { font-size: clamp(34px, 7vw, 80px); min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 .back { display: inline-flex; gap: 8px; align-items: center; color: var(--muted); text-decoration: none; margin-bottom: 26px; font-weight: 500; }
 .back:hover { color: var(--text); }
 .back svg { width: 18px; height: 18px; }

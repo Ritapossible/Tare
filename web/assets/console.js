@@ -196,7 +196,7 @@ export async function mountReceipt(root) {
           <thead><tr><th>Check</th><th>Seller promised</th><th>Code measured</th><th>Result</th></tr></thead>
           <tbody>${rows
             .map(
-              (x) => `<tr><td><code>${esc(x.rule)}</code></td><td>${esc(x.claimed)}</td><td>${esc(x.measured)}</td>
+              (x) => `<tr><td><code>${esc(x.rule).replace(":", ":<wbr>")}</code></td><td>${esc(x.claimed)}</td><td>${esc(x.measured)}</td>
               <td class="res ${x.result === "pass" ? "res-pass" : x.result === "fail" ? "res-fail" : "res-none"}">${x.result === "pass" ? "pass" : x.result === "fail" ? "fail" : "not checked"}</td></tr>`,
             )
             .join("")}</tbody>
@@ -211,7 +211,7 @@ export async function mountReceipt(root) {
           .map(
             ([title, col, xs]) => `<h2 style="margin-top:26px">${esc(title)}</h2>
         <table class="rules"><thead><tr><th>Check</th><th>${esc(col)}</th><th>Result</th></tr></thead><tbody>${xs
-          .map((x) => `<tr><td><code>${esc(x.rule)}</code></td><td>${esc(x.claimed)}</td><td class="res ${x.result === "pass" ? "res-pass" : x.result === "fail" ? "res-fail" : "res-none"}">${x.result === "none" ? "not checked" : x.result}</td></tr>`)
+          .map((x) => `<tr><td><code>${esc(x.rule).replace(":", ":<wbr>")}</code></td><td>${esc(x.claimed)}</td><td class="res ${x.result === "pass" ? "res-pass" : x.result === "fail" ? "res-fail" : "res-none"}">${x.result === "none" ? "not checked" : x.result}</td></tr>`)
           .join("")}</tbody></table>`,
           )
           .join("")}
