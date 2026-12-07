@@ -9,7 +9,7 @@ Run on your own laptop. Nothing here invents a hash or a run id.
 
 ```
 git pull && npm ci && npm test                     # expect: fail 0
-export TARE_GRAPH_OFFER=gr_d2da5f149112a66d
+export TARE_GRAPH_OFFER=gr_591104f7d6af9324
 export TARE_GRAPH_READ=gr_52b765a72a3180bf
 export TARE_GRAPH_VERIFY=gr_91fd8a79f7accf97
 export TARE_GRAPH_VERIFY_VERSION=3

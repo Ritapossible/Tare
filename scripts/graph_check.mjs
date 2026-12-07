@@ -95,7 +95,8 @@ if (ids.verify && ids.verifyVersion === 3) {
   }
 }
 
-// The offer graph on fixed 402 offers (no seller contacted): one Tare may pay, one it must refuse.
+// The offer graph on fixed 402 offers (no seller contacted): the pay and refuse cases, plus
+// two that only the native-USDC rule gets right.
 if (ids.offer) {
   const base = { scheme: "exact", network: BASE_USDC.network, asset: BASE_USDC.asset, amount: "10000" };
   const example = { extensions: { bazaar: { info: { output: { example: { days: [{ date: "2026-02-21", temp_max_c: 15.2 }] } } } } } };
@@ -104,6 +105,9 @@ if (ids.offer) {
   for (const [label, challenge] of [
     ["$0.01 USDC on Base (pay)", { accepts: [base, { scheme: "exact", network: "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp", asset: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", amount: "10000" }], ...example }],
     ["$0.05 USDC on Base (refuse)", { accepts: [{ ...base, amount: "50000" }] }],
+    // These two pass only with the native-USDC rule (audit fix, 6 Dec 2026):
+    ["USDC on Base + a token that is not USDC (refuse)", { accepts: [base, { ...base, asset: "0x000000000000000000000000000000000000dEaD" }] }],
+    ["$0.01 on Base + $0.015 on Solana (pay, reserve 15000)", { accepts: [base, { scheme: "exact", network: "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp", asset: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", amount: "15000" }] }],
   ]) {
     console.log(`\nOffer: ${label}`);
     const o = await offer({ url: "https://weather.example/weather/forecast?city=Tokyo&days=3", challenge, schemaFields: ["date", "temp_max_c", "wind_max_kmh"], exampleFields: ["date", "temp_max_c"], orderCount: 3 });

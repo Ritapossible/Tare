@@ -7,7 +7,7 @@ only where text has to be read or written; and a DECISION node only routes, on a
 
 | # | Graph | Env var | When it runs | Nodes (SCRIPT / DECISION / AGENT) |
 |---|---|---|---|---|
-| 1 | `tare-check-offer` (`gr_d2da5f149112a66d`) | `TARE_GRAPH_OFFER` | once per buy, **before payment**, on the Kite Passport rail | 4 (3 / 1 / 0) |
+| 1 | `tare-check-offer` (`gr_591104f7d6af9324`) | `TARE_GRAPH_OFFER` | once per buy, **before payment**, on the Kite Passport rail | 4 (3 / 1 / 0) |
 | 2 | `tare-read-claims` (`gr_52b765a72a3180bf`) | `TARE_GRAPH_READ` | twice per buy: the 402 advertisement (before payment), the delivery note (after) | 6 (2 / 2 / 2) |
 | 3 | `tare-verify-delivery` v3 (`gr_91fd8a79f7accf97`) | `TARE_GRAPH_VERIFY` (version 3 is the default) | once per buy, after payment | 8 (4 / 2 / 2) |
 
@@ -15,11 +15,12 @@ only where text has to be read or written; and a DECISION node only routes, on a
 (`gr_1ccd8c966328cdd5`, 5 nodes, note and advertisement only) verified the first mainnet buy; Tare's
 code still supports it with `TARE_GRAPH_VERIFY_VERSION=2`; version 3 is the default.
 
-**Console update needed for `tare-check-offer`.** Since the audit fix of 6 Dec 2026 Tare's guard pays
-only when *every* option in the 402 is native USDC with the `exact` scheme, and reserves the largest
-option against the session cap. `tare-check-offer.prompt.md` says so; the SCRIPT node `check_offers`
-in the SERV console must be updated to match (until then the graph can disagree with the guard on a
-seller offering a non-USDC option, which shows as "disagrees" on the receipt and changes nothing).
+**`tare-check-offer` rebuilt for the native-USDC rule (7 Dec 2026).** Since the audit fix of 6 Dec Tare's
+guard pays only when *every* option in the 402 is native USDC with the `exact` scheme, and reserves the
+largest option. A saved graph cannot be edited, so the graph was rebuilt from the updated
+`tare-check-offer.prompt.md` as `gr_591104f7d6af9324`; the first build (`gr_d2da5f149112a66d`, Base-only
+rule) is retired. `graph_check` has two cases only the new rule passes (a non-USDC option beside Base
+USDC → refuse; Base $0.01 + Solana $0.015 → pay, reserve 15000): both PASS.
 
 Spec files (the `*.schema.json` files are written from `src/graph.js` by `node scripts/graph_schemas.mjs`):
 

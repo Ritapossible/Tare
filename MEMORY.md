@@ -376,3 +376,12 @@ Anyone (human or agent) picking this up should read this file and `SPEC.md` firs
     option shows "disagrees" on the receipt; the guard alone decides, so no money is at risk.
   - Still open, owner only: a v3-verified Passport buy (needs a new passkey session and
     `TARE_KPASS_NETWORK=mainnet`), the live retry branch, the video, X post and form.
+- 7 Dec 2026: **`tare-check-offer` rebuilt: `gr_591104f7d6af9324`** (the console cannot edit a saved
+  graph, so the owner created a new one from the updated prompt; `gr_d2da5f149112a66d` is retired).
+  `graph_check` with read `gr_52b765a72a3180bf`, verify v3 `gr_91fd8a79f7accf97` and the new offer graph:
+  every line PASS. Offer runs (each ~500 ms, 2,237 in / 36 out tokens, routing only): $0.01 Base + Solana
+  → pay (`aad26ab5…`); $0.05 → refuse, per-call cap (`04ac1ef3…`); Base USDC + a non-USDC token →
+  refuse (`27187cc5…`); Base $0.01 + Solana $0.015 → pay, units 15000 (`1678c719…`). The last two only
+  pass with the native-USDC rule. Verify v3 in the same run: A dispute + accepted explanation
+  (`1a1e6f43…`), B clean with no model call (819 ms, `8bda1103…`), real-seller schema/order dispute
+  (`96197509…`).

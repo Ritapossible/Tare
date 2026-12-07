@@ -171,7 +171,7 @@ Afternoon:
 - [x] Owner built `tare-check-offer` (`gr_d2da5f149112a66d`) and verify v3 (`gr_91fd8a79f7accf97`);
       `graph_check` all PASS (6 Dec)
 - [x] Full audit and fixes (6 Dec): Passport guard hardening, input limits, CSP, buy lock, records evidence
-- [ ] Owner: update the `check_offers` node of `tare-check-offer` in the SERV console (native-USDC rule)
+- [x] Owner rebuilt `tare-check-offer` with the native-USDC rule: `gr_591104f7d6af9324`, graph_check all PASS (7 Dec)
 - [ ] Owner: one Passport buy with verify v3 (`TARE_KPASS_NETWORK=mainnet`, new session)
 - [ ] Graph Sharding demo video
 - [ ] X post and the form
