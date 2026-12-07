@@ -22,6 +22,11 @@ largest option. A saved graph cannot be edited, so the graph was rebuilt from th
 rule) is retired. `graph_check` has two cases only the new rule passes (a non-USDC option beside Base
 USDC → refuse; Base $0.01 + Solana $0.015 → pay, reserve 15000): both PASS.
 
+Screenshots from the console (7 Dec 2026): [`check_offers` node](../docs/screenshots/09-graph-check-offer-node.jpg),
+its [8 script tests, all passed](../docs/screenshots/10-graph-check-offer-script-tests.jpg),
+[`prepare_text` in the read graph](../docs/screenshots/11-graph-read-claims-node.jpg) and
+[verify v3 with its Runs panel](../docs/screenshots/12-graph-verify-delivery-v3-runs.jpg).
+
 Spec files (the `*.schema.json` files are written from `src/graph.js` by `node scripts/graph_schemas.mjs`):
 
 | Graph | Prompt | Input schema | Output schema |

@@ -50,6 +50,17 @@ to be read or written. Tare's own code still makes every decision; the graphs re
 
 Graph specs, node tables, setup steps and results: [graphs/README.md](graphs/README.md).
 
+**In the SERV console** (7 Dec 2026):
+
+| `tare-check-offer`: the `check_offers` SCRIPT node | `check_offers`: 8 script tests, all passed |
+|---|---|
+| ![check_offers node goal](docs/screenshots/09-graph-check-offer-node.jpg) | ![check_offers script tests](docs/screenshots/10-graph-check-offer-script-tests.jpg) |
+| **`tare-read-claims`: the `prepare_text` SCRIPT node** | **`tare-verify-delivery` v3: the graph and its Runs panel** |
+| ![prepare_text node goal](docs/screenshots/11-graph-read-claims-node.jpg) | ![verify v3 runs](docs/screenshots/12-graph-verify-delivery-v3-runs.jpg) |
+
+The offer check is code: SERV runs its own 8 tests against the node (every native USDC pair, both
+caps at the exact limit and one unit above, a non-Base option alone, unreadable amounts, no options).
+
 ## First mainnet buy, through Kite Passport (6 Dec 2026)
 
 Tare bought a 3-day Tokyo forecast from a seller in Kite's catalog,

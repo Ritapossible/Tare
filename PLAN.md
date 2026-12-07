@@ -161,7 +161,7 @@ Afternoon:
 - [x] Run `node scripts/graph_check.mjs` until every line passes (5 Dec: all PASS)
 - [x] One testnet run through both graphs, then publish (5 Dec)
 - [x] Owner: CLAUDE.md rule 8 / 10 wording for Graph Sharding
-- [ ] Owner: console screenshots on desktop (graphs, Runs panel, receipt page) → README
+- [x] Owner: console screenshots (check_offers node + its 8 script tests, read_claims node, verify v3 Runs panel) → README (7 Dec)
 - [x] Real-seller checks: JSON deliveries, API-schema and order promises, receipt page (6 Dec)
 - [x] Passport rail: success parser, `--session-id`, `--no-browser`, Base-USDC guard + ledger (6 Dec)
 - [x] Owner approved a Passport session; live buy of Weather `days=3 --expect-count 3`: clean, settled
