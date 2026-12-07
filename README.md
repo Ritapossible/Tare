@@ -1,4 +1,4 @@
-# Tare
+# <picture><source media="(prefers-color-scheme: dark)" srcset="brand/tare-mark.svg"><img src="brand/tare-mark-dark-ink.svg" alt="Tare logo" width="40" height="40" align="absmiddle"></picture> Tare
 
 **The label is not the delivery.**
 
