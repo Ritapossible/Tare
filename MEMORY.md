@@ -385,3 +385,8 @@ Anyone (human or agent) picking this up should read this file and `SPEC.md` firs
   pass with the native-USDC rule. Verify v3 in the same run: A dispute + accepted explanation
   (`1a1e6f43…`), B clean with no model call (819 ms, `8bda1103…`), real-seller schema/order dispute
   (`96197509…`).
+- 7 Dec 2026: the console built `tare-check-offer-v2` (`gr_591104f7d6af9324`) with **5 nodes**, not 4: it split
+  step 4 into `assemble_refuse` (refuse branch) and `assemble` (pay branch). Behaviour is the spec's
+  (graph_check all PASS). Counts corrected everywhere: 5 (4 / 1 / 0); all three graphs 19 nodes, 10 SCRIPT,
+  5 DECISION, 4 AGENT. Seen in the owner's console screenshots, which also show the retired graphs still
+  listed (`gr_d2da5f149112a66d`, verify v1 `gr_2cc87a3c…`, verify v2 `gr_1ccd8c966328cdd5`).

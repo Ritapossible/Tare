@@ -4,7 +4,7 @@
 
 Attach: the console's graph list with the three graphs, and the `tare-verify-delivery` canvas.
 
-> Tare now runs on @openservai Graph Sharding: 3 graphs, 18 nodes.
+> Tare now runs on @openservai Graph Sharding: 3 graphs, 19 nodes.
 >
 > Check the offer: code only, 0.5 s.
 > Read the promise: a model, grounded by code.

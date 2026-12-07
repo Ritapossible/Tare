@@ -7,11 +7,11 @@ only where text has to be read or written; and a DECISION node only routes, on a
 
 | # | Graph | Env var | When it runs | Nodes (SCRIPT / DECISION / AGENT) |
 |---|---|---|---|---|
-| 1 | `tare-check-offer` (`gr_591104f7d6af9324`) | `TARE_GRAPH_OFFER` | once per buy, **before payment**, on the Kite Passport rail | 4 (3 / 1 / 0) |
+| 1 | `tare-check-offer` (`gr_591104f7d6af9324`) | `TARE_GRAPH_OFFER` | once per buy, **before payment**, on the Kite Passport rail | 5 (4 / 1 / 0) |
 | 2 | `tare-read-claims` (`gr_52b765a72a3180bf`) | `TARE_GRAPH_READ` | twice per buy: the 402 advertisement (before payment), the delivery note (after) | 6 (2 / 2 / 2) |
 | 3 | `tare-verify-delivery` v3 (`gr_91fd8a79f7accf97`) | `TARE_GRAPH_VERIFY` (version 3 is the default) | once per buy, after payment | 8 (4 / 2 / 2) |
 
-18 nodes in all: 9 SCRIPT, 5 DECISION, 4 AGENT. Version 2 of the verify graph
+19 nodes in all: 10 SCRIPT, 5 DECISION, 4 AGENT. Version 2 of the verify graph
 (`gr_1ccd8c966328cdd5`, 5 nodes, note and advertisement only) verified the first mainnet buy; Tare's
 code still supports it with `TARE_GRAPH_VERIFY_VERSION=2`; version 3 is the default.
 
@@ -43,6 +43,7 @@ example fields, the order; never the seller's description, never rows)
 |---|---|---|---|
 | `check_offers` | SCRIPT | none ($0) | every offer within $0.02, an exact USDC offer on Base, the budget left: BigInt arithmetic |
 | `route_offer` | DECISION | JEV | route on `pay` (computed by code): a refused offer skips the contract read |
+| `assemble_refuse` | SCRIPT | none ($0) | the output on the refuse branch (`path: "refuse"`, no contract notes); the console split step 4 into one assemble node per branch |
 | `read_contract` | SCRIPT | none ($0) | does the seller's own published example carry the fields its schema requires; does the order match the query |
 | `assemble` | SCRIPT | none ($0) | the output schema |
 
