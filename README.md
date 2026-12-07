@@ -55,16 +55,16 @@ Graph specs, node tables, setup steps and results: [graphs/README.md](graphs/REA
 The three graphs Tare uses, as built in console.openserv.ai (node names and types in
 [graphs/README.md](graphs/README.md)):
 
-| `tare-check-offer` (5 nodes, no model) | `tare-read-claims` (6 nodes) | `tare-verify-delivery` v3 (8 nodes) |
+| `tare-check-offer` · `gr_591104f7d6af9324` (5 nodes, no model) | `tare-read-claims` · `gr_52b765a72a3180bf` (6 nodes) | `tare-verify-delivery` v3 · `gr_91fd8a79f7accf97` (8 nodes) |
 |---|---|---|
 | ![tare-check-offer graph](docs/screenshots/13-graph-check-offer-canvas.jpg) | ![tare-read-claims graph](docs/screenshots/14-graph-read-claims-canvas.jpg) | ![tare-verify-delivery v3 graph](docs/screenshots/15-graph-verify-delivery-v3-canvas.jpg) |
 
 Inside the nodes:
 
-| `tare-check-offer`: the `check_offers` SCRIPT node | `check_offers`: 8 script tests, all passed |
+| `tare-check-offer` (`gr_591104f7d6af9324`): the `check_offers` SCRIPT node | `check_offers`: 8 script tests, all passed |
 |---|---|
 | ![check_offers node goal](docs/screenshots/09-graph-check-offer-node.jpg) | ![check_offers script tests](docs/screenshots/10-graph-check-offer-script-tests.jpg) |
-| **`tare-read-claims`: the `prepare_text` SCRIPT node** | **`tare-verify-delivery` v3: the graph and its Runs panel** |
+| **`tare-read-claims` (`gr_52b765a72a3180bf`): the `prepare_text` SCRIPT node** | **`tare-verify-delivery` v3 (`gr_91fd8a79f7accf97`): the graph and its Runs panel** |
 | ![prepare_text node goal](docs/screenshots/11-graph-read-claims-node.jpg) | ![verify v3 runs](docs/screenshots/12-graph-verify-delivery-v3-runs.jpg) |
 
 The offer check is code: SERV runs its own 8 tests against the node (every native USDC pair, both
