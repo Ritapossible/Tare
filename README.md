@@ -87,8 +87,8 @@ with no payment: `node scripts/graph_check.mjs`.
 1. **Read the offer.** Before paying, Tare makes an unpaid request and reads the seller's 402: its
    description (the promise made before any money moves) and its payment options. It also reads the
    seller's published API schema (`/openapi.json`), if it has one. On the Passport rail, the payment
-   guard refuses unless the seller offers USDC on Base within the caps, and `tare-check-offer` checks
-   the same offer independently.
+   guard refuses unless every option is native USDC with the `exact` scheme, one is on Base, and all
+   are within the caps; `tare-check-offer` checks the same offer independently.
 2. **Pay.** Over x402: on Kite testnet (pieUSD) or, through Kite Passport, on Base (USDC), inside hard
    spending caps. Tare keeps the settlement hash the rail returns and never makes one up.
 3. **Find the records.** Tare's demo sellers send `{prose, rows}`. A real seller sends its API's JSON;
