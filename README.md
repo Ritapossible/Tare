@@ -52,6 +52,15 @@ Graph specs, node tables, setup steps and results: [graphs/README.md](graphs/REA
 
 **In the SERV console** (7 Dec 2026):
 
+The three graphs Tare uses, as built in console.openserv.ai (node names and types in
+[graphs/README.md](graphs/README.md)):
+
+| `tare-check-offer` (5 nodes, no model) | `tare-read-claims` (6 nodes) | `tare-verify-delivery` v3 (8 nodes) |
+|---|---|---|
+| ![tare-check-offer graph](docs/screenshots/13-graph-check-offer-canvas.jpg) | ![tare-read-claims graph](docs/screenshots/14-graph-read-claims-canvas.jpg) | ![tare-verify-delivery v3 graph](docs/screenshots/15-graph-verify-delivery-v3-canvas.jpg) |
+
+Inside the nodes:
+
 | `tare-check-offer`: the `check_offers` SCRIPT node | `check_offers`: 8 script tests, all passed |
 |---|---|
 | ![check_offers node goal](docs/screenshots/09-graph-check-offer-node.jpg) | ![check_offers script tests](docs/screenshots/10-graph-check-offer-script-tests.jpg) |

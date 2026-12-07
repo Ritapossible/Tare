@@ -390,7 +390,7 @@ Anyone (human or agent) picking this up should read this file and `SPEC.md` firs
   (graph_check all PASS). Counts corrected everywhere: 5 (4 / 1 / 0); all three graphs 19 nodes, 10 SCRIPT,
   5 DECISION, 4 AGENT. Seen in the owner's console screenshots, which also show the retired graphs still
   listed (`gr_d2da5f149112a66d`, verify v1 `gr_2cc87a3c…`, verify v2 `gr_1ccd8c966328cdd5`).
-- 7 Dec 2026: console screenshots added (`docs/screenshots/09`–`12`, linked from README and graphs/README).
+- 7 Dec 2026: console screenshots added (`docs/screenshots/09`–`15`; 13–15 are the full graphs, sidebar cropped off, linked from README and graphs/README).
   The `check_offers` node of `gr_591104f7d6af9324` carries 8 SERV-generated script tests, all passed
   (6 Dec, 11:41 PM): all seven native pairs, zero and both caps at the limit, one unit above each cap past
   safe Number precision, ordered independent reasons, a non-Base option alone, null / non-digit amounts,
