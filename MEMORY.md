@@ -395,3 +395,9 @@ Anyone (human or agent) picking this up should read this file and `SPEC.md` firs
   (6 Dec, 11:41 PM): all seven native pairs, zero and both caps at the limit, one unit above each cap past
   safe Number precision, ordered independent reasons, a non-Base option alone, null / non-digit amounts,
   no options. The node goal matches the native-USDC rule word for word.
+- 8 Dec 2026: Expansion Round rules read from openserv.ai/hackathon-2-expansion-round: eligibility "H02
+  submitters"; run the build through Graph Sharding; X post "must show the console and your graph
+  submission", then send the form (no form link, deadline or hashtags on the page). Judging: Graph
+  Sharding runs the main operations (bonus for more than one graph); code where possible, decisions and
+  agents with the right model per step; clear explanation in the X post. Tare meets all three. Open:
+  owner confirms the H02 submission was sent (PLAN still unticked), and gets the form link.

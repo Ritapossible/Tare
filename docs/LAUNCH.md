@@ -2,7 +2,16 @@
 
 ## Expansion Round X post (Graph Sharding; tags @openservai)
 
-Attach: the console's graph list with the three graphs, and the `tare-verify-delivery` canvas.
+Rules (openserv.ai/hackathon-2-expansion-round, read 8 Dec 2026): eligible = Hackathon 02 submitters;
+"Your post must show the console and your graph submission"; then send the form (not linked on the page).
+
+Attach these 4 images (X allows 4), all from the SERV console, graphs Tare uses only. Do **not** attach
+the console's graph list: it still shows the retired graphs.
+
+1. `docs/screenshots/13-graph-check-offer-canvas.jpg`: `tare-check-offer`, `gr_591104f7d6af9324`
+2. `docs/screenshots/14-graph-read-claims-canvas.jpg`: `tare-read-claims`, `gr_52b765a72a3180bf`
+3. `docs/screenshots/15-graph-verify-delivery-v3-canvas.jpg`: `tare-verify-delivery` v3, `gr_91fd8a79f7accf97`
+4. `docs/screenshots/10-graph-check-offer-script-tests.jpg`: the offer check's 8 script tests, all passed
 
 > Tare now runs on @openservai Graph Sharding: 3 graphs, 19 nodes.
 >
