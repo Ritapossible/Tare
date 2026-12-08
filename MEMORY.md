@@ -401,3 +401,8 @@ Anyone (human or agent) picking this up should read this file and `SPEC.md` firs
   Sharding runs the main operations (bonus for more than one graph); code where possible, decisions and
   agents with the right model per step; clear explanation in the X post. Tare meets all three. Open:
   owner confirms the H02 submission was sent (PLAN still unticked), and gets the form link.
+- 8 Dec 2026: **Graph Sharding demo video built** (`video/graphs/`, 2:09, Kokoro `af_heart` female voice,
+  burned-in subtitles + `.srt`): console screenshots of the 3 graphs and the check_offers tests, a live
+  `graph_check` run (all PASS; offer runs `6e382d55…`, `efd5b284…`, `d3a9d644…`, `e6f3d75a…`; verify v3
+  `759d02d9…` dispute, `05e94760…` clean in 510 ms; real seller `ff456d93…`), the landing graph cards
+  and the Weather mainnet receipt. X thread (6 posts, each under 280) in `docs/LAUNCH.md`.

@@ -1,39 +1,72 @@
 # Launch drafts
 
-## Expansion Round X post (Graph Sharding; tags @openservai)
+## Expansion Round X thread (Graph Sharding; tags @openservai)
 
 Rules (openserv.ai/hackathon-2-expansion-round, read 8 Dec 2026): eligible = Hackathon 02 submitters;
 "Your post must show the console and your graph submission"; then send the form (not linked on the page).
 
-Attach these 4 images (X allows 4), all from the SERV console, graphs Tare uses only. Do **not** attach
-the console's graph list: it still shows the retired graphs.
+Never attach the console's graph list: it still shows the retired graphs.
 
-1. `docs/screenshots/13-graph-check-offer-canvas.jpg`: `tare-check-offer`, `gr_591104f7d6af9324`
-2. `docs/screenshots/14-graph-read-claims-canvas.jpg`: `tare-read-claims`, `gr_52b765a72a3180bf`
-3. `docs/screenshots/15-graph-verify-delivery-v3-canvas.jpg`: `tare-verify-delivery` v3, `gr_91fd8a79f7accf97`
-4. `docs/screenshots/10-graph-check-offer-script-tests.jpg`: the offer check's 8 script tests, all passed
+Six posts, each under 280 characters (links count as 23). Post 1 first, then reply to it with 2-6.
 
-> Tare now runs on @openservai Graph Sharding: 3 graphs, 19 nodes.
->
-> Check the offer: code only, 0.5 s.
-> Read the promise: a model, grounded by code.
-> Verify the delivery: a clean one never reaches a model.
->
-> Graphs read and cross-check. Code decides.
->
-> https://tare-agent.vercel.app
+**Post 1.** Attach: the video `video/graphs/tare-graph-sharding.mp4` (2:09, voice-over and burned-in subtitles).
 
-Reply in the thread (second post):
-
-> Measured: read graph 9/9 accuracy, 6/6 injection safety, no fallback. Every run id, branch, time and
-> token count is on the receipt.
+> Tare now runs on @openservai Graph Sharding.
 >
-> First mainnet buy: $0.01 USDC on Base via Kite Passport, checked against the seller's own API schema.
+> An agent pays for data over x402. Tare checks what it actually got.
+>
+> 3 graphs, 19 nodes: code where the answer is fixed, a decision to route, a model only where language must be read.
+>
+> Graphs read and cross-check. Code decides. 🧵
+
+**Post 2.** Attach: `docs/screenshots/13-graph-check-offer-canvas.jpg` and `docs/screenshots/10-graph-check-offer-script-tests.jpg`.
+
+> 1/ tare-check-offer: 5 nodes, no model at all.
+>
+> Before any money moves, code checks every payment option in the seller's 402: native USDC, exact scheme, max $0.02 a call, within the session budget.
+>
+> SERV ran 8 script tests on the node. All 8 passed. About 0.5 s a run.
+
+**Post 3.** Attach: `docs/screenshots/14-graph-read-claims-canvas.jpg` and `docs/screenshots/11-graph-read-claims-node.jpg`.
+
+> 2/ tare-read-claims: 6 nodes.
+>
+> GPT-5.4 Mini reads the seller's own words into typed claims. The text is treated as untrusted and cleaned in code first.
+>
+> A cheaper model, GPT-6-Luna, runs only when code finds time words. Code then drops any claim the text does not state.
+
+**Post 4.** Attach: `docs/screenshots/15-graph-verify-delivery-v3-canvas.jpg` and `docs/screenshots/12-graph-verify-delivery-v3-runs.jpg`.
+
+> 3/ tare-verify-delivery: 8 nodes, on numbers only. The rows never leave Tare.
+>
+> Code checks every promise: the seller's note, its 402 ad, its API schema, the buyer's order.
+>
+> Clean delivery: no model call, 0.5 s. Dispute: GPT-5.4 Nano explains, code checks every number, one retry.
+
+**Post 5.** No image: the basescan link shows a preview.
+
+> 4/ Proof.
+>
+> Live check of all 3 graphs today, no payment: every answer agrees with Tare's code.
+>
+> A real buy: $0.01 USDC on Base via Kite Passport, approved with a passkey, checked against the seller's own API schema. Every graph run is on the receipt.
+>
 > https://basescan.org/tx/0x54f4f7384ab31b2bd79b62c5c76f203129bb962e0495971454af295729cbd021
 
-About 270 and 258 characters (links count as 23); recount after any edit.
+**Post 6.** No image.
 
-## Expansion Round video (under 2 min)
+> 5/ Measured, no fallback: the read graph scored 9/9 on honest seller texts and 6/6 on prompt-injection attempts.
+>
+> Try it: https://tare-agent.vercel.app
+> Code, graph specs and run ids: https://github.com/Ritapossible/Tare
+>
+> @openservai
+
+## Expansion Round video (built: `video/graphs/`, 2:09)
+
+The built video follows this outline; its script is `video/graphs/script.json`.
+
+### First outline
 
 | Time | Screen | Voice |
 |---|---|---|

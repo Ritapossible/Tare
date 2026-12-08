@@ -1,0 +1,40 @@
+
+Seller A: "Delivered one thousand two hundred forty unique records, fields id and ts, no nulls." (1240 rows, rows stay here)
+      read run d3cc5d68-6c2d-40d1-9835-55d87a1a3ec7 (4716 ms, path read, tokens 5797/245) → {"claimed_count":1240,"unique":true,"fields":["id","ts"],"no_nulls":true,"max_age_hours":null}
+PASS  tare-read-claims returned the claims the text states
+      verify v3 run 759d02d9-7626-4aff-bc99-33e34cb0131b (6382 ms, path explain, tokens 8307/783) → dispute [count, unique, no_nulls]
+PASS  tare-verify-delivery agrees with Tare's code (dispute [count, unique, no_nulls])
+PASS  explanation accepted by code: "In the delivery note, the promised record count was 1240, but the delivery contained 860 unique ids. That also means the delivery’s unique ids (860) didn’t match the total row count (1240). For fields id and ts, ts had 40 empty values even though no empty values were promised."
+
+Seller B: "Delivered two hundred records, fields id and ts, no nulls." (200 rows, rows stay here)
+      read run 14d2044b-537a-41ca-a414-56c74b0e779a (2681 ms, path read, tokens 5793/201) → {"claimed_count":200,"unique":null,"fields":["id","ts"],"no_nulls":true,"max_age_hours":null}
+PASS  tare-read-claims returned the claims the text states
+      verify v3 run 05e94760-44fd-42b6-ae8c-8a484310fb99 (510 ms, path clean, tokens 2759/34) → clean []
+PASS  tare-verify-delivery agrees with Tare's code (clean [])
+
+Real seller (JSON delivery): API schema requires 3 fields, the order asks for 3 records, 2 arrive, 1 lacks wind_max_kmh
+      verify v3 run ff456d93-e0de-428d-aa1d-14605784bfbc (5173 ms, path explain, tokens 8401/683) → dispute [schema:fields, requested:count], attempts 1
+PASS  tare-verify-delivery v3 agrees with Tare's code on schema and order promises
+PASS  explanation accepted by code: "The buyer's order requested 3 records, but 2 records were delivered. The seller's API schema promised wind_max_kmh, but 1 row was missing wind_max_kmh."
+
+Offer: $0.01 USDC on Base (pay)
+      offer run 6e382d55-5670-4759-846f-f0873f838d1f (501 ms, path pay, tokens 2237/36) → pay
+      contract: the seller's own example omits required field wind_max_kmh
+      contract: the order (3) matches the query days=3
+PASS  tare-check-offer agrees with the payment guard (pay)
+
+Offer: $0.05 USDC on Base (refuse)
+      offer run efd5b284-85d5-4a83-bd3a-1522b4f1a8fb (527 ms, path refuse, tokens 2237/36) → refuse (50000 units on eip155:8453 is above the per-call cap)
+PASS  tare-check-offer agrees with the payment guard (refuse)
+
+Offer: USDC on Base + a token that is not USDC (refuse)
+      offer run d3a9d644-ec64-4aa1-8854-92a5e27befb3 (568 ms, path refuse, tokens 2237/36) → refuse (exact on eip155:8453 is not native USDC with the exact scheme)
+PASS  tare-check-offer agrees with the payment guard (refuse)
+
+Offer: $0.01 on Base + $0.015 on Solana (pay, reserve 15000)
+      offer run e6f3d75a-9ffc-4a44-8441-3b1d5c87221a (522 ms, path pay, tokens 2237/36) → pay
+      contract: the seller's own example omits required field wind_max_kmh
+      contract: the order (3) matches the query days=3
+PASS  tare-check-offer agrees with the payment guard (pay)
+
+All graph checks passed.

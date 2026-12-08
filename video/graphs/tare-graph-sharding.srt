@@ -1,0 +1,95 @@
+1
+00:00:00,500 --> 00:00:03,428
+This is Tare, now running on SERV Graph Sharding.
+
+2
+00:00:03,628 --> 00:00:05,556
+Three graphs. Code decides.
+
+3
+00:00:06,767 --> 00:00:12,561
+An AI agent pays for data over x402, and Tare checks what it actually got.
+
+4
+00:00:12,761 --> 00:00:16,398
+Every step of that purchase now runs as a SERV graph.
+
+5
+00:00:17,600 --> 00:00:22,537
+Check the offer before paying. Read the seller's promise. Verify the delivery.
+
+6
+00:00:22,737 --> 00:00:29,532
+Code where the answer is fixed, a decision to route, and a model only where language must be read or written.
+
+7
+00:00:30,733 --> 00:00:34,411
+First, tare-check-offer. Five nodes, and no model at all.
+
+8
+00:00:34,611 --> 00:00:41,493
+Before any money moves, code checks that every payment option is native USDC, within two cents a call.
+
+9
+00:00:41,693 --> 00:00:45,392
+SERV ran eight script tests on this node. All eight passed.
+
+10
+00:00:46,600 --> 00:00:51,809
+Next, tare-read-claims. A model reads the seller's own words into typed claims.
+
+11
+00:00:52,009 --> 00:00:55,841
+The text is treated as untrusted and cleaned in code first.
+
+12
+00:00:56,041 --> 00:01:03,975
+A second, cheaper model runs only when code finds time words. Then Tare's code drops any claim the text does not state.
+
+13
+00:01:05,167 --> 00:01:10,957
+Then, tare-verify-delivery. Eight nodes, on numbers only. The rows never leave Tare.
+
+14
+00:01:11,157 --> 00:01:19,499
+A clean delivery never reaches a model. A dispute gets a short explanation, and code checks every number in it, with one retry.
+
+15
+00:01:19,699 --> 00:01:22,123
+Every run is recorded in the console.
+
+16
+00:01:23,333 --> 00:01:26,875
+Here is a live check of all three graphs, with no payment.
+
+17
+00:01:27,075 --> 00:01:31,882
+Seller A: a dispute, explained, and the explanation accepted by code.
+
+18
+00:01:32,082 --> 00:01:35,564
+Seller B: clean, in half a second, with no model call.
+
+19
+00:01:35,764 --> 00:01:40,522
+A real seller's schema and order promises: the graph agrees with Tare's code.
+
+20
+00:01:40,722 --> 00:01:47,817
+And the offer graph agrees with Tare's payment guard on every offer, including a token that is not USDC.
+
+21
+00:01:49,000 --> 00:01:55,741
+And a real purchase: one cent of USDC on Base, through Kite Passport, approved with a passkey.
+
+22
+00:01:55,941 --> 00:02:00,840
+Every graph run is on the receipt: its id, branch, time and tokens.
+
+23
+00:02:02,033 --> 00:02:05,267
+Graphs read and cross-check. Tare's code decides.
+
+24
+00:02:05,467 --> 00:02:07,848
+Tare. The label is not the delivery.
