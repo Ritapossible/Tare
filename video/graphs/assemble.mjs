@@ -1,5 +1,6 @@
-// Joins the rendered scenes (video/graphs/render.cjs) into the final video: crossfades between
-// scenes, the voice line by line, and subtitles burned into the band under the picture.
+// Joins the rendered scenes (video/graphs/render.cjs) into the final video, styled like the first
+// demo: each scene inside a desktop browser window on a white backdrop, its title bar on top,
+// crossfades between scenes, the voice line by line, and dark subtitles under the window.
 //
 //   node video/graphs/assemble.mjs <buildDir> <out.mp4>
 //
@@ -20,7 +21,7 @@ const starts = [0];
 for (let i = 1; i < plan.scenes.length; i++) starts.push(starts[i - 1] + plan.scenes[i - 1].length - XFADE);
 const total = starts.at(-1) + plan.scenes.at(-1).length;
 
-// subtitles: one cue per narration line, in the 140 px band under the picture
+// subtitles: one cue per narration line, under the window (it ends at y 972)
 const ts = (s) => `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}:${(s % 60).toFixed(2).padStart(5, "0")}`;
 let ass = `[Script Info]
 ScriptType: v4.00+
@@ -30,7 +31,7 @@ WrapStyle: 0
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Sub,Inter Display Medium,44,&H00F4F6F6,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,2,160,160,42,1
+Style: Sub,Inter Display Medium,38,&H00171717,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,2,190,190,20,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -58,8 +59,18 @@ for (let i = 1; i < plan.scenes.length; i++) {
   filter += `[${prev}][${i}:v]xfade=transition=fade:duration=${XFADE}:offset=${(starts[i]).toFixed(3)}[${out}];`;
   prev = out;
 }
-filter += `[${prev}]subtitles=${assFile}:fontsdir=/usr/share/fonts,format=yuv420p[v];`;
-const A0 = plan.scenes.length;
+// window: page (1600x900) at (160, 72) with rounded bottom corners, on the white backdrop; each
+// scene's title bar at (160, 24), switched at the middle of each crossfade
+const BG = plan.scenes.length, MASK = BG + 1, BAR0 = BG + 2;
+inputs.push("-loop", "1", "-framerate", "30", "-i", join(BUILD, "frame-bg.png"), "-loop", "1", "-framerate", "30", "-i", join(BUILD, "frame-mask.png"));
+plan.scenes.forEach((sc) => inputs.push("-loop", "1", "-framerate", "30", "-i", sc.bar));
+filter += `[${prev}]format=rgba[win];[${MASK}:v]format=gray[mask];[win][mask]alphamerge[winA];[${BG}:v]format=rgba[bg];[bg][winA]overlay=160:72:shortest=1:format=auto[f0];`;
+plan.scenes.forEach((sc, i) => {
+  const from = i ? starts[i] + XFADE / 2 : 0, to = i + 1 < plan.scenes.length ? starts[i + 1] + XFADE / 2 : total + 1;
+  filter += `[f${i}][${BAR0 + i}:v]overlay=160:24:format=auto:enable='between(t,${from.toFixed(3)},${to.toFixed(3)})'[f${i + 1}];`;
+});
+filter += `[f${plan.scenes.length}]subtitles=${assFile}:fontsdir=/usr/share/fonts,format=yuv420p[v];`;
+const A0 = BAR0 + plan.scenes.length;
 voice.forEach((v, k) => {
   inputs.push("-i", v.file);
   const ms = Math.round(v.at * 1000);

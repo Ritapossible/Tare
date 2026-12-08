@@ -5,7 +5,12 @@
     {
       "id": "title",
       "kind": "slide",
-      "slide": { "eyebrow": "SERV Hackathon 02 · Expansion Round", "title": "Tare, on SERV Graph Sharding", "sub": "Three graphs. Code decides." },
+      "bar": "Tare · SERV Graph Sharding",
+      "slide": {
+        "eyebrow": "SERV Hackathon 02 · Expansion Round",
+        "title": "Tare, on SERV Graph Sharding",
+        "sub": "Three graphs. Code decides."
+      },
       "lines": [
         "This is Tare, now running on SERV Graph Sharding.",
         "Three graphs. Code decides."
@@ -14,7 +19,12 @@
     {
       "id": "problem",
       "kind": "slide",
-      "slide": { "eyebrow": "The job", "title": "An agent paid for data.", "sub": "Tare checks what it actually got." },
+      "bar": "Tare · The label is not the delivery",
+      "slide": {
+        "eyebrow": "The job",
+        "title": "An agent paid for data.",
+        "sub": "Tare checks what it actually got."
+      },
       "lines": [
         "An AI agent pays for data over x402, and Tare checks what it actually got.",
         "Every step of that purchase now runs as a SERV graph."
@@ -24,7 +34,15 @@
       "id": "landing",
       "kind": "page",
       "url": "/#graphs",
-      "beats": [{ "scroll": "#graphs" }, { "scroll": ".steps.three", "offset": -120 }],
+      "beats": [
+        {
+          "scroll": "#graphs"
+        },
+        {
+          "scroll": ".steps.three",
+          "offset": -120
+        }
+      ],
       "lines": [
         "Check the offer before paying. Read the seller's promise. Verify the delivery.",
         "Code where the answer is fixed, a decision to route, and a model only where language must be read or written."
@@ -33,10 +51,20 @@
     {
       "id": "offer",
       "kind": "image",
+      "bar": "SERV console · tare-check-offer-v2",
       "beats": [
-        { "img": "13-graph-check-offer-canvas.jpg", "label": "tare-check-offer · gr_591104f7d6af9324" },
-        { "img": "09-graph-check-offer-node.jpg", "label": "check_offers · SCRIPT node" },
-        { "img": "10-graph-check-offer-script-tests.jpg", "label": "check_offers · 8 script tests, all passed" }
+        {
+          "img": "13-graph-check-offer-canvas.jpg",
+          "label": "tare-check-offer · gr_591104f7d6af9324"
+        },
+        {
+          "img": "09-graph-check-offer-node.jpg",
+          "label": "check_offers · SCRIPT node"
+        },
+        {
+          "img": "10-graph-check-offer-script-tests.jpg",
+          "label": "check_offers · 8 script tests, all passed"
+        }
       ],
       "lines": [
         "First, tare-check-offer. Five nodes, and no model at all.",
@@ -47,10 +75,25 @@
     {
       "id": "read",
       "kind": "image",
+      "bar": "SERV console · tare-read-claims",
       "beats": [
-        { "img": "14-graph-read-claims-canvas.jpg", "label": "tare-read-claims · gr_52b765a72a3180bf" },
-        { "img": "11-graph-read-claims-node.jpg", "label": "prepare_text · SCRIPT node" },
-        { "img": "14-graph-read-claims-canvas.jpg", "label": "tare-read-claims · gr_52b765a72a3180bf", "zoom": { "x": 0.66, "y": 0.62, "scale": 1.7 } }
+        {
+          "img": "14-graph-read-claims-canvas.jpg",
+          "label": "tare-read-claims · gr_52b765a72a3180bf"
+        },
+        {
+          "img": "11-graph-read-claims-node.jpg",
+          "label": "prepare_text · SCRIPT node"
+        },
+        {
+          "img": "14-graph-read-claims-canvas.jpg",
+          "label": "tare-read-claims · gr_52b765a72a3180bf",
+          "zoom": {
+            "x": 0.66,
+            "y": 0.62,
+            "scale": 1.7
+          }
+        }
       ],
       "lines": [
         "Next, tare-read-claims. A model reads the seller's own words into typed claims.",
@@ -61,10 +104,25 @@
     {
       "id": "verify",
       "kind": "image",
+      "bar": "SERV console · tare-verify-delivery-3",
       "beats": [
-        { "img": "15-graph-verify-delivery-v3-canvas.jpg", "label": "tare-verify-delivery v3 · gr_91fd8a79f7accf97" },
-        { "img": "15-graph-verify-delivery-v3-canvas.jpg", "label": "tare-verify-delivery v3 · gr_91fd8a79f7accf97", "zoom": { "x": 0.69, "y": 0.5, "scale": 1.8 } },
-        { "img": "12-graph-verify-delivery-v3-runs.jpg", "label": "tare-verify-delivery v3 · Runs" }
+        {
+          "img": "15-graph-verify-delivery-v3-canvas.jpg",
+          "label": "tare-verify-delivery v3 · gr_91fd8a79f7accf97"
+        },
+        {
+          "img": "15-graph-verify-delivery-v3-canvas.jpg",
+          "label": "tare-verify-delivery v3 · gr_91fd8a79f7accf97",
+          "zoom": {
+            "x": 0.69,
+            "y": 0.5,
+            "scale": 1.8
+          }
+        },
+        {
+          "img": "12-graph-verify-delivery-v3-runs.jpg",
+          "label": "tare-verify-delivery v3 · Runs"
+        }
       ],
       "lines": [
         "Then, tare-verify-delivery. Eight nodes, on numbers only. The rows never leave Tare.",
@@ -75,7 +133,24 @@
     {
       "id": "live",
       "kind": "terminal",
-      "beats": [{ "upto": 0 }, { "upto": "Seller B:" }, { "upto": "Real seller" }, { "upto": "Offer: $0.01 USDC on Base (pay)" }, { "upto": null }],
+      "bar": "graph_check — live, no payment",
+      "beats": [
+        {
+          "upto": 0
+        },
+        {
+          "upto": "Seller B:"
+        },
+        {
+          "upto": "Real seller"
+        },
+        {
+          "upto": "Offer: $0.01 USDC on Base (pay)"
+        },
+        {
+          "upto": null
+        }
+      ],
       "lines": [
         "Here is a live check of all three graphs, with no payment.",
         "Seller A: a dispute, explained, and the explanation accepted by code.",
@@ -88,7 +163,16 @@
       "id": "receipt",
       "kind": "page",
       "url": "/app/receipt?id=rcpt_5a61c228-208b-4c47-b3f8-eb7259a3fb9c",
-      "beats": [{ "scroll": "h1" , "offset": -140 }, { "scroll": ".graph-card", "offset": -160 }],
+      "beats": [
+        {
+          "scroll": "h1",
+          "offset": -140
+        },
+        {
+          "scroll": ".graph-card",
+          "offset": -160
+        }
+      ],
       "lines": [
         "And a real purchase: one cent of USDC on Base, through Kite Passport, approved with a passkey.",
         "Every graph run is on the receipt: its id, branch, time and tokens."
@@ -97,7 +181,12 @@
     {
       "id": "end",
       "kind": "slide",
-      "slide": { "eyebrow": "tare-agent.vercel.app", "title": "Graphs read and cross-check.", "sub": "Tare's code decides." },
+      "bar": "Tare · tare-agent.vercel.app",
+      "slide": {
+        "eyebrow": "tare-agent.vercel.app",
+        "title": "Graphs read and cross-check.",
+        "sub": "Tare's code decides."
+      },
       "lines": [
         "Graphs read and cross-check. Tare's code decides.",
         "Tare. The label is not the delivery."

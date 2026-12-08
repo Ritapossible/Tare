@@ -406,3 +406,5 @@ Anyone (human or agent) picking this up should read this file and `SPEC.md` firs
   `graph_check` run (all PASS; offer runs `6e382d55…`, `efd5b284…`, `d3a9d644…`, `e6f3d75a…`; verify v3
   `759d02d9…` dispute, `05e94760…` clean in 510 ms; real seller `ff456d93…`), the landing graph cards
   and the Weather mainnet receipt. X thread (6 posts, each under 280) in `docs/LAUNCH.md`.
+  Restyled the same day at the owner's request like the first demo: each scene in a desktop browser window
+  on a white backdrop with its title bar, dark subtitles below; page scenes rendered from the hosted site.
