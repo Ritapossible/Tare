@@ -91,6 +91,7 @@ Anyone (human or agent) picking this up should read this file and `SPEC.md` firs
 | 2026-11-11 | `@noble/curves` 1.9.1 pinned as a direct dependency (already shipped inside viem) | decompress Kite's base64 secp256k1 public keys to derive addresses |
 | 2026-11-11 | Not done without the owner: `kpass identifier claim` + `kpass onboarding submit` (permanent identifier, KYC with legal name and country) needed before `kpass agent create` | personal data and irreversible; steps documented in scripts/identity.mjs |
 | 2026-11-12 | SERV writes a display-only dispute explanation (src/explain.js) from code-measured facts; code rejects it unless every number is in the evidence (402 allowed as the protocol name), no intent words, ≤ 600 chars, one retry. check() now also returns `details` (duplicate ids, rows missing each field, empty values, rows outside the window). scripts/explain.mjs back-fills a stored dispute only from a body whose sha256 matches the receipt | gives SERV a visible second job without letting it decide; the facts carry no seller text, so there is nothing to inject into |
+| 2026-12-10 | Owner joins the **Kite × SERV Builder Rewards** pilot (Dec 2026 – Feb 2027, gokite.community/online/kite-serv-builder-rewards-2026-12). Tare already qualifies: SERV graphs + Kite Passport/x402, public repo with MIT licence, Electric Capital registration merged. Every Tare commit is authored as the owner's GitHub account (`Rita <124313160+Ritapossible@users.noreply.github.com>`, set in this repo's git config); the Claude line is only a Co-Authored-By trailer | rewards count only work merged into `main` from the owner's own account; commits by bot or agent accounts don't count |
 
 ## Facts learned (from docs)
 
@@ -408,3 +409,24 @@ Anyone (human or agent) picking this up should read this file and `SPEC.md` firs
   and the Weather mainnet receipt. X thread (6 posts, each under 280) in `docs/LAUNCH.md`.
   Restyled the same day at the owner's request like the first demo: each scene in a desktop browser window
   on a white backdrop with its title bar, dark subtitles below; page scenes rendered from the hosted site.
+- 10 Dec 2026: **Kite × SERV Builder Rewards** (pilot, December 2026 – February 2027; read from
+  gokite.community/online/kite-serv-builder-rewards-2026-12). Open to returning and new builders.
+  - Rewards: 5 USDC per qualifying team per month (Monthly Ship Reward); 15 USDC streak bonus, paid once,
+    for earning it in all 3 months; Best Improvement each month, 100 USDC and 50 USDC for the runner-up,
+    picked by Kite and OpenServ. Judged on how deeply it integrates Kite and SERV, usefulness to real
+    users or agents, and code quality.
+  - Requirements: a SERV Graph plus Kite (Passport or x402); public repo with a licence; Electric Capital
+    registration (one-time); minimize dependencies on official Kite repos (avoid needless x402-service or
+    skill requests there); commits from the owner's own GitHub account, no bots; only work merged into the
+    branch named `main` counts.
+  - Each month: merge at least one meaningful feature, fix or test into `main`. README-only edits,
+    whitespace, empty commits and version bumps don't count.
+  - X post every 2 weeks: progress and tech stack, a SERV Graph screenshot, tagging @openservai and @GoKiteAI.
+  - Fair play: one team, one GitHub account, one payout wallet.
+  - Claim: at month end, submit OpenServ's form (link from OpenServ) with the repo, evidence that EC
+    recognised it, commit links, X post links, a one-line summary and a wallet address. Review runs on
+    days 1–5; USDC is paid and winners announced by the 10th (Dec → Jan 10, Jan → Feb 10, Feb → Mar 10, 2027).
+  - **Electric Capital registration done:** PR electric-capital/open-dev-data#3208 "Add Tare to KiteAI
+    ecosystem" merged 7 Dec 2026 (upstream commit `c1a26f3`, file
+    `migrations/2026-11-30T085259_kiteai_tare`). Work counts from that merge.
+  - Owner-only: X posts every 2 weeks and the monthly claim form.
