@@ -49,7 +49,7 @@ Six posts, each under 280 characters (links count as 23). Post 1 first, then rep
 >
 > Live check of all 3 graphs, no payment: every answer agrees with Tare's code.
 >
-> 4 real buys on Base via Kite Passport, each approved with a passkey. The last 3 ran all 3 graphs: offer checked, promise read, delivery verified. All clean.
+> 4 real buys on Base via @GoKiteAI Passport, each approved with a passkey. The last 3 ran all 3 graphs: offer checked, promise read, delivery verified. All clean.
 >
 > https://basescan.org/tx/0x0fdf468ab17e935ed56f160b74c8a9f320cbca45aa216824a736dceec0c2f80c
 
