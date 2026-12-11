@@ -59,6 +59,9 @@ test("the landing page's graph cards match what the console built", () => {
   const html = read("web/index.html");
   for (const g of steps.graphs) {
     const c = count(g);
+    const big = new RegExp(`<div class="n">(\\d+)</div>\\s*<h3>${esc(g.name)}</h3>`).exec(html);
+    assert.ok(big, `no big number on the ${g.name} card`);
+    assert.equal(Number(big[1]), c.all, `${g.name}: big number on the card`);
     const card = new RegExp(`<h3>${esc(g.name)}</h3>\\s*<p[^>]*>(\\d+) nodes[^<]*<span class="hash">(gr_[0-9a-f]+)</span>`).exec(html);
     assert.ok(card, `no card for ${g.name}`);
     assert.equal(Number(card[1]), c.all, g.name);
