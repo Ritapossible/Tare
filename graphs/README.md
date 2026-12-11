@@ -130,6 +130,65 @@ fallback) on the same cases. Same prompt (sha256 `7b5d603d…`), every case thre
   console's Runs panel. The single runs of 6 Dec are in `eval/2026-12-06-*.json`.
 - Input tokens include the DECISION nodes' routing (about 1,900 tokens even on the `empty` route).
 
+### Held out: real sellers' own words
+
+`node scripts/real_eval.mjs --runs=3 --save` runs 24 real x402 sellers' own 402 descriptions, not
+written by Tare's author: the first 24 in the public x402 discovery list's order, one per host, with a
+number, a field or a time word. The expected answers
+([real-sellers.labels.json](eval/real-sellers.labels.json)) were committed before any run (commit
+`06c92bf`). Scored on the four claims Tare checks after a delivery; 6 texts are marked ambiguous, with
+every defensible reading accepted. A **false promise** is a count or a time window the text does not
+give: Tare would hold the seller to it. 11 Dec 2026:
+
+| Path | Pass, runs 1 · 2 · 3 | Strict (no ambiguous reading) | False promises | Errors | Median time |
+|---|---|---|---|---|---|
+| Graph 2 (`gr_52b765a72a3180bf`) | **24 · 24 · 24** of 24 | 21 · 21 · 21 | **0** | **0** | 4,229 ms |
+| Direct SERV call (the fallback) | 19 · 20 · 16 of 24 | 19 · 19 · 16 | 0 | 5 · 4 · 8 | 4,575 ms |
+
+- **Neither path invented a promise** in 144 reads, including "up to 50 coins", "10,000+ brands" and
+  forecast horizons ("next 24 hours"), which must not become exact counts or time windows.
+- **The direct call failed on 17 of 72 reads**, mostly answers that broke Tare's parse rule twice
+  (15), on long real descriptions. In a buy that leaves the promise unread. The graph had no errors.
+- **The graph's strict score is 21/24.** In all three runs it read "top 10 coins" as 10 records, "29
+  currencies plus EUR" as 29 with a 90-day window, and "top 3 carbon classes" as 3. Each is a
+  defensible reading and was accepted before the run, but a seller could deliver 30 rates against
+  "29": these are the readings to watch.
+- **Limits:** the expected answers are still the author's; 24 texts, one list's order. Results with
+  every run id: [eval/2026-12-11-real-sellers-graph.json](eval/2026-12-11-real-sellers-graph.json),
+  [eval/2026-12-11-real-sellers-direct.json](eval/2026-12-11-real-sellers-direct.json).
+
+### The retry branch under stress
+
+`node scripts/graph_retry_stress.mjs --save` sends `tare-verify-delivery` nine disputes built to make
+a first explanation fail code's check: shortfalls and repeated ids whose difference is not a
+measurement, every rule failing on four promise sources at once, and seller origins containing
+intent words ("nofraud", "anti-scam"). 11 Dec 2026: **9 of 9 agreed with code and were explained on
+the first attempt**; none needed the retry (12 more exploratory disputes the same day: the same).
+The retry branch is a tested safety net (`test/graph.test.js`) that live runs have not needed; it
+cannot be forced without changing the graph. Runs:
+[eval/2026-12-11-retry-stress.json](eval/2026-12-11-retry-stress.json).
+
+### Cost per run
+
+`node scripts/graph_cost.mjs --save` prices every saved run with SERV's own price list
+(`GET /v1/models`, US cents per million tokens: GPT-6-Luna 13 in / 65 out, GPT-5.4 Nano 25 / 160,
+GPT-5.4 Mini 100 / 600). The API reports a run's total tokens, not which step used them, and the list
+has no price for JEV (the DECISION steps), so each branch gets a range: all tokens at the cheapest
+model Tare uses, and at the dearest. The console's Runs panel shows the exact figure.
+
+| Graph · branch | Runs | Median tokens in / out | Cost per run |
+|---|---|---|---|
+| `tare-check-offer` · pay or refuse | 4 | 2,237 / 36 | $0.0003 – $0.0025 |
+| `tare-read-claims` · read | 86 | 5,800 / 239 | $0.0009 – $0.0072 |
+| `tare-read-claims` · read+window | 48 | 7,737 / 466 | $0.0013 – $0.0105 |
+| `tare-verify-delivery` · clean | 1 | 2,759 / 34 | $0.0004 – $0.0030 |
+| `tare-verify-delivery` · explain | 11 | 8,304 / 545 | $0.0014 – $0.0116 |
+
+A whole buy (offer, two reads, verify) costs about **$0.003 to $0.03** of SERV credit, so on a $0.01
+purchase the graphs can cost more than the data. Most input tokens are context SERV adds around each
+step: even the `empty` route, which runs no model, uses about 1,900. Saved:
+[eval/2026-12-11-costs.json](eval/2026-12-11-costs.json).
+
 What the DECISION nodes save, from one `graph_check` run of the verify graph (v2) the same day: seller
 B's clean delivery took the `clean` branch in **602 ms, 2,266 tokens in / 34 out** (no model call);
 seller A's dispute took the `explain` branch in 6,907 ms, 4,603 in / 981 out (runs `701567a0…` and

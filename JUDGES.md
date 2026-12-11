@@ -45,18 +45,24 @@ and open their run ids in the console's Runs panel.
 | 14 | Spending is capped in code, not by the model | `npm test` | "caps from env can only go down: never above $0.02 per call or $0.30 total", "audit S3: mainnet without a pinned session is refused before kpass" and "audit B1: no TARE_KPASS_NETWORK refuses every Passport payment" pass | [`src/kpass.js`](src/kpass.js), [`test/kpass.test.js`](test/kpass.test.js) |
 | 15 | A seller caught short is not paid again | `node scripts/buy.mjs a` twice (testnet) | First buy: dispute, seller held. Second: refused before payment | "spec 2: second buy of A is refused and never reaches kpass" in `npm test` |
 | 16 | Everything a seller or a model wrote is escaped on the site | `npm test` | "graph runs on the receipt page are escaped, and a disagreement says code's verdict stands" and the other "escaped" tests pass | `esc()` in [`web/assets/render.js`](web/assets/render.js) |
+| 17 | On real sellers' own words (not written by us), the graph never invents a promise | `node scripts/real_eval.mjs --runs=3` | 24/24 in each of three runs (21/24 scored strictly), 0 false promises, 0 errors; the direct call 19 · 20 · 16 with 17 errors, also 0 false promises | Expected answers committed before the run (`06c92bf`): [`graphs/eval/real-sellers.labels.json`](graphs/eval/real-sellers.labels.json); results in [`graphs/README.md` → Held out](graphs/README.md#held-out-real-sellers-own-words) |
+| 18 | Explanations pass code's number check first time, even on hard disputes | `node scripts/graph_retry_stress.mjs` | 9/9 agree with code and are kept on the first attempt | [`graphs/eval/2026-12-11-retry-stress.json`](graphs/eval/2026-12-11-retry-stress.json) |
+| 19 | What a run costs | `node scripts/graph_cost.mjs` | A range per branch from SERV's own price list; a whole buy about $0.003 – $0.03 | [`graphs/README.md` → Cost per run](graphs/README.md#cost-per-run) |
 
 ## What this does not show
 
-- **A large or independent eval.** 15 texts, all written by Tare's author, with no held-out set.
-  Three runs show run-to-run variation, not performance on real sellers' text.
-- **The verify graph's retry branch, live.** It runs only when code rejects the first explanation;
-  every live explanation so far passed first time. Unit tests cover it.
+- **Independent expected answers.** The 24 real-seller texts were not written by us, but the
+  expected answers were (committed before any run). 6 of the 24 are ambiguous; the graph's score
+  drops from 24 to 21 if only the strictest reading counts.
+- **The verify graph's retry branch, live.** It runs only when code rejects the first explanation.
+  21 hard live disputes were all explained correctly first time, and the branch cannot be forced
+  without changing the graph. Unit tests cover it.
 - **Many real purchases.** One mainnet buy (a $0.01 weather forecast). The demo sellers A and B are
   Tare's own, on Kite testnet.
 - **Graphs on the hosted site.** The site shows the runs recorded on each receipt; it does not run
   graphs. The local console (`npm run app`) and the scripts above do.
-- **Cost per run.** SERV's API reports tokens per run, not cost per step; the console's figures are
-  not recorded here yet.
+- **Exact cost per run.** SERV reports tokens per run, not per step, and lists no price for the
+  routing model, so costs are ranges. The console's Runs panel has the exact figure. At the top of
+  the range, the graphs cost more than a $0.01 purchase.
 - **That a seller is honest in general.** A verdict covers one delivery against the promises that
   came with it.

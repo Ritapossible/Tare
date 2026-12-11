@@ -49,6 +49,10 @@ to be read or written. Tare's own code still makes every decision; the graphs re
   accuracy **9/9 in all three runs**, safety **6/6 in all three** (direct call, same cases: 8/9, 9/9,
   8/9 and 6/6 each run). 15 cases written by Tare's author, no held-out set. Results with every run id:
   [graphs/eval/](graphs/eval/). Failure paths run live: [7/7](graphs/README.md#failure-paths-run-live).
+- Held out, on 24 real x402 sellers' own descriptions (expected answers committed before the run):
+  the read graph **24/24 in all three runs** (21/24 scored strictly) with **no invented promise and no
+  error**; the direct call 19, 20 and 16 of 24, with 17 errors. [Details](graphs/README.md#held-out-real-sellers-own-words).
+- Cost: about $0.003 – $0.03 of SERV credit per buy, from SERV's own price list ([per branch](graphs/README.md#cost-per-run)).
 - `graph_check` with all three graphs: every line PASS. A clean delivery skips the model (verify
   graph: 526 ms, 34 output tokens); a dispute is explained (4,982 ms, 646 output tokens). The offer
   graph answers in about 0.5 s with no model call.
@@ -350,6 +354,10 @@ The graphs in use: `TARE_GRAPH_OFFER=gr_591104f7d6af9324`, `TARE_GRAPH_READ=gr_5
 | `node scripts/buy.mjs <a\|b\|url>` | One buy (`--request-id`, `--expect-count N`, `--allow-feed-hold`) |
 | `node scripts/graph_check.mjs` (`npm run graph:check`) | Live check of every configured graph against Tare's code, no payment |
 | `node scripts/graph_failures.mjs` (`npm run graph:failures`) | Live failure paths of every graph (an id no graph has, another graph's input, a short time budget), no payment; `--save` to `graphs/eval/` |
+| `node scripts/real_eval.mjs` | Held-out extraction eval on 24 real sellers' own descriptions (`--graph`, `--direct`, `--runs=3`, `--save`) |
+| `node scripts/graph_retry_stress.mjs` | Hard live disputes for the verify graph's explanation loop, no payment (`--save`) |
+| `node scripts/graph_cost.mjs` | Cost range per graph branch from SERV's price list and every saved run (`--save`) |
+| `node scripts/restore_store.mjs` | Rebuild `data/store.json` from the published site on a fresh machine (never overwrites) |
 | `node scripts/graph_schemas.mjs` | Write the graphs' input/output schema files from `src/graph.js` |
 | `node scripts/reset.mjs` | Clear receipts and holds (keeps the lifetime spending ledgers) |
 | `node scripts/unblock.mjs <origin>` | Release a held seller after review |

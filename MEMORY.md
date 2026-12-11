@@ -474,4 +474,30 @@ Anyone (human or agent) picking this up should read this file and `SPEC.md` firs
 - 11 Dec 2026: **`JUDGES.md`** added (linked from the README): three-minute path, 16 claims each with
   how to check / expected / evidence (every quoted test name checked to exist), and what it does not
   show. README test counts corrected (294).
+- 11 Dec 2026: **Held-out eval on real sellers** (`scripts/real_eval.mjs`): the first 24 descriptions
+  in the public x402 discovery list (real_probe's pickSample: list order, one per host), expected
+  answers committed before any run (`06c92bf`, graphs/eval/real-sellers.labels.json; 6 ambiguous with
+  every defensible reading accepted). Three runs each: graph 24/24 ×3 (strict 21 ×3: it reads "top 10
+  coins" as 10, "29 currencies plus EUR" as 29 with a 2160 h window, "top 3 carbon classes" as 3), 0
+  false promises, 0 errors, median 4,229 ms; direct 19 · 20 · 16 (strict 19 · 19 · 16), 0 false
+  promises, 17 errors (15 "SERV returned invalid claims twice", 1 output-limit 400, 1 connection error),
+  median 4,575 ms. Fields were null in every answer on both paths (grounding). Running 144 reads in one
+  process exceeds a 10-minute foreground limit: run the paths in parallel in the background.
+- 11 Dec 2026: **Retry branch stress** (`scripts/graph_retry_stress.mjs`): 9 hard disputes (derived
+  differences, every rule failing on four sources, origins containing "nofraud"/"anti-scam") → 9/9
+  `explain`, attempts 1, agreed, kept; 12 exploratory the same day also first-time. Both Tare's and the
+  graph's explanation checks allow every number in the facts, including digits in the seller origin,
+  so origins cannot trigger a retry. Forcing the branch would need a changed graph.
+- 11 Dec 2026: **Cost per run** (`scripts/graph_cost.mjs`): SERV `GET /v1/models` lists prices as
+  `{input, output}` per model (read as US cents per million: gpt-6-luna 13/65, gpt-5.4-nano 25/160,
+  gpt-5.4-mini 100/600); JEV is not listed and the API has no cost or balance endpoint (/v1/credits,
+  /balance, /usage … all 404), and responses carry tokens only. Ranges per branch (all tokens at Luna
+  to all at Mini): offer $0.0003–0.0025, read $0.0009–0.0072, read+window $0.0013–0.0105, verify clean
+  $0.0004–0.0030, explain $0.0014–0.0116; a buy ≈ $0.003–0.03. `graph_check --save` now saves runs.
+- 11 Dec 2026: **This container has no `data/`** (new container): no receipt store and no
+  `data/publisher.key`. `scripts/restore_store.mjs` rebuilds the store from web/data/state.json (round
+  trip identical: receipts, blocklist, kpass_calls, payment_rail). The publisher key that signed
+  records.json (`0x9C81aD8f2B0e3Ff97604F4a3CFCbd6771Df89485`) is lost unless the owner kept a copy;
+  publishing again needs the owner's choice (docs/MAINNET_BUYS.md). kpass is not installed here, and
+  the Passport skills are not loaded in this container.
 

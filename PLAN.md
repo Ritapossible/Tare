@@ -187,11 +187,15 @@ claim form at month end. From the Duet and Drawwell comparison (11 Dec):
 - [x] Time budget on every graph call (`timeoutMs`), named on the receipt when it runs out (11 Dec)
 - [x] `graphs/steps.json` + `test/steps.test.js`: docs and site counts held to what the console built (11 Dec)
 - [x] Extraction eval three times per path (`serv_eval --runs=3`): graph 9/9 ×3, direct 8/9 · 9/9 · 8/9; safety 6/6 ×3 both (11 Dec)
-- [ ] Held-out eval texts written by someone other than Tare's author
+- [x] Held-out eval on 24 real sellers' own descriptions, answers frozen first (`06c92bf`): graph 24/24 ×3 (strict 21), direct 19 · 20 · 16, 0 false promises both (11 Dec)
+- [ ] Expected answers written by someone other than Tare's author
 - [x] `JUDGES.md`: a three-minute path, 16 claims with how to check, expected result and evidence, and limits (11 Dec)
-- [ ] A live run that takes the `explain+retry` branch
+- [x] Retry branch stress run: 9/9 (and 12 exploratory) explained first time; the branch cannot be forced without changing the graph (11 Dec)
 - [ ] Sample inputs for each graph in `graphs/samples/`
-- [ ] Cost per run (console figures, since the API reports tokens only)
+- [x] Cost per run: a range per branch from SERV's price list (`graph_cost.mjs`); about $0.003 – $0.03 per buy (11 Dec)
+- [ ] 🧑 One console Runs-panel screenshot per graph showing the exact cost, to check the range
 - [ ] Re-render the video's landing scene with the 8-node card
 - [ ] 🧑 X progress post every 2 weeks; December claim form at month end
+- [x] `restore_store.mjs`: rebuild the receipt store from the published site on a fresh machine (round trip identical, 11 Dec)
+- [ ] 🧑 More mainnet buys with all three graphs: steps in `docs/MAINNET_BUYS.md` (owner approves each session with a passkey; decide the publisher key first)
 
