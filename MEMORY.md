@@ -266,6 +266,8 @@ Anyone (human or agent) picking this up should read this file and `SPEC.md` firs
 
 - 2026-12-11 **Three more mainnet buys, all three graphs on:** session `agent_session_01a26703-ad2d-77cc-a01a-6df67951015f` ($0.02/call, $0.05 total, owner passkey). Lagos days=1 → `rcpt_faeeb670-32a5-42b9-843c-c9ff5143495b`, tx 0x8d725f3c…f476 block 69,171,329; London days=5 → `rcpt_c94247dc-6fb8-4bf8-be37-dd89bd5ed6cf`, tx 0xa67064c7…2db7 block 69,171,778; Tokyo days=7 → `rcpt_9fb07c22-89b8-4ec4-a7eb-e9ef0735a55d`, tx 0x0fdf468a…f80c block 69,171,891. Each checked via mainnet.base.org: status 1, one USDC (0x8335…2913) transfer of 10000 units from the Passport wallet 0x9ef4…c447 to payTo 0x2932…4f60. All clean; offer graph agreed with the guard and verify v3 with code each time. Read graph took read+window, 6.8–7.4 s; offer 0.7–1.0 s; verify 0.4–0.7 s. Run ids on the receipts. The buy printout's "payments: N attempted" is the store's cumulative count, not per buy.
 
+- 2026-12-11 **Video rebuilt (2:11), same format and voice (Kokoro af_heart, 0.95, white frame):** the receipt scene now shows `rcpt_9fb07c22-89b8-4ec4-a7eb-e9ef0735a55d` (all three graph runs). Rendering found the landing read-claims card's big number still said 6 while its text said 8; fixed and `test/steps.test.js` now checks the big number too (fails on 6). Kokoro model files are fetched from the kokoro-onnx GitHub release `model-files-v1.0`.
+
 ## Open questions
 
 1. `kpass agent session execute` output format (body, headers, `--json`?).

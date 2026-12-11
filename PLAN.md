@@ -194,7 +194,7 @@ claim form at month end. From the Duet and Drawwell comparison (11 Dec):
 - [ ] Sample inputs for each graph in `graphs/samples/`
 - [x] Cost per run: a range per branch from SERV's price list (`graph_cost.mjs`); about $0.003 – $0.03 per buy (11 Dec)
 - [ ] 🧑 One console Runs-panel screenshot per graph showing the exact cost, to check the range
-- [ ] Re-render the video's landing scene with the 8-node card
+- [x] Re-render the video with the 8-node card — done 11 Dec (2:11): rebuilt whole, the landing card number fixed (it still said 6) and the receipt scene moved to the 11 Dec Tokyo buy with all three graph runs
 - [ ] 🧑 X progress post every 2 weeks; December claim form at month end
 - [x] `restore_store.mjs`: rebuild the receipt store from the published site on a fresh machine (round trip identical, 11 Dec)
 - [x] 🧑 More mainnet buys with all three graphs: steps in `docs/MAINNET_BUYS.md` (owner approves each session with a passkey; new publisher key created 11 Dec) — done 11 Dec: Lagos 1, London 5, Tokyo 7, all clean, hashes in `docs/MAINNET_BUYS.md`

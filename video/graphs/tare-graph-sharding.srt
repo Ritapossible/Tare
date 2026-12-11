@@ -79,17 +79,17 @@ A real seller's schema and order promises: the graph agrees with Tare's code.
 And the offer graph agrees with Tare's payment guard on every offer, including a token that is not USDC.
 
 21
-00:01:49,000 --> 00:01:55,741
-And a real purchase: one cent of USDC on Base, through Kite Passport, approved with a passkey.
+00:01:49,000 --> 00:01:56,036
+And real purchases: one cent each, in USDC on Base, through Kite Passport, approved with a passkey.
 
 22
-00:01:55,941 --> 00:02:00,840
-Every graph run is on the receipt: its id, branch, time and tokens.
+00:01:56,236 --> 00:02:03,017
+All three graphs ran on this one, and every run is on the receipt: its id, branch, time and tokens.
 
 23
-00:02:02,033 --> 00:02:05,267
+00:02:04,233 --> 00:02:07,467
 Graphs read and cross-check. Tare's code decides.
 
 24
-00:02:05,467 --> 00:02:07,848
+00:02:07,667 --> 00:02:10,048
 Tare. The label is not the delivery.

@@ -9,7 +9,7 @@ Never attach the console's graph list: it still shows the retired graphs.
 
 Six posts, each under 280 characters (links count as 23). Post 1 first, then reply to it with 2-6.
 
-**Post 1.** Attach: the video `video/graphs/tare-graph-sharding.mp4` (2:09, voice-over and burned-in subtitles).
+**Post 1.** Attach: the video `video/graphs/tare-graph-sharding.mp4` (2:11, voice-over and burned-in subtitles).
 
 > Tare now runs on @openservai Graph Sharding.
 >
@@ -62,7 +62,7 @@ Six posts, each under 280 characters (links count as 23). Post 1 first, then rep
 >
 > @openservai
 
-## Expansion Round video (built: `video/graphs/`, 2:09)
+## Expansion Round video (built: `video/graphs/`, 2:11)
 
 The built video follows this outline; its script is `video/graphs/script.json`.
 
