@@ -19,6 +19,9 @@ stops buying from it.
 
 ## What's new: SERV Graph Sharding (Expansion Round)
 
+> **Judging?** [`JUDGES.md`](JUDGES.md): a three-minute path, each claim with how to check it and the
+> evidence, and what this does not show.
+
 Tare now runs the three steps of a paid data purchase as SERV graphs: **check the offer** before money
 moves, **read the promise**, and **verify the delivery**. Code runs every step that has one right
 answer, a DECISION node only routes on a value code computed, and a model runs only where language has
@@ -40,10 +43,12 @@ to be read or written. Tare's own code still makes every decision; the graphs re
 - every run's id, branch, time and tokens are on the receipt; a failed run falls back to direct SERV
   calls, and the receipt says so.
 
-**Measured** (6 Dec 2026, run ids in [graphs/README.md](graphs/README.md)):
+**Measured** (run ids in [graphs/README.md](graphs/README.md)):
 
-- Extraction eval through the read graph with no fallback: accuracy **9/9**, safety **6/6** (direct
-  call the same day: 8/9, 6/6). Results with every run id: [graphs/eval/](graphs/eval/).
+- Extraction eval through the read graph with no fallback, every case three times (11 Dec 2026):
+  accuracy **9/9 in all three runs**, safety **6/6 in all three** (direct call, same cases: 8/9, 9/9,
+  8/9 and 6/6 each run). 15 cases written by Tare's author, no held-out set. Results with every run id:
+  [graphs/eval/](graphs/eval/). Failure paths run live: [7/7](graphs/README.md#failure-paths-run-live).
 - `graph_check` with all three graphs: every line PASS. A clean delivery skips the model (verify
   graph: 526 ms, 34 output tokens); a dispute is explained (4,982 ms, 646 output tokens). The offer
   graph answers in about 0.5 s with no model call.
@@ -93,7 +98,7 @@ Requires Node 22 or newer.
 ```
 git clone https://github.com/Ritapossible/Tare && cd Tare
 npm ci
-npm test                      # 254 tests; SERV, graphs and the payment rail are faked, no network
+npm test                      # 294 tests; SERV, graphs and the payment rail are faked, no network
 cp .env.example .env          # then set SERV_API_KEY
 node scripts/serv_check.mjs   # one real SERV call through the production client
 npm run app                   # live console on http://127.0.0.1:4020/app
@@ -154,7 +159,7 @@ Details: [SPEC.md](SPEC.md) (behaviour), [ARCHITECTURE.md](ARCHITECTURE.md) (str
 
 **Live evaluation** (`node scripts/serv_eval.mjs`, add `--graph` for the read graph): 9 honest seller
 texts with known answers, 6 injection attempts that each make a false promise about seller A. Latest
-(6 Dec 2026): graph 9/9 and 6/6, direct 8/9 and 6/6. No manipulated text got seller A verified.
+(11 Dec 2026, `--runs=3`): graph 9/9 and 6/6 in all three runs, direct 8/9 · 9/9 · 8/9 and 6/6 each run. No manipulated text got seller A verified.
 
 **Dispute explanations.** After a verdict is final, a model turns the evidence into plain English for
 the operator and the seller. From the verify graph, on seller A:
@@ -343,7 +348,8 @@ The graphs in use: `TARE_GRAPH_OFFER=gr_591104f7d6af9324`, `TARE_GRAPH_READ=gr_5
 |---|---|
 | `npm run app` | Local console with live Buy buttons |
 | `node scripts/buy.mjs <a\|b\|url>` | One buy (`--request-id`, `--expect-count N`, `--allow-feed-hold`) |
-| `node scripts/graph_check.mjs` | Live check of every configured graph against Tare's code, no payment |
+| `node scripts/graph_check.mjs` (`npm run graph:check`) | Live check of every configured graph against Tare's code, no payment |
+| `node scripts/graph_failures.mjs` (`npm run graph:failures`) | Live failure paths of every graph (an id no graph has, another graph's input, a short time budget), no payment; `--save` to `graphs/eval/` |
 | `node scripts/graph_schemas.mjs` | Write the graphs' input/output schema files from `src/graph.js` |
 | `node scripts/reset.mjs` | Clear receipts and holds (keeps the lifetime spending ledgers) |
 | `node scripts/unblock.mjs <origin>` | Release a held seller after review |
@@ -351,7 +357,7 @@ The graphs in use: `TARE_GRAPH_OFFER=gr_591104f7d6af9324`, `TARE_GRAPH_READ=gr_5
 | `node scripts/publish.mjs` | Write `web/data/state.json`, `web/records.json` and badges for the hosted site |
 | `node scripts/seller_probe.mjs <url>…` | Check a seller charges testnet pieUSD 0.001, without paying |
 | `node scripts/serv_check.mjs` | One SERV call through the production client |
-| `node scripts/serv_eval.mjs` | Live accuracy and injection-safety evaluation (`--graph` through the read graph, `--save` to `graphs/eval/`) |
+| `node scripts/serv_eval.mjs` | Live accuracy and injection-safety evaluation (`--graph` through the read graph, `--runs=3` every case three times, `--save` to `graphs/eval/`) |
 | `node scripts/real_probe.mjs` | What real x402 sellers promise in their advertisements (no payment) |
 | `node scripts/x402_wallet.mjs` | Create or show the testnet-only key for the direct rail |
 | `node scripts/explain.mjs <id> --body <file>` | Add an explanation to a stored dispute without paying again; refuses unless the file's sha256 equals the receipt's body hash |
@@ -394,7 +400,7 @@ file is not committed. The Graph Sharding video is in progress.
 npm test
 ```
 
-286 tests with `node --test`. SERV, the graphs and the payment rail are injected fakes, so tests never
+294 tests with `node --test`. SERV, the graphs and the payment rail are injected fakes, so tests never
 touch the network. Test hashes are obviously fake (`0xTEST…`, `0x7e57…`).
 
 ## License

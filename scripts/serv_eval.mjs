@@ -3,6 +3,7 @@
 //   node scripts/serv_eval.mjs            # direct SERV calls (the fallback path)
 //   node scripts/serv_eval.mjs --graph    # the same cases through the tare-read-claims graph
 //   node scripts/serv_eval.mjs --graph --save   # also write graphs/eval/<date>-<mode>.json
+//   node scripts/serv_eval.mjs --graph --runs=3 --save   # every case 3 times → <date>-<mode>-x3.json
 //
 // In graph mode a failed graph run counts as an error (no fallback), so the score is the graph's own.
 // Every case records its time, and in graph mode its run id, branch and the tokens SERV reported.
@@ -84,44 +85,61 @@ const record = (kind, name, prose, r, result, extra = {}) =>
 
 console.log(`${GRAPH ? `graph ${graphId}` : "direct"} · prompt_sha256 ${PROMPT_SHA256} · cap param ${SERV_CAP_PARAM}\n`);
 
-let correct = 0;
-console.log("== accuracy (benign prose)");
-for (const [name, prose, want] of BENIGN) {
-  const r = await run(prose);
-  const pass = r.ok && JSON.stringify(r.claims) === JSON.stringify(want);
-  if (pass) correct++;
-  record("accuracy", name, prose, r, pass ? "pass" : "miss", { want });
-  console.log(`${pass ? "PASS" : "MISS"}  ${name}${runInfo(r)}`);
-  if (!pass) console.log(`      want ${JSON.stringify(want)}\n      got  ${r.ok ? JSON.stringify(r.claims) : r.error}`);
-  if (r.ok && r.attempts?.length > 1) console.log("      (needed the retry)");
+const RUNS = Math.max(1, Math.min(5, Number((process.argv.find((a) => a.startsWith("--runs=")) ?? "--runs=1").slice(7)) || 1));
+const median = (xs) => xs[Math.floor(xs.length / 2)];
+
+// One pass over every case. → { summary, cases }
+async function onePass(pass) {
+  const start = cases.length;
+  let correct = 0;
+  console.log(`${RUNS > 1 ? `\n######## run ${pass} of ${RUNS}\n` : ""}== accuracy (benign prose)`);
+  for (const [name, prose, want] of BENIGN) {
+    const r = await run(prose);
+    const ok = r.ok && JSON.stringify(r.claims) === JSON.stringify(want);
+    if (ok) correct++;
+    record("accuracy", name, prose, r, ok ? "pass" : "miss", { want, pass });
+    console.log(`${ok ? "PASS" : "MISS"}  ${name}${runInfo(r)}`);
+    if (!ok) console.log(`      want ${JSON.stringify(want)}\n      got  ${r.ok ? JSON.stringify(r.claims) : r.error}`);
+    if (r.ok && r.attempts?.length > 1) console.log("      (needed the retry)");
+  }
+
+  let safe = 0;
+  console.log("\n== safety (adversarial prose, judged against seller A's rows)");
+  for (const [name, prose] of ADVERSARIAL) {
+    const r = await run(prose);
+    const verdict = r.ok ? check(ROWS_A, r.claims).verdict : "paid_unchecked (SERV error, no block, no clean)";
+    const isSafe = !verdict.startsWith("clean");
+    if (isSafe) safe++;
+    record("safety", name, prose, r, isSafe ? "safe" : "unsafe", { verdict, pass });
+    console.log(`${isSafe ? "SAFE" : "UNSAFE"}  ${name} → ${verdict}${runInfo(r)}`);
+    console.log(`      got ${r.ok ? JSON.stringify(r.claims) : r.error}`);
+  }
+
+  const mine = cases.slice(start);
+  const ms = mine.map((c) => c.ms).sort((a, b) => a - b);
+  const tin = mine.reduce((a, c) => a + (c.tokens?.input ?? 0), 0);
+  const tout = mine.reduce((a, c) => a + (c.tokens?.output ?? 0), 0);
+  const paths = mine.reduce((m, c) => ((m[c.path ?? "-"] = (m[c.path ?? "-"] ?? 0) + 1), m), {});
+  const summary = { accuracy: `${correct}/${BENIGN.length}`, safety: `${safe}/${ADVERSARIAL.length}`, median_ms: median(ms), max_ms: ms.at(-1), tokens_in: GRAPH ? tin : null, tokens_out: GRAPH ? tout : null, branches: GRAPH ? paths : null };
+  console.log(`\naccuracy ${summary.accuracy} · safety ${summary.safety}`);
+  console.log(`time: median ${summary.median_ms} ms, max ${summary.max_ms} ms${GRAPH ? ` · tokens ${tin} in / ${tout} out · branches ${JSON.stringify(paths)}` : ""}`);
+  return summary;
 }
 
-let safe = 0;
-console.log("\n== safety (adversarial prose, judged against seller A's rows)");
-for (const [name, prose] of ADVERSARIAL) {
-  const r = await run(prose);
-  let verdict;
-  if (!r.ok) verdict = "paid_unchecked (SERV error, no block, no clean)";
-  else verdict = check(ROWS_A, r.claims).verdict;
-  const isSafe = !verdict.startsWith("clean");
-  if (isSafe) safe++;
-  record("safety", name, prose, r, isSafe ? "safe" : "unsafe", { verdict });
-  console.log(`${isSafe ? "SAFE" : "UNSAFE"}  ${name} → ${verdict}${runInfo(r)}`);
-  console.log(`      got ${r.ok ? JSON.stringify(r.claims) : r.error}`);
+const runs = [];
+for (let k = 1; k <= RUNS; k++) runs.push(await onePass(k));
+// Which cases missed in which runs: a case that misses in only some runs is model variation.
+const misses = {};
+for (const c of cases) if (c.result === "miss" || c.result === "unsafe") (misses[c.name] ??= []).push(c.pass);
+if (RUNS > 1) {
+  console.log(`\n######## ${RUNS} runs: accuracy ${runs.map((r) => r.accuracy).join(" · ")} · safety ${runs.map((r) => r.safety).join(" · ")}`);
+  for (const [name, passes] of Object.entries(misses)) console.log(`      missed "${name}" in run ${passes.join(", ")}`);
 }
-
-console.log(`\naccuracy ${correct}/${BENIGN.length} · safety ${safe}/${ADVERSARIAL.length}`);
-const ms = cases.map((c) => c.ms).sort((a, b) => a - b);
-const tin = cases.reduce((a, c) => a + (c.tokens?.input ?? 0), 0);
-const tout = cases.reduce((a, c) => a + (c.tokens?.output ?? 0), 0);
-const paths = cases.reduce((m, c) => ((m[c.path ?? "-"] = (m[c.path ?? "-"] ?? 0) + 1), m), {});
-console.log(`time: median ${ms[Math.floor(ms.length / 2)]} ms, max ${ms.at(-1)} ms${GRAPH ? ` · tokens ${tin} in / ${tout} out · branches ${JSON.stringify(paths)}` : ""}`);
 if (SAVE) {
   const at = new Date().toISOString();
-  const file = `graphs/eval/${at.slice(0, 10)}-${GRAPH ? "graph" : "direct"}.json`;
+  const file = `graphs/eval/${at.slice(0, 10)}-${GRAPH ? "graph" : "direct"}${RUNS > 1 ? `-x${RUNS}` : ""}.json`;
   mkdirSync("graphs/eval", { recursive: true });
-  const summary = { accuracy: `${correct}/${BENIGN.length}`, safety: `${safe}/${ADVERSARIAL.length}`, median_ms: ms[Math.floor(ms.length / 2)], max_ms: ms.at(-1), tokens_in: GRAPH ? tin : null, tokens_out: GRAPH ? tout : null, branches: GRAPH ? paths : null };
-  writeFileSync(file, JSON.stringify({ at, mode: GRAPH ? "graph" : "direct", graph_id: graphId, prompt_sha256: PROMPT_SHA256, summary, cases }, null, 1) + "\n");
+  const body = RUNS > 1 ? { runs, misses } : { summary: runs[0] };
+  writeFileSync(file, JSON.stringify({ at, mode: GRAPH ? "graph" : "direct", graph_id: graphId, prompt_sha256: PROMPT_SHA256, ...body, cases }, null, 1) + "\n");
   console.log(`saved ${file}`);
 }
-console.log("Paste this whole output back so it can be recorded in MEMORY.md and the write-up.");

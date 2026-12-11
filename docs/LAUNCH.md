@@ -55,7 +55,7 @@ Six posts, each under 280 characters (links count as 23). Post 1 first, then rep
 
 **Post 6.** No image.
 
-> 5/ Measured, no fallback: the read graph scored 9/9 on honest seller texts and 6/6 on prompt-injection attempts.
+> 5/ Measured, no fallback, three runs: the read graph scored 9/9 on honest seller texts and 6/6 on prompt-injection attempts every time.
 >
 > Try it: https://tare-agent.vercel.app
 > Code, graph specs and run ids: https://github.com/Ritapossible/Tare

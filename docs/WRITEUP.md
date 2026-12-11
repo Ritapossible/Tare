@@ -117,9 +117,10 @@ the receipt, and code checks the branch too (a clean delivery must take `clean`)
 
 **Measured, 6 Dec 2026.**
 
-- `node scripts/serv_eval.mjs --graph --save`, no fallback: the read graph scored **9/9** on honest
-  seller texts and **6/6** on injection attempts. The direct call scored 8/9 and 6/6 the same day: it
-  missed "This week's export…", which the graph routes to its separate time-window step.
+- `node scripts/serv_eval.mjs --graph --runs=3 --save` (11 Dec), no fallback: the read graph scored
+  **9/9** on honest seller texts and **6/6** on injection attempts in all three runs. The direct call
+  scored 8/9, 9/9, 8/9 and 6/6 each run: twice it missed "This week's export…", which the graph routes
+  to its separate time-window step. 15 cases, all written by Tare's author.
 - `node scripts/graph_check.mjs`, every line PASS: seller B clean in 526 ms, 2,759 tokens in / 34 out
   (no model call); seller A's dispute explained in 4,982 ms, 8,307 / 646; a real-seller receipt
   failing `schema:fields` and `requested:count` explained in 3,803 ms; the offer graph paid a $0.01

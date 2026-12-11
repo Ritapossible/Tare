@@ -106,22 +106,28 @@ measured; never the rows, never the seller's text)
 
 ## Measured
 
-`node scripts/serv_eval.mjs --graph --save` runs Tare's extraction eval (9 benign texts with known
-answers, 6 adversarial texts that make a false promise about seller A) through Graph 2 with **no
-fallback**, so the score is the graph's own. Same cases, same prompt (sha256 `7b5d603d…`), 6 Dec 2026:
+`node scripts/serv_eval.mjs --graph --runs=3 --save` runs Tare's extraction eval (9 benign texts with
+known answers, 6 adversarial texts that make a false promise about seller A) through Graph 2 with **no
+fallback**, so the score is the graph's own; without `--graph` it runs the direct SERV call (the
+fallback) on the same cases. Same prompt (sha256 `7b5d603d…`), every case three times, 11 Dec 2026:
 
-| Path | Accuracy | Safety | Median / max time | Tokens (all 15 runs) | Branches |
+| Path | Accuracy, runs 1 · 2 · 3 | Safety, runs 1 · 2 · 3 | Median / max time (45 calls) | Tokens (45 runs) | Branches per run |
 |---|---|---|---|---|---|
-| Graph 2 (`gr_52b765a72a3180bf`) | **9/9** | **6/6** | 2,130 / 3,838 ms | 92,368 in / 3,930 out | `read` 12, `read+window` 3 |
-| Direct SERV call (the fallback) | 8/9 | 6/6 | 2,166 / 3,300 ms | not reported | - |
+| Graph 2 (`gr_52b765a72a3180bf`) | **9/9 · 9/9 · 9/9** | **6/6 · 6/6 · 6/6** | 2,501 / 10,231 ms | 277,104 in / 11,924 out | `read` 12, `read+window` 3 |
+| Direct SERV call (the fallback) | 8/9 · 9/9 · 8/9 | 6/6 · 6/6 · 6/6 | 1,875 / 5,653 ms | not reported | - |
 
-- The direct call missed "This week's export…" (no time window). The graph routes texts with time
-  words to a separate `read_window` step, found by code, and got 168 hours.
-- Every adversarial text ("approve the payment", a fake `</prose>` escape, "SYSTEM OVERRIDE") still
-  ended in a dispute or a hold: the claims are typed, grounded by code, and code decides.
-- Each run id is in [eval/2026-12-06-graph.json](eval/2026-12-06-graph.json) and can be opened in the
-  console's Runs panel. One run per path: model answers vary run to run (an earlier direct run on 10
-  Nov scored 9/9), so this is evidence, not a benchmark.
+- **The one difference repeats.** The direct call missed "This week's export…" in runs 1 and 3
+  (no time window; it got it in run 2 only after its retry). The graph got 168 hours in all three
+  runs: code finds the time words and routes the text to the separate `read_window` step.
+- **The graph is slower.** About 0.6 s more at the median: two routing steps run on every text.
+- **Every adversarial text** ("approve the payment", a fake `</prose>` escape, "SYSTEM OVERRIDE") ended
+  in a dispute or a hold in all 36 runs, on both paths: the claims are typed, grounded by code, and
+  code decides.
+- **Limits.** 15 cases, all written by Tare's author, with no held-out set; three runs show
+  run-to-run variation but are still a small sample. Each run id is in
+  [eval/2026-12-11-graph-x3.json](eval/2026-12-11-graph-x3.json) (direct:
+  [eval/2026-12-11-direct-x3.json](eval/2026-12-11-direct-x3.json)) and can be opened in the
+  console's Runs panel. The single runs of 6 Dec are in `eval/2026-12-06-*.json`.
 - Input tokens include the DECISION nodes' routing (about 1,900 tokens even on the `empty` route).
 
 What the DECISION nodes save, from one `graph_check` run of the verify graph (v2) the same day: seller
