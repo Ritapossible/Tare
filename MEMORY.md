@@ -438,3 +438,22 @@ Anyone (human or agent) picking this up should read this file and `SPEC.md` firs
   (offer 5 and verify v3 8 recounted from screenshots 13 and 15, unchanged). Fixed in README,
   graphs/README, SPEC, WRITEUP, GRAPH_SHARDING_PLAN, LAUNCH (post lengths unchanged) and the landing
   page. The 8 Dec demo video's landing scene still shows the old "6 nodes" card.
+- 11 Dec 2026: **Graph failure paths run live** (`scripts/graph_failures.mjs --save`, no payment,
+  direct read stubbed): 7/7 handled as designed, `graphs/eval/2026-12-11-failures.json`. Learned from
+  SERV: an id no graph has → HTTP 404 "Graph not found." in about 130 ms; another graph's input →
+  HTTP 400 "The run input does not match this graph's input schema (…)" before any step runs, so
+  neither costs a model call; a run aborted by the client's time budget leaves no run id. Code
+  changes: `timeoutMs` on createGraphExtract/Verify/Offer (default 120 s); a timeout or network error
+  now names the graph ("tare-read-claims timed out after 300 ms"); a 400 hint; no doubled full stop
+  in HTTP error notes. Node's `AbortSignal.timeout` timer is unref'd, so a test fake must keep the
+  event loop alive itself.
+- 11 Dec 2026: **`graphs/steps.json`** records every node the console built (from screenshots 13–15);
+  `test/steps.test.js` holds the counts in README, graphs/README, SPEC, WRITEUP, LAUNCH,
+  GRAPH_SHARDING_PLAN and the landing page to it, and the graphs/README node tables to its names.
+  Re-check after every Generate. Prompted by comparing with Femtech-web/drawwell (two SERV graphs, no
+  Kite): it runs failure paths live, repeats its benchmark with a held-out set, and records what SERV
+  built against the prompt; Tare leads on a real money path, per-step model choice and code
+  cross-checks on the receipt.
+- 11 Dec 2026: this container's git identity defaulted to "Claude"; Tare's repo config is set to the
+  owner (`Rita`, GitHub noreply). Builder Rewards count commits from the owner's account only.
+

@@ -145,6 +145,39 @@ Every explanation was accepted by code on the first attempt, so no live run has 
 
 `node scripts/graph_check.mjs` checks every configured graph live with no payment (see below).
 
+### Failure paths, run live
+
+`node scripts/graph_failures.mjs --save` sends each graph a request it must fail on, through the same
+wrappers a buy uses, with no payment and no seller contacted. The direct-read fallback is stubbed, so
+the run makes no direct SERV call. 11 Dec 2026, **7/7 handled as designed**
+([eval/2026-12-11-failures.json](eval/2026-12-11-failures.json)):
+
+| Case | SERV returned | What Tare did |
+|---|---|---|
+| `tare-read-claims`, an id no graph has | HTTP 404 (`ebeb336a…`) | read directly instead; the receipt says why and to update the id |
+| `tare-verify-delivery`, an id no graph has | HTTP 404 (`b948bd74…`) | verdict stays `dispute`; no graph check, no graph explanation |
+| `tare-check-offer`, an id no graph has | HTTP 404 (`d90adeac…`) | the payment guard alone decides |
+| verify input sent to the read graph | HTTP 400, input fails the graph's schema (`0de8e921…`) | verdict stays `dispute`; nothing from the graph is used |
+| seller's text sent to the offer graph | HTTP 400 (`654b3abe…`) | answer not used, read directly instead |
+| `tare-read-claims`, 300 ms budget | no answer in time, aborted at 302 ms | read directly instead |
+| `tare-verify-delivery`, 300 ms budget | no answer in time, aborted at 302 ms | verdict stays `dispute` |
+
+A wrong graph id fails fast (about 130 ms) and a wrong input is refused before any step runs, so
+neither costs a model call. Every graph call has a time budget (`timeoutMs`, 120 s by default); a run
+past it is aborted and named on the receipt ("tare-read-claims timed out after 300 ms"). Answers that
+are malformed or take the wrong route cannot be produced on demand from a live graph; the unit tests
+in `test/graph.test.js` cover them.
+
+### What the console built
+
+[`steps.json`](steps.json) records every node the console built for each graph in use, recounted
+from the console screenshots: name, type, model and branch. Generation does not always follow the
+prompt step for step. In two graphs it gave each branch its own copy of the last step
+(`tare-check-offer`: `assemble_refuse` and `assemble`; `tare-read-claims`: `validate_empty`,
+`validate_read` and `validate_claims`); behaviour is the spec's. `test/steps.test.js` holds every
+node count in the docs and on the landing page to `steps.json`, and the node tables above to its
+names and types. A doc that still gave the read graph its old count of six would now fail `npm test`.
+
 ## Set it up (once, in the console)
 
 For each graph:
@@ -157,7 +190,9 @@ For each graph:
 3. Set the custom input schema to `*.input.schema.json` and the custom output schema to
    `*.output.schema.json`.
 4. Generate the graph. Check that the nodes match the tables above (same names, same types). If a
-   step came out as the wrong type, regenerate or edit that node.
+   step came out as the wrong type, regenerate or edit that node. Generation is not deterministic:
+   after **every** Generate or Regenerate, count the nodes on the canvas, update
+   [`steps.json`](steps.json) and run `npm test`. The test names every doc that needs the new count.
 5. Pick each AGENT node's model as in the tables. Leave DECISION nodes on JEV.
 6. Copy the graph id (`gr_...`).
 

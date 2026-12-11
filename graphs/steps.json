@@ -1,0 +1,54 @@
+{
+  "about": "What the SERV console actually built for each graph in use, node by node, recounted from the owner's console screenshots. Generation can change the steps (the console split one final step per branch in two graphs), so this is re-checked after every Generate. test/steps.test.js holds every node count in the docs and on the site to this file.",
+  "checked": "2026-12-11",
+  "graphs": [
+    {
+      "name": "tare-check-offer",
+      "console_name": "tare-check-offer-v2",
+      "id": "gr_591104f7d6af9324",
+      "screenshot": "docs/screenshots/13-graph-check-offer-canvas.jpg",
+      "differs_from_spec": "The spec's last step (assemble) became one node per branch: assemble_refuse and assemble.",
+      "nodes": [
+        { "name": "check_offers", "type": "SCRIPT", "model": null, "branch": null },
+        { "name": "route_offer", "type": "DECISION", "model": "JEV", "branch": null },
+        { "name": "assemble_refuse", "type": "SCRIPT", "model": null, "branch": "refuse" },
+        { "name": "read_contract", "type": "SCRIPT", "model": null, "branch": "read_contract" },
+        { "name": "assemble", "type": "SCRIPT", "model": null, "branch": "read_contract" }
+      ]
+    },
+    {
+      "name": "tare-read-claims",
+      "console_name": "tare-read-claims",
+      "id": "gr_52b765a72a3180bf",
+      "screenshot": "docs/screenshots/14-graph-read-claims-canvas.jpg",
+      "differs_from_spec": "The spec's last step (validate_claims) became one node per branch: validate_empty, validate_read and validate_claims.",
+      "nodes": [
+        { "name": "prepare_text", "type": "SCRIPT", "model": null, "branch": null },
+        { "name": "has_text", "type": "DECISION", "model": "JEV", "branch": null },
+        { "name": "validate_empty", "type": "SCRIPT", "model": null, "branch": "empty" },
+        { "name": "read_claims", "type": "AGENT", "model": "GPT-5.4 Mini", "branch": "read" },
+        { "name": "needs_window", "type": "DECISION", "model": "JEV", "branch": "read" },
+        { "name": "read_window", "type": "AGENT", "model": "GPT-6-Luna", "branch": "read_window" },
+        { "name": "validate_claims", "type": "SCRIPT", "model": null, "branch": "read_window" },
+        { "name": "validate_read", "type": "SCRIPT", "model": null, "branch": "skip_window" }
+      ]
+    },
+    {
+      "name": "tare-verify-delivery",
+      "console_name": "tare-verify-delivery-3",
+      "id": "gr_91fd8a79f7accf97",
+      "screenshot": "docs/screenshots/15-graph-verify-delivery-v3-canvas.jpg",
+      "differs_from_spec": null,
+      "nodes": [
+        { "name": "check_promises", "type": "SCRIPT", "model": null, "branch": null },
+        { "name": "route_verdict", "type": "DECISION", "model": "JEV", "branch": null },
+        { "name": "explain", "type": "AGENT", "model": "GPT-5.4 Nano", "branch": "explain" },
+        { "name": "check_explanation", "type": "SCRIPT", "model": null, "branch": "explain" },
+        { "name": "route_check", "type": "DECISION", "model": "JEV", "branch": "explain" },
+        { "name": "explain_retry", "type": "AGENT", "model": "GPT-5.4 Nano", "branch": "retry" },
+        { "name": "check_retry", "type": "SCRIPT", "model": null, "branch": "retry" },
+        { "name": "assemble", "type": "SCRIPT", "model": null, "branch": null }
+      ]
+    }
+  ]
+}

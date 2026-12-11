@@ -173,6 +173,24 @@ Afternoon:
 - [x] Full audit and fixes (6 Dec): Passport guard hardening, input limits, CSP, buy lock, records evidence
 - [x] Owner rebuilt `tare-check-offer` with the native-USDC rule: `gr_591104f7d6af9324`, graph_check all PASS (7 Dec)
 - [ ] Owner: one Passport buy with verify v3 (`TARE_KPASS_NETWORK=mainnet`, new session)
-- [ ] Graph Sharding demo video
+- [x] Graph Sharding demo video (8 Dec; white-frame version the same day). Its landing scene still shows the old 6-node read card
 - [ ] X post and the form
+
+## Kite × SERV Builder Rewards (Dec 2026 – Feb 2027)
+
+Each month: at least one meaningful feature, fix or test merged into `main`, authored by the owner's
+account; an X post every 2 weeks (stack, a SERV Graph screenshot, @openservai and @GoKiteAI); the
+claim form at month end. From the Duet and Drawwell comparison (11 Dec):
+
+- [x] Read graph documented as 8 nodes (21 in all), as the console built it (11 Dec)
+- [x] Failure paths run live: missing id, wrong graph's input, time budget; 7/7 (`scripts/graph_failures.mjs`, 11 Dec)
+- [x] Time budget on every graph call (`timeoutMs`), named on the receipt when it runs out (11 Dec)
+- [x] `graphs/steps.json` + `test/steps.test.js`: docs and site counts held to what the console built (11 Dec)
+- [ ] Extraction eval: three runs per path, plus texts Tare's author did not write (held out)
+- [ ] `JUDGES.md`: each claim, how to check it, what to expect, the evidence
+- [ ] A live run that takes the `explain+retry` branch
+- [ ] Sample inputs for each graph in `graphs/samples/`
+- [ ] Cost per run (console figures, since the API reports tokens only)
+- [ ] Re-render the video's landing scene with the 8-node card
+- [ ] 🧑 X progress post every 2 weeks; December claim form at month end
 
