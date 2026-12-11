@@ -7,6 +7,20 @@ Rules (openserv.ai/hackathon-2-expansion-round, read 8 Dec 2026): eligible = Hac
 
 Never attach the console's graph list: it still shows the retired graphs.
 
+**Single post (use this instead of the thread, 11 Dec).** Attach the video `video/graphs/tare-graph-sharding.mp4` (it shows the console canvases, so it meets the "show the console and your graph submission" rule; X allows a video or images, not both).
+
+> Tare now runs on @openservai Graph Sharding.
+>
+> An agent pays for data over x402. Tare checks what it actually got.
+>
+> 3 graphs, 21 nodes. Code decides; a model only reads the seller's words.
+>
+> 4 real buys on Base via @GoKiteAI Passport, all verified.
+>
+> https://tare-agent.vercel.app
+
+The thread below is kept for reference.
+
 Six posts, each under 280 characters (links count as 23). Post 1 first, then reply to it with 2-6.
 
 **Post 1.** Attach: the video `video/graphs/tare-graph-sharding.mp4` (2:11, voice-over and burned-in subtitles).
