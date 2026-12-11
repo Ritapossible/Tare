@@ -8,10 +8,10 @@ only where text has to be read or written; and a DECISION node only routes, on a
 | # | Graph | Env var | When it runs | Nodes (SCRIPT / DECISION / AGENT) |
 |---|---|---|---|---|
 | 1 | `tare-check-offer` (`gr_591104f7d6af9324`) | `TARE_GRAPH_OFFER` | once per buy, **before payment**, on the Kite Passport rail | 5 (4 / 1 / 0) |
-| 2 | `tare-read-claims` (`gr_52b765a72a3180bf`) | `TARE_GRAPH_READ` | twice per buy: the 402 advertisement (before payment), the delivery note (after) | 6 (2 / 2 / 2) |
+| 2 | `tare-read-claims` (`gr_52b765a72a3180bf`) | `TARE_GRAPH_READ` | twice per buy: the 402 advertisement (before payment), the delivery note (after) | 8 (4 / 2 / 2) |
 | 3 | `tare-verify-delivery` v3 (`gr_91fd8a79f7accf97`) | `TARE_GRAPH_VERIFY` (version 3 is the default) | once per buy, after payment | 8 (4 / 2 / 2) |
 
-19 nodes in all: 10 SCRIPT, 5 DECISION, 4 AGENT. Version 2 of the verify graph
+21 nodes in all: 12 SCRIPT, 5 DECISION, 4 AGENT. Version 2 of the verify graph
 (`gr_1ccd8c966328cdd5`, 5 nodes, note and advertisement only) verified the first mainnet buy; Tare's
 code still supports it with `TARE_GRAPH_VERIFY_VERSION=2`; version 3 is the default.
 
@@ -65,7 +65,13 @@ answer is compared with it and written on the receipt (`offer_check.agrees`).
 | `read_claims` | AGENT | GPT-5.4 Mini, reasoning low | reading prose into 4 typed claims needs a model; Mini is what Tare's eval was measured on |
 | `needs_window` | DECISION | JEV | route on `has_time_words` (computed by code): no time words, no second model call |
 | `read_window` | AGENT | GPT-6-Luna | one integer (`max_age_hours`): the cheapest model is enough |
-| `validate_claims` | SCRIPT | none ($0) | the parse rule and grounding: code drops any claim the text does not state |
+| `validate_claims` | SCRIPT | none ($0) | the parse rule and grounding: code drops any claim the text does not state (after `read_window`) |
+| `validate_read` | SCRIPT | none ($0) | the same check on the `skip_window` branch, with `max_age_hours` fixed to null |
+| `validate_empty` | SCRIPT | none ($0) | the same check on the `empty` branch: every claim null, no model called |
+
+The spec has one final `validate_claims` step; the console gave each branch its own copy
+(`validate_empty`, `validate_read`, `validate_claims`), as it split the offer graph's `assemble`. Same behaviour,
+8 nodes, as the [console canvas](../docs/screenshots/14-graph-read-claims-canvas.jpg) shows.
 
 **Graph 3, `tare-verify-delivery` v3** (input: every promise with its source, and the numbers code
 measured; never the rows, never the seller's text)

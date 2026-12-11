@@ -27,10 +27,10 @@ to be read or written. Tare's own code still makes every decision; the graphs re
 | Graph | When | Nodes (SCRIPT / DECISION / AGENT) | What it does |
 |---|---|---|---|
 | `tare-check-offer` (`gr_591104f7d6af9324`) | before payment | 5 (4 / 1 / 0) | checks the 402 offer against the caps (every option native USDC, one on Base, ≤ $0.02) and reads the seller's own contract (its schema vs its published example, the order vs the query). No model: every question has one answer |
-| `tare-read-claims` (`gr_52b765a72a3180bf`) | before and after payment | 6 (2 / 2 / 2) | reads the seller's own words into typed claims; a second model step runs only when code finds time words |
+| `tare-read-claims` (`gr_52b765a72a3180bf`) | before and after payment | 8 (4 / 2 / 2) | reads the seller's own words into typed claims; a second model step runs only when code finds time words |
 | `tare-verify-delivery` v3 (`gr_91fd8a79f7accf97`) | after payment | 8 (4 / 2 / 2) | checks every promise (delivery note, 402 advertisement, the seller's API schema, the buyer's order) against numbers code measured; only a failed delivery reaches a model, whose explanation code checks, with one retry |
 
-19 nodes: 10 SCRIPT, 5 DECISION, 4 AGENT. The rows never go to a graph, and no graph decides:
+21 nodes: 12 SCRIPT, 5 DECISION, 4 AGENT. The rows never go to a graph, and no graph decides:
 
 - the payment guard decides whether to pay, and `check()` decides the verdict and the hold;
 - the offer and verify graphs run the same rules independently, and their answers are compared and
@@ -55,7 +55,7 @@ Graph specs, node tables, setup steps and results: [graphs/README.md](graphs/REA
 The three graphs Tare uses, as built in console.openserv.ai (node names and types in
 [graphs/README.md](graphs/README.md)):
 
-| `tare-check-offer` · `gr_591104f7d6af9324` (5 nodes, no model) | `tare-read-claims` · `gr_52b765a72a3180bf` (6 nodes) | `tare-verify-delivery` v3 · `gr_91fd8a79f7accf97` (8 nodes) |
+| `tare-check-offer` · `gr_591104f7d6af9324` (5 nodes, no model) | `tare-read-claims` · `gr_52b765a72a3180bf` (8 nodes) | `tare-verify-delivery` v3 · `gr_91fd8a79f7accf97` (8 nodes) |
 |---|---|---|
 | ![tare-check-offer graph](docs/screenshots/13-graph-check-offer-canvas.jpg) | ![tare-read-claims graph](docs/screenshots/14-graph-read-claims-canvas.jpg) | ![tare-verify-delivery v3 graph](docs/screenshots/15-graph-verify-delivery-v3-canvas.jpg) |
 

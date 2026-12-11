@@ -123,7 +123,7 @@ and measurements are in `graphs/`.
 | Graph | Env var | Runs | Nodes (SCRIPT / DECISION / AGENT) |
 |---|---|---|---|
 | `tare-check-offer` | `TARE_GRAPH_OFFER` | before payment, Passport rail only | 5 (4 / 1 / 0) |
-| `tare-read-claims` | `TARE_GRAPH_READ` | on the 402 advertisement and the delivery note | 6 (2 / 2 / 2) |
+| `tare-read-claims` | `TARE_GRAPH_READ` | on the 402 advertisement and the delivery note | 8 (4 / 2 / 2) |
 | `tare-verify-delivery` v3 | `TARE_GRAPH_VERIFY`, `TARE_GRAPH_VERIFY_VERSION=3` | after payment | 8 (4 / 2 / 2) |
 
 Rules:

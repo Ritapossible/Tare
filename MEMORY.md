@@ -430,3 +430,11 @@ Anyone (human or agent) picking this up should read this file and `SPEC.md` firs
     ecosystem" merged 7 Dec 2026 (upstream commit `c1a26f3`, file
     `migrations/2026-11-30T085259_kiteai_tare`). Work counts from that merge.
   - Owner-only: X posts every 2 weeks and the monthly claim form.
+- 11 Dec 2026: **Node count corrected for `tare-read-claims`: 8 nodes (4 SCRIPT / 2 DECISION / 2 AGENT), not
+  6**, found by an outside review (Duet) and confirmed on the owner's console canvas
+  (`docs/screenshots/14-graph-read-claims-canvas.jpg`). The console gave each branch its own final check:
+  `validate_empty` (empty), `validate_read` (skip_window), `validate_claims` (after read_window), as it
+  split the offer graph's `assemble`. All three graphs: **21 nodes, 12 SCRIPT, 5 DECISION, 4 AGENT**
+  (offer 5 and verify v3 8 recounted from screenshots 13 and 15, unchanged). Fixed in README,
+  graphs/README, SPEC, WRITEUP, GRAPH_SHARDING_PLAN, LAUNCH (post lengths unchanged) and the landing
+  page. The 8 Dec demo video's landing scene still shows the old "6 nodes" card.

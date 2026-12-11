@@ -15,7 +15,7 @@ Six posts, each under 280 characters (links count as 23). Post 1 first, then rep
 >
 > An agent pays for data over x402. Tare checks what it actually got.
 >
-> 3 graphs, 19 nodes: code where the answer is fixed, a decision to route, a model only where language must be read.
+> 3 graphs, 21 nodes: code where the answer is fixed, a decision to route, a model only where language must be read.
 >
 > Graphs read and cross-check. Code decides. 🧵
 
@@ -29,7 +29,7 @@ Six posts, each under 280 characters (links count as 23). Post 1 first, then rep
 
 **Post 3.** Attach: `docs/screenshots/14-graph-read-claims-canvas.jpg` and `docs/screenshots/11-graph-read-claims-node.jpg`.
 
-> 2/ tare-read-claims: 6 nodes.
+> 2/ tare-read-claims: 8 nodes.
 >
 > GPT-5.4 Mini reads the seller's own words into typed claims. The text is treated as untrusted and cleaned in code first.
 >

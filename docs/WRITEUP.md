@@ -106,10 +106,10 @@ SCRIPT right after it, and again by Tare's own code.
 | Graph | When | Nodes (SCRIPT / DECISION / AGENT) | What it does |
 |---|---|---|---|
 | `tare-check-offer` (`gr_591104f7d6af9324`) | before payment | 5 (4 / 1 / 0) | checks every payment option against the caps, then reads the seller's own contract: does its published example carry the fields its schema requires, does the order match the query. No model. |
-| `tare-read-claims` (`gr_52b765a72a3180bf`) | on the 402 advertisement and the delivery note | 6 (2 / 2 / 2) | empty text skips both models; GPT-5.4 Mini reads the four claims; a cheaper model (GPT-6-Luna) reads a time window only when code found time words; code drops ungrounded claims |
+| `tare-read-claims` (`gr_52b765a72a3180bf`) | on the 402 advertisement and the delivery note | 8 (4 / 2 / 2) | empty text skips both models; GPT-5.4 Mini reads the four claims; a cheaper model (GPT-6-Luna) reads a time window only when code found time words; code drops ungrounded claims |
 | `tare-verify-delivery` v3 (`gr_91fd8a79f7accf97`) | after payment | 8 (4 / 2 / 2) | checks every promise by its source on numbers only; a clean delivery never reaches a model; for a dispute, GPT-5.4 Nano writes 60 words, code checks every number, one retry with code's reason if rejected |
 
-19 nodes: 10 SCRIPT, 5 DECISION, 4 AGENT. **No graph decides.** Tare's payment guard decides whether to
+21 nodes: 12 SCRIPT, 5 DECISION, 4 AGENT. **No graph decides.** Tare's payment guard decides whether to
 pay, and `check()` decides the verdict and the hold; the offer and verify graphs run the same rules
 independently and their answers are compared on the receipt (`offer_check.agrees`,
 `graph_check.agrees`). The rows never go to a graph. Every run's id, branch, time and tokens are on
