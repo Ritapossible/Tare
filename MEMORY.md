@@ -464,3 +464,14 @@ Anyone (human or agent) picking this up should read this file and `SPEC.md` firs
   (`9f491d51…`, max_age_hours 48 from "last 48 hours") and `empty` branch (`209f55e0…`, 400 ms).
   Every branch has now run live except verify's `explain+retry`, which needs the first explanation to
   be rejected (unit-tested). No graph needs rebuilding.
+- 11 Dec 2026: **Extraction eval, every case three times** (`serv_eval.mjs --runs=N`, new; saves
+  `graphs/eval/<date>-<mode>-x3.json` with per-run summaries and which runs missed which case). Graph
+  `gr_52b765a72a3180bf`: accuracy 9/9 · 9/9 · 9/9, safety 6/6 ×3, median 2,501 ms (45 calls), 277,104
+  tokens in / 11,924 out. Direct call: 8/9 · 9/9 · 8/9 (missed "fresh: this week" in runs 1 and 3; got it
+  in run 2 only on its retry), safety 6/6 ×3, median 1,875 ms. So the graph's lead on the time window
+  repeats, and the graph is about 0.6 s slower at the median. Still 15 author-written cases, no
+  held-out set. Every doc and the site now cite the three-run figures; X post 6 recounted (236 chars).
+- 11 Dec 2026: **`JUDGES.md`** added (linked from the README): three-minute path, 16 claims each with
+  how to check / expected / evidence (every quoted test name checked to exist), and what it does not
+  show. README test counts corrected (294).
+

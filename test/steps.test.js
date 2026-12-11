@@ -46,7 +46,7 @@ test("every total in the docs matches: nodes, SCRIPT, DECISION, AGENT", () => {
   }
   assert.match(read("docs/LAUNCH.md"), new RegExp(`3 graphs, ${total.all} nodes`));
   assert.match(read("docs/GRAPH_SHARDING_PLAN.md"), new RegExp(`\\), ${total.all} nodes\\.`));
-  for (const f of ["README.md", "graphs/README.md", "SPEC.md", "docs/WRITEUP.md", "docs/LAUNCH.md", "docs/GRAPH_SHARDING_PLAN.md", "web/index.html"]) {
+  for (const f of ["README.md", "JUDGES.md", "graphs/README.md", "SPEC.md", "docs/WRITEUP.md", "docs/LAUNCH.md", "docs/GRAPH_SHARDING_PLAN.md", "web/index.html"]) {
     for (const m of read(f).matchAll(/(\d+) (?:graph )?nodes\b/g)) {
       const n = Number(m[1]);
       const known = n === total.all || steps.graphs.some((g) => g.nodes.length === n) || n === 5; // 5: retired verify v2

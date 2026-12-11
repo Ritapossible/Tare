@@ -186,8 +186,9 @@ claim form at month end. From the Duet and Drawwell comparison (11 Dec):
 - [x] Failure paths run live: missing id, wrong graph's input, time budget; 7/7 (`scripts/graph_failures.mjs`, 11 Dec)
 - [x] Time budget on every graph call (`timeoutMs`), named on the receipt when it runs out (11 Dec)
 - [x] `graphs/steps.json` + `test/steps.test.js`: docs and site counts held to what the console built (11 Dec)
-- [ ] Extraction eval: three runs per path, plus texts Tare's author did not write (held out)
-- [ ] `JUDGES.md`: each claim, how to check it, what to expect, the evidence
+- [x] Extraction eval three times per path (`serv_eval --runs=3`): graph 9/9 ×3, direct 8/9 · 9/9 · 8/9; safety 6/6 ×3 both (11 Dec)
+- [ ] Held-out eval texts written by someone other than Tare's author
+- [x] `JUDGES.md`: a three-minute path, 16 claims with how to check, expected result and evidence, and limits (11 Dec)
 - [ ] A live run that takes the `explain+retry` branch
 - [ ] Sample inputs for each graph in `graphs/samples/`
 - [ ] Cost per run (console figures, since the API reports tokens only)
