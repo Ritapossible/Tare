@@ -12,7 +12,9 @@
     "test": "node --test",
     "app": "node scripts/serve.mjs",
     "publish:site": "node scripts/publish.mjs",
-    "serv:check": "node scripts/serv_check.mjs"
+    "serv:check": "node scripts/serv_check.mjs",
+    "graph:check": "node scripts/graph_check.mjs",
+    "graph:failures": "node scripts/graph_failures.mjs"
   },
   "dependencies": {
     "@noble/curves": "1.9.1",

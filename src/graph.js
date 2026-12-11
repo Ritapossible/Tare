@@ -180,6 +180,7 @@ function outputText(data) {
 }
 
 const HINT = {
+  400: " The input does not match this graph's input schema; check that the id belongs to this graph.",
   401: " Check SERV_API_KEY.",
   402: " The SERV account is out of credits.",
   404: " The graph id is wrong or the graph was regenerated; update the id.",
@@ -198,25 +199,37 @@ export function usageOf(data) {
 
 // One graph run. Returns { output, graph, graph_id, run_id, ms, tokens }. Throws on any failure (the error
 // carries run_id when SERV gave one).
+// timeoutMs: the whole run's budget (default 120 s); a run past it is aborted and counts as failed.
 export async function runGraph(graphId, input, { apiKey, fetchImpl = globalThis.fetch, baseUrl = GRAPH_BASE_URL, timeoutMs = 120_000, graph = graphId } = {}) {
   if (!GRAPH_ID.test(String(graphId ?? ""))) throw new Error(`not a graph id: ${graphId || "(empty)"}`);
   if (!apiKey) throw new Error("SERV_API_KEY is not set");
   const started = Date.now();
-  const res = await fetchImpl(`${baseUrl}/responses`, {
-    method: "POST",
-    signal: AbortSignal.timeout(timeoutMs),
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ model: graphId, instructions: JSON.stringify(input) }),
-  });
+  const aborted = (err) => (err?.name === "TimeoutError" || err?.name === "AbortError" ? `timed out after ${timeoutMs} ms` : `request failed: ${err?.message ?? err}`);
+  let res;
+  try {
+    res = await fetchImpl(`${baseUrl}/responses`, {
+      method: "POST",
+      signal: AbortSignal.timeout(timeoutMs),
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ model: graphId, instructions: JSON.stringify(input) }),
+    });
+  } catch (err) {
+    throw new Error(`${graph} ${aborted(err)}`);
+  }
   const run_id = res.headers?.get?.("x-openserv-request-id") ?? null;
-  const text = await res.text();
   const fail = (msg) => Object.assign(new Error(`${graph} ${msg}${run_id ? ` (run ${run_id})` : ""}`), { run_id });
+  let text;
+  try {
+    text = await res.text();
+  } catch (err) {
+    throw fail(aborted(err));
+  }
   if (!res.ok) {
     let detail = text.slice(0, 200);
     try {
       detail = JSON.parse(text)?.error?.message ?? detail;
     } catch {}
-    throw fail(`failed (HTTP ${res.status}): ${detail}.${HINT[res.status] ?? ""}`);
+    throw fail(`failed (HTTP ${res.status}): ${String(detail).replace(/[.\s]+$/, "")}.${HINT[res.status] ?? ""}`);
   }
   let data;
   try {
@@ -240,12 +253,12 @@ const runRecord = (r, extra = {}) => ({ graph: r.graph, graph_id: r.graph_id, ru
 // ---------- graph 1: read the seller's text ----------
 // Same contract as serv.extractClaims: → { claims, attempts, notes, graph_run }. Falls back to
 // `fallback(prose)` (the direct SERV read) when the graph fails; then graph_run carries the error.
-export function createGraphExtract({ graphId, apiKey, fetchImpl, fallback, source = "delivery_note" }) {
+export function createGraphExtract({ graphId, apiKey, fetchImpl, fallback, source = "delivery_note", timeoutMs }) {
   return async (prose, opts = {}) => {
     const src = opts.source ?? source;
     let run;
     try {
-      run = await runGraph(graphId, { prose: buildUserMessage(String(prose)), source: src }, { apiKey, fetchImpl, graph: GRAPH_NAMES.read });
+      run = await runGraph(graphId, { prose: buildUserMessage(String(prose)), source: src }, { apiKey, fetchImpl, timeoutMs, graph: GRAPH_NAMES.read });
     } catch (err) {
       const out = await fallback(prose, err);
       const note = `graph ${GRAPH_NAMES.read} unavailable, read directly by SERV: ${err?.message ?? err}`;
@@ -332,11 +345,11 @@ export function graphScope(r, { version = 3 } = {}) {
 }
 
 // → { graph_run, graph_check, explanation|null, notes }. Never throws, never changes the verdict.
-export function createGraphVerify({ graphId, apiKey, fetchImpl, version = 3 }) {
+export function createGraphVerify({ graphId, apiKey, fetchImpl, version = 3, timeoutMs }) {
   return async (r) => {
     let run;
     try {
-      run = await runGraph(graphId, verifyInput(r, { version }), { apiKey, fetchImpl, graph: GRAPH_NAMES.verify });
+      run = await runGraph(graphId, verifyInput(r, { version }), { apiKey, fetchImpl, timeoutMs, graph: GRAPH_NAMES.verify });
     } catch (err) {
       return { graph_run: { graph: GRAPH_NAMES.verify, graph_id: graphId, run_id: err?.run_id ?? null, error: String(err?.message ?? err) }, graph_check: null, explanation: null, notes: [`graph ${GRAPH_NAMES.verify} not run: ${err?.message ?? err}`] };
     }
@@ -391,13 +404,13 @@ export function offerInput({ url, challenge, caps, spent = 0n, schemaFields = nu
 // own: Tare's payment guard on the same challenge → { units } or { reason }. The graph never decides;
 // its answer is compared with own and written on the receipt.
 // → ({ url, challenge, schemaFields, exampleFields, orderCount }) → { graph_run, offer_check, notes }. Never throws.
-export function createGraphOffer({ graphId, apiKey, fetchImpl, caps, spent = () => 0n, own }) {
+export function createGraphOffer({ graphId, apiKey, fetchImpl, caps, spent = () => 0n, own, timeoutMs }) {
   return async ({ url, challenge, schemaFields = null, exampleFields = null, orderCount = null }) => {
     const spentNow = spent();
     const input = offerInput({ url, challenge, caps, spent: spentNow, schemaFields, exampleFields, orderCount });
     let run;
     try {
-      run = await runGraph(graphId, input, { apiKey, fetchImpl, graph: GRAPH_NAMES.offer });
+      run = await runGraph(graphId, input, { apiKey, fetchImpl, timeoutMs, graph: GRAPH_NAMES.offer });
     } catch (err) {
       return { graph_run: { graph: GRAPH_NAMES.offer, graph_id: graphId, run_id: err?.run_id ?? null, error: String(err?.message ?? err) }, offer_check: null, notes: [`graph ${GRAPH_NAMES.offer} not run: ${err?.message ?? err}`] };
     }

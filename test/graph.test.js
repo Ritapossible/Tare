@@ -400,3 +400,42 @@ test("offer graph spec agrees with the Passport guard on every case, including n
     assert.equal(o.offer_check.agrees, true, JSON.stringify(accepts));
   }
 });
+
+test("a graph run past its time budget is aborted and named; the read falls back and the verify verdict stands", async () => {
+  // A fetch that never answers until its signal aborts it. The interval keeps the event loop alive
+  // as an open socket would (AbortSignal.timeout's own timer does not).
+  const hang = async (_url, init) =>
+    new Promise((_, reject) => {
+      const alive = setInterval(() => {}, 1000);
+      init.signal.addEventListener("abort", () => (clearInterval(alive), reject(init.signal.reason)), { once: true });
+    });
+  await assert.rejects(runGraph(READ_ID, {}, { apiKey: "k", fetchImpl: hang, timeoutMs: 30, graph: "tare-read-claims" }), /^Error: tare-read-claims timed out after 30 ms$/);
+
+  let fellBack = null;
+  const read = createGraphExtract({ graphId: READ_ID, apiKey: "k", fetchImpl: hang, timeoutMs: 30, fallback: async (_p, err) => ((fellBack = err.message), { claims: null, attempts: [], notes: [] }) });
+  const out = await read("Delivered 200 records.");
+  assert.equal(fellBack, "tare-read-claims timed out after 30 ms");
+  assert.match(out.graph_run.error, /timed out after 30 ms/);
+
+  const verify = createGraphVerify({ graphId: VERIFY_ID, apiKey: "k", fetchImpl: hang, timeoutMs: 30 });
+  const receipt = { origin: "https://seller.example", status: "dispute", failed: ["count"], claims: { claimed_count: 2, unique: null, fields: null, no_nulls: null, max_age_hours: null }, details: { rows: 1, unique_ids: 1, duplicate_ids: 0, rows_missing_field: {}, empty_values: {}, rows_outside_window: null } };
+  const g = await verify(receipt);
+  assert.equal(g.graph_check, null);
+  assert.equal(g.explanation, null);
+  assert.match(g.notes[0], /not run: tare-verify-delivery timed out after 30 ms/);
+  assert.equal(receipt.status, "dispute"); // never changed by a failed graph
+});
+
+test("a network error before any answer names the graph", async () => {
+  const down = async () => {
+    throw new TypeError("fetch failed");
+  };
+  await assert.rejects(runGraph(READ_ID, {}, { apiKey: "k", fetchImpl: down, graph: "tare-read-claims" }), /^Error: tare-read-claims request failed: fetch failed$/);
+});
+
+test("an HTTP error reads cleanly on the receipt: one full stop, and a hint for the wrong graph's input", async () => {
+  const missing = fakeGraphs({ status: 404 });
+  await assert.rejects(runGraph(READ_ID, {}, { apiKey: "k", fetchImpl: missing.fetchImpl }), (e) => !/\.\./.test(e.message) && /Graph not found\. The graph id is wrong/.test(e.message));
+  const wrong = fakeGraphs({ status: 400 });
+  await assert.rejects(runGraph(READ_ID, {}, { apiKey: "k", fetchImpl: wrong.fetchImpl }), /HTTP 400.*check that the id belongs to this graph/);
+});

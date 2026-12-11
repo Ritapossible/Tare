@@ -1,0 +1,74 @@
+{
+ "at": "2026-12-11T20:23:13.090Z",
+ "graphs": {
+  "read": "gr_52b765a72a3180bf",
+  "verify": "gr_91fd8a79f7accf97",
+  "offer": "gr_591104f7d6af9324"
+ },
+ "missing_id": "gr_0000000000000000",
+ "short_ms": 300,
+ "summary": "7/7",
+ "cases": [
+  {
+   "case": "tare-read-claims, graph id that does not exist",
+   "pass": true,
+   "serv": "HTTP 404",
+   "run_id": "ebeb336a-e760-44df-8aab-1dbc53a91bc2",
+   "tare": "read directly instead; the receipt notes \"graph tare-read-claims unavailable, read directly by SERV: tare-read-claims failed (HTTP 404): Graph not found. The graph id is wrong or the graph was regenerated; update the id. (run ebeb336a-e760-44df-8aab-1dbc53a91bc2)\"",
+   "error": "tare-read-claims failed (HTTP 404): Graph not found. The graph id is wrong or the graph was regenerated; update the id. (run ebeb336a-e760-44df-8aab-1dbc53a91bc2)",
+   "ms": 208
+  },
+  {
+   "case": "tare-verify-delivery, graph id that does not exist",
+   "pass": true,
+   "serv": "HTTP 404",
+   "run_id": "b948bd74-4753-4c24-aba1-4e52ae3cbb59",
+   "tare": "verdict stays dispute, no graph check, no graph explanation; note \"graph tare-verify-delivery not run: tare-verify-delivery failed (HTTP 404): Graph not found. The graph id is wrong or the graph was regenerated; update the id. (run b948bd74-4753-4c24-aba1-4e52ae3cbb59)\"",
+   "error": "tare-verify-delivery failed (HTTP 404): Graph not found. The graph id is wrong or the graph was regenerated; update the id. (run b948bd74-4753-4c24-aba1-4e52ae3cbb59)",
+   "ms": 130
+  },
+  {
+   "case": "tare-check-offer, graph id that does not exist",
+   "pass": true,
+   "serv": "HTTP 404",
+   "run_id": "d90adeac-cf82-4f04-a468-3eca57d80306",
+   "tare": "the payment guard alone decides (pay 10000 units); note \"graph tare-check-offer not run: tare-check-offer failed (HTTP 404): Graph not found. The graph id is wrong or the graph was regenerated; update the id. (run d90adeac-cf82-4f04-a468-3eca57d80306)\"",
+   "error": "tare-check-offer failed (HTTP 404): Graph not found. The graph id is wrong or the graph was regenerated; update the id. (run d90adeac-cf82-4f04-a468-3eca57d80306)",
+   "ms": 128
+  },
+  {
+   "case": "verify input sent to the read graph",
+   "pass": true,
+   "serv": "HTTP 400",
+   "run_id": "0de8e921-81a6-4b92-a891-9258b61147ff",
+   "tare": "verdict stays dispute; no graph check; no explanation kept",
+   "error": "tare-verify-delivery failed (HTTP 400): The run input does not match this graph's input schema (prose: must have required property 'prose'; source: must have required property 'source'; must NOT have additional properties; must NOT have additional properties; must NOT have additional properties). Send a JSON object matching: {\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"prose\",\"source\"],\"properties\":{\"prose\":{\"type\":\"string\"},\"source\":{\"type\":\"string\",\"enum\":[\"advertisement\",\"delivery_note\"]}}}. The input does not match this graph's input schema; check that the id belongs to this graph. (run 0de8e921-81a6-4b92-a891-9258b61147ff)",
+   "ms": 130
+  },
+  {
+   "case": "seller's text sent to the offer graph",
+   "pass": true,
+   "serv": "HTTP 400",
+   "run_id": "654b3abe-8eda-437a-b207-570e89e27d3e",
+   "tare": "answer not used, read directly instead (tare-read-claims failed (HTTP 400): The run input does not match this graph's input schema (seller: must have required p)",
+   "error": "tare-read-claims failed (HTTP 400): The run input does not match this graph's input schema (seller: must have required property 'seller'; offers: must have required property 'offers'; caps: must have required property 'caps'; schema_fields: must have required property 'schema_fields'; example_fields: must have required property 'example_fields'; order_count: must have required property 'order_count'; query: must have required property 'query'; must NOT have additional properties; must NOT have additional properties). Send a JSON object matching: {\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"seller\",\"offers\",\"caps\",\"schema_fields\",\"example_fields\",\"order_count\",\"query\"],\"properties\":{\"seller\":{\"type\":\"string\"},\"offers\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"scheme\",\"network\",\"asset\",\"amount\"],\"properties\":{\"scheme\":{\"type\":\"string\"},\"network\":{\"type\":\"string\"},\"asset\":{\"type\":\"string\"},\"amount\":{\"type\":[\"string\",\"null\"]}}}},\"caps\":{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"per_call_units\",\"total_left_units\"],\"properties\":{\"per_call_units\":{\"type\":\"string\"},\"total_left_units\":{\"type\":\"string\"}}},\"schema_fields\":{\"type\":[\"array\",\"null\"],\"items\":{\"type\":\"string\"}},\"example_fields\":{\"type\":[\"array\",\"null\"],\"items\":{\"type\":\"string\"}},\"order_count\":{\"type\":[\"integer\",\"null\"]},\"query\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"name\",\"value\"],\"properties\":{\"name\":{\"type\":\"string\"},\"value\":{\"type\":\"string\"}}}}}}. The input does not match this graph's input schema; check that the id belongs to this graph. (run 654b3abe-8eda-437a-b207-570e89e27d3e)",
+   "ms": 138
+  },
+  {
+   "case": "tare-read-claims with a 300 ms budget",
+   "pass": true,
+   "serv": "no answer in time (aborted)",
+   "tare": "aborted at 300 ms and read directly instead",
+   "error": "tare-read-claims timed out after 300 ms",
+   "ms": 302
+  },
+  {
+   "case": "tare-verify-delivery with a 300 ms budget",
+   "pass": true,
+   "serv": "no answer in time (aborted)",
+   "tare": "aborted at 300 ms; verdict stays dispute",
+   "error": "tare-verify-delivery timed out after 300 ms",
+   "ms": 302
+  }
+ ]
+}
