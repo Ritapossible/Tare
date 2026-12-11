@@ -7,7 +7,42 @@ Rules (openserv.ai/hackathon-2-expansion-round, read 8 Dec 2026): eligible = Hac
 
 Never attach the console's graph list: it still shows the retired graphs.
 
-**Single post (use this instead of the thread, 11 Dec).** Attach the video `video/graphs/tare-graph-sharding.mp4` (it shows the console canvases, so it meets the "show the console and your graph submission" rule; X allows a video or images, not both).
+**Long post (use this; X Premium long post, 11 Dec).** Attach the video `video/graphs/tare-graph-sharding.mp4`.
+
+> Tare now runs on @openservai Graph Sharding.
+>
+> AI agents can pay for data on their own over x402. Nobody checks what they actually got. Tare does: it reads what the seller promised, counts what arrived, and stops paying sellers who come up short.
+>
+> Every step of that purchase now runs as a SERV graph. 3 graphs, 21 nodes: code where the answer is fixed, a decision node to route, and a model only where language has to be read or written.
+>
+> The rule: graphs read and cross-check. Tare's code decides.
+>
+> 1/ tare-check-offer · 5 nodes · no model at all
+> Before any money moves, code checks every payment option in the seller's 402: native USDC, exact scheme, at most $0.02 a call, within the session budget. It also checks the seller's own contract: does its published example carry the fields its schema requires, does the order match the request. SERV ran 8 script tests on the node; all 8 passed. About 0.5 s a run.
+>
+> 2/ tare-read-claims · 8 nodes
+> GPT-5.4 Mini reads the seller's own words into typed claims: how many records, unique or not, which fields, no nulls. The text is treated as untrusted and cleaned in code first. A cheaper model, GPT-6-Luna, runs only when code finds time words ("last 24 hours"). Empty text skips the model. Code then drops any claim the text does not state.
+>
+> 3/ tare-verify-delivery · 8 nodes · numbers only
+> The delivered rows never leave Tare. Code checks every promise against what arrived: the seller's delivery note, its 402 ad, its API schema and the buyer's order. A clean delivery never reaches a model: about 0.5 s. A dispute gets a plain-English explanation from GPT-5.4 Nano; code checks every number in it, with one retry if it is rejected.
+>
+> Proof
+> • 4 real buys on Base via @GoKiteAI Passport, each in a session approved with a passkey. The last 3 ran all 3 graphs: offer checked, promise read, delivery verified. All clean, every graph run on the receipt.
+> • Live check of all 3 graphs, no payment: 9/9 agree with Tare's code.
+> • Read graph, three runs, no fallback: 9/9 on honest seller texts and 6/6 on prompt-injection attempts every time.
+> • 24 real sellers' own descriptions, answers committed before the run: 24/24 each run (21/24 on the strictest reading), 0 invented promises.
+> • Failure paths run live, 7/7 handled as designed: a missing graph, the wrong input, a timeout. Tare falls back safely and its own code still decides.
+>
+> Latest settlement: https://basescan.org/tx/0x0fdf468ab17e935ed56f160b74c8a9f320cbca45aa216824a736dceec0c2f80c
+>
+> Try it: https://tare-agent.vercel.app
+> Code, graph specs and every run id: https://github.com/Ritapossible/Tare
+>
+> @openservai @GoKiteAI
+
+The short single post and the thread below are kept for reference.
+
+**Short single post (11 Dec).** Attach the video `video/graphs/tare-graph-sharding.mp4` (it shows the console canvases, so it meets the "show the console and your graph submission" rule; X allows a video or images, not both).
 
 > Tare now runs on @openservai Graph Sharding.
 >
@@ -18,8 +53,6 @@ Never attach the console's graph list: it still shows the retired graphs.
 > 4 real buys on Base via @GoKiteAI Passport, all verified.
 >
 > https://tare-agent.vercel.app
-
-The thread below is kept for reference.
 
 Six posts, each under 280 characters (links count as 23). Post 1 first, then reply to it with 2-6.
 
