@@ -500,4 +500,10 @@ Anyone (human or agent) picking this up should read this file and `SPEC.md` firs
   records.json (`0x9C81aD8f2B0e3Ff97604F4a3CFCbd6771Df89485`) is lost unless the owner kept a copy;
   publishing again needs the owner's choice (docs/MAINNET_BUYS.md). kpass is not installed here, and
   the Passport skills are not loaded in this container.
+- 11 Dec 2026: **New publisher key** (owner's decision; the old one was lost with the previous
+  container): `0xC0982A3115D80AcFC30E17544478F544204b6091`, created by `scripts/identity.mjs` in data/publisher.key (0600, gitignored,
+  never printed). Store restored first (`restore_store.mjs`), then `publish.mjs`: state.json and
+  records.json identical except `generated_at` and the signature. verifyFeedSignature ok; a pin of the
+  new address passes, a pin of `0x9C81aD8f2B0e3Ff97604F4a3CFCbd6771Df89485` is refused ("signed by …, not the pinned …"). README, WRITEUP
+  and the docs page name the new signer and why it changed. The key exists only in this container.
 

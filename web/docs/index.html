@@ -219,7 +219,7 @@ node scripts/buy.mjs b    # verified</pre>
   }],
   "signature": {
     "scheme": "tare-feed-eip191-sha256-v1",
-    "signer": "0x9C81aD8f2B0e3Ff97604F4a3CFCbd6771Df89485",
+    "signer": "0xC0982A3115D80AcFC30E17544478F544204b6091",
     "did": null, "digest": "...", "value": "0x..."
   }
 }</pre>
@@ -231,8 +231,8 @@ node scripts/buy.mjs b    # verified</pre>
 
         <h2 id="identity">Verifiable identity</h2>
         <p>Both checks use Kite Passport's public agent directory.</p>
-        <p><strong>Who published a record.</strong> <code>records.json</code> is signed by Tare's publisher key (<span class="hash">0x9C81aD8f2B0e3Ff97604F4a3CFCbd6771Df89485</span>): EIP-191 over a sha256 of the feed's canonical JSON. An agent pins the publisher it trusts; a pinned feed whose signature does not check out is ignored, and the receipt says why.</p>
-<pre>TARE_FEEDS=https://tare-agent.vercel.app/records.json#0x9C81aD8f2B0e3Ff97604F4a3CFCbd6771Df89485
+        <p><strong>Who published a record.</strong> <code>records.json</code> is signed by Tare's publisher key (<span class="hash">0xC0982A3115D80AcFC30E17544478F544204b6091</span>): EIP-191 over a sha256 of the feed's canonical JSON. It replaced <span class="hash">0x9C81aD8f2B0e3Ff97604F4a3CFCbd6771Df89485</span> on 11 Dec 2026, whose private key was lost with a cloud machine; update any pin of the old address. An agent pins the publisher it trusts; a pinned feed whose signature does not check out is ignored, and the receipt says why.</p>
+<pre>TARE_FEEDS=https://tare-agent.vercel.app/records.json#0xC0982A3115D80AcFC30E17544478F544204b6091
 TARE_FEEDS=https://tare-agent.vercel.app/records.json#did:kite:&lt;controller&gt;:&lt;agent&gt;</pre>
         <p>With a <code>did:kite:</code> pin, the signer must hold one of that agent's active keys in Kite Passport (<code>GET /v1/agents/&lt;did&gt;/signingKeys</code>). Tare derives each key's address from Kite's published public key itself, and checks the validity window.</p>
         <p><strong>Who the seller is.</strong> Before paying, Tare looks the seller's origin up in Kite's agent directory and writes the result on the receipt and the seller record: the seller's DID, or "not registered". It is evidence only and never blocks a buy. Tare's demo sellers are not registered.</p>

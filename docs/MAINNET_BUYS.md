@@ -50,20 +50,16 @@ node scripts/buy.mjs 'https://weather.hugen.tokyo/weather/forecast?city=Tokyo&da
 
 # 5. Check each settlement hash on Base before publishing (basescan or mainnet.base.org)
 
-# 6. Publish to the site (see "Publisher key" first), then commit web/
+# 6. Publish to the site (signed by the publisher key below), then commit web/
 node scripts/publish.mjs
 ```
 
-## Publisher key: a decision for the owner
+## Publisher key
 
-`web/records.json` is signed by the publisher key `0x9C81aD8f2B0e3Ff97604F4a3CFCbd6771Df89485`. That
-private key lived only in the old cloud container (`data/publisher.key`, never committed), so it is
-gone. Before step 6, either:
-
-- **New key.** `node scripts/identity.mjs` creates one, and `records.json` is signed by a new address.
-  An agent that pinned the old signer would reject the new feed until it updates its pin. The README
-  and the site name the new signer and say why it changed. Recommended: nobody is known to pin it yet.
-- **Old key, if the owner kept a copy.** Put it back at `data/publisher.key` (never commit it).
+Decided 11 Dec 2026: the key that signed `web/records.json` (`0x9C81aD8f2B0e3Ff97604F4a3CFCbd6771Df89485`) lived only in an old cloud
+container and is lost, so a new one was created: `0xC0982A3115D80AcFC30E17544478F544204b6091`. The site and the README name it and
+say why it changed. The new key is in `data/publisher.key` on this machine only (gitignored, never
+committed or printed). If the machine is replaced, it is lost too: keep a copy somewhere safe.
 
 ## What each buy shows
 

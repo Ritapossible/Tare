@@ -1,7 +1,7 @@
 {
   "version": 1,
   "publisher": "tare",
-  "generated_at": "2026-12-06T21:46:31.481Z",
+  "generated_at": "2026-12-11T21:22:55.900Z",
   "records": [
     {
       "origin": "https://tare-seller-a.onrender.com",
@@ -155,9 +155,9 @@
   ],
   "signature": {
     "scheme": "tare-feed-eip191-sha256-v1",
-    "signer": "0x9C81aD8f2B0e3Ff97604F4a3CFCbd6771Df89485",
+    "signer": "0xC0982A3115D80AcFC30E17544478F544204b6091",
     "did": null,
-    "digest": "451ee81316bfc5ed6cdf0af6b96efd3e678a7564d25761eac019ec63c68d75b3",
-    "value": "0xfc658c94d1b2d44738d01912ffefa55a0087b412df3fb56c536ff301594b10170d4639fdac9f58651c1964639c7cf696c164d1d66284a1b3cbe1de8a3197e96b1b"
+    "digest": "4a38e11af99f6e46ba5b2a0357d020ea3ebe795fab74e1fccc7a936e4d69c78d",
+    "value": "0x3d12de3ceb10dfc11fad335a8090ff7d1e4b31be238f60e657474dfbaeca91781e4e7e4ca209a7f46d876e1c302362666360eb3d6e0c0d4feee27a49624a1e761c"
   }
 }

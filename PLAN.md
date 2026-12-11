@@ -197,5 +197,5 @@ claim form at month end. From the Duet and Drawwell comparison (11 Dec):
 - [ ] Re-render the video's landing scene with the 8-node card
 - [ ] 🧑 X progress post every 2 weeks; December claim form at month end
 - [x] `restore_store.mjs`: rebuild the receipt store from the published site on a fresh machine (round trip identical, 11 Dec)
-- [ ] 🧑 More mainnet buys with all three graphs: steps in `docs/MAINNET_BUYS.md` (owner approves each session with a passkey; decide the publisher key first)
+- [ ] 🧑 More mainnet buys with all three graphs: steps in `docs/MAINNET_BUYS.md` (owner approves each session with a passkey; new publisher key created 11 Dec)
 

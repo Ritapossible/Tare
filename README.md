@@ -286,12 +286,13 @@ held, and made no payment to seller A.
 Two checks, both built on Kite Passport's public agent directory:
 
 - **Who published a seller record.** `records.json` is signed by Tare's publisher key
-  (`0x9C81aD8f2B0e3Ff97604F4a3CFCbd6771Df89485`, created with `node scripts/identity.mjs`; signing is EIP-191 over a sha256 of the
+  (`0xC0982A3115D80AcFC30E17544478F544204b6091` since 11 Dec 2026, created with `node scripts/identity.mjs`; it replaced `0x9C81aD8f2B0e3Ff97604F4a3CFCbd6771Df89485`, whose
+  private key was lost with a cloud machine, so update any pin of the old address; signing is EIP-191 over a sha256 of the
   feed's canonical JSON). An agent can pin the publisher it trusts, and a feed whose signature does
   not check out is ignored, with a note on the receipt:
 
   ```
-  TARE_FEEDS=https://tare-agent.vercel.app/records.json#0x9C81aD8f2B0e3Ff97604F4a3CFCbd6771Df89485 node scripts/buy.mjs <seller url>
+  TARE_FEEDS=https://tare-agent.vercel.app/records.json#0xC0982A3115D80AcFC30E17544478F544204b6091 node scripts/buy.mjs <seller url>
   TARE_FEEDS=https://tare-agent.vercel.app/records.json#did:kite:<controller>:<agent> ...
   ```
 

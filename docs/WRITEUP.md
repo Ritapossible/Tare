@@ -183,7 +183,7 @@ itself was then used live for a catalog seller on Base (above).
 ## Verifiable identity, with Kite Passport
 
 - **Who published a record.** The published feed is signed by Tare's publisher key
-  (`0x9C81aD8f2B0e3Ff97604F4a3CFCbd6771Df89485`). An agent pins the publisher it trusts, by address or by Kite DID
+  (`0xC0982A3115D80AcFC30E17544478F544204b6091`; until 11 Dec 2026 `0x9C81aD8f2B0e3Ff97604F4a3CFCbd6771Df89485`, whose key was lost). An agent pins the publisher it trusts, by address or by Kite DID
   (`TARE_FEEDS=…/records.json#did:kite:…`). For a DID, the signer must hold one of that agent's
   active keys in Kite Passport's public key set; Tare derives each address from Kite's published
   public key and it matches Kite's own `settlement_address`. A tampered or wrongly signed feed is
