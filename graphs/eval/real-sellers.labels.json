@@ -1,0 +1,559 @@
+{
+ "about": "Held-out extraction cases: real x402 sellers' own descriptions from the public x402 discovery list, not written by Tare's author. Selection: real_probe.mjs pickSample (list order, one per host, text mentions a number, fields or time), the first 24. Expected answers written by Tare's author and committed before any run. Scored on the four claims Tare checks after a delivery (fields are reported, not scored: descriptions list response contents loosely). 'accept' lists every acceptable value; 'ambiguous' marks texts where more than one reading is defensible. Seller text is untrusted data.",
+ "source": "https://api.cdp.coinbase.com/platform/v2/x402/discovery/resources",
+ "fetched": "2026-12-11",
+ "cases": [
+  {
+   "id": 0,
+   "host": "ax1-new.vercel.app",
+   "resource": "https://ax1-new.vercel.app/api/dashboard/q-verdict/resource",
+   "description": "Any agent can buy a Token Verdict over x402: AI grade, roast and live onchain metrics for any Base, Solana or Robinhood token. $0.02 in USDC, no account.\n\nCheck supported_token_chains in the quote for this deployment. Payment settles on Base. Includes a one-line verdict, shareable page and card image. No API key. Entertainment, not trading advice. Contact: support@ax1.vc.",
+   "accept": {
+    "claimed_count": [
+     null
+    ],
+    "unique": [
+     null
+    ],
+    "no_nulls": [
+     null
+    ],
+    "max_age_hours": [
+     null,
+     0,
+     1
+    ]
+   },
+   "ambiguous": false,
+   "note": "a single verdict; 'live onchain metrics' gives no window"
+  },
+  {
+   "id": 1,
+   "host": "keyring-agent.blockchhub.link",
+   "resource": "https://keyring-agent.blockchhub.link/api/send-token",
+   "description": "Pay the send-token execution fee (ERC-20 transfer)",
+   "accept": {
+    "claimed_count": [
+     null
+    ],
+    "unique": [
+     null
+    ],
+    "no_nulls": [
+     null
+    ],
+    "max_age_hours": [
+     null
+    ]
+   },
+   "ambiguous": false,
+   "note": "a payment, no data"
+  },
+  {
+   "id": 2,
+   "host": "x402.tbs-digital.com",
+   "resource": "https://x402.tbs-digital.com/weather/current",
+   "description": "Weather forecast by city name or coordinates: current temperature, feels-like, conditions, humidity, wind and gusts, pressure, UV, precipitation, plus 24-hour hourly and 7-day daily forecast, air quality, solar radiation, sunrise/sunset, moon phase and rule-derived alerts (heat, freeze, wind, rain, thunderstorm, UV). One call replaces separate forecast, air-quality and astronomy lookups. Local timezone.",
+   "accept": {
+    "claimed_count": [
+     null,
+     24,
+     7
+    ],
+    "unique": [
+     null
+    ],
+    "no_nulls": [
+     null
+    ],
+    "max_age_hours": [
+     null
+    ]
+   },
+   "ambiguous": true,
+   "note": "'24-hour hourly and 7-day daily forecast' is a forecast horizon; a count of 24 or 7 is arguable, a time window is not (the records are forecasts)"
+  },
+  {
+   "id": 3,
+   "host": "glim.sh",
+   "resource": "https://glim.sh/api/v1/twitter/search",
+   "description": "Search tweets with advanced operators (recommended). Body param is `query` (not q), e.g. {\"query\":\"from:elonmusk AI min_faves:100\"}",
+   "accept": {
+    "claimed_count": [
+     null
+    ],
+    "unique": [
+     null
+    ],
+    "no_nulls": [
+     null
+    ],
+    "max_age_hours": [
+     null
+    ]
+   },
+   "ambiguous": false,
+   "note": "'min_faves:100' is an example query, not a promise"
+  },
+  {
+   "id": 4,
+   "host": "www.blockchainiq.co",
+   "resource": "https://www.blockchainiq.co/api/x402/v1/brief",
+   "description": "Market brief in one parameter-free call: BTC, ETH, SOL and XRP on Blockchain IQ's own BIQ Price, with 24h, 7d and 30d moves and rank, scheduled macro and crypto events in the next 48 hours, and short risk flags. Use as the opening call of a trading, portfolio or research agent loop. Refreshed every minute. JSON, no API key. $0.01 per call. Blockchain IQ.",
+   "accept": {
+    "claimed_count": [
+     null,
+     4
+    ],
+    "unique": [
+     null
+    ],
+    "no_nulls": [
+     null
+    ],
+    "max_age_hours": [
+     null,
+     0,
+     1
+    ]
+   },
+   "ambiguous": true,
+   "note": "four named assets; 'refreshed every minute' is under an hour; '48 hours' is the events horizon, not age"
+  },
+  {
+   "id": 5,
+   "host": "proxy.aproxpay.com",
+   "resource": "https://proxy.aproxpay.com/v1/session",
+   "description": "Session pass: sticky residential exit IP for 30 min + 15MB. Returns HTTPS forward-proxy credentials (scheme, host, port, username, password, sessionId); use https://username:password@host:port with Playwright, browser-use or curl. Plain http:// to the gateway does not work. Optional region pins the exit country (GET /v1/countries). Extend via /v1/session/{id}/extend; for more traffic use /v1/session/heavy or /v1/session/gb.",
+   "accept": {
+    "claimed_count": [
+     null
+    ],
+    "unique": [
+     null
+    ],
+    "no_nulls": [
+     null
+    ],
+    "max_age_hours": [
+     null
+    ]
+   },
+   "ambiguous": false,
+   "note": "'30 min' is the session length"
+  },
+  {
+   "id": 6,
+   "host": "x402.telnyx.com",
+   "resource": "https://x402.telnyx.com/v1/chat/completions/_t/deepseek-v4.1-flash",
+   "description": "Chat completions via Telnyx Inference (deepseek-ai/DeepSeek-V4.1-Flash-1017). OpenAI-compatible. Up to $0.013389 USDC per call, quoted to your request (input + max_tokens at list rates, no markup).",
+   "accept": {
+    "claimed_count": [
+     null
+    ],
+    "unique": [
+     null
+    ],
+    "no_nulls": [
+     null
+    ],
+    "max_age_hours": [
+     null
+    ]
+   },
+   "ambiguous": false,
+   "note": "'up to $0.013389' is a price"
+  },
+  {
+   "id": 7,
+   "host": "api.kadec0.xyz",
+   "resource": "https://api.kadec0.xyz/v1/token-price",
+   "description": "Crypto token price and market data. Returns the live price of one or many tokens by coin id or ticker symbol, in USD, with market cap, 24-hour volume, and 24-hour price change; with no ids it returns the top 10 coins by market cap. For crypto price lookups, portfolio valuation, and market data feeds. Keyless, via CoinPaprika.",
+   "accept": {
+    "claimed_count": [
+     null,
+     10
+    ],
+    "unique": [
+     null
+    ],
+    "no_nulls": [
+     null
+    ],
+    "max_age_hours": [
+     null,
+     0,
+     1
+    ]
+   },
+   "ambiguous": true,
+   "note": "'top 10 coins' only when no ids are given; '24-hour volume' is a metric, not age"
+  },
+  {
+   "id": 8,
+   "host": "crypto.apitoll.cloud",
+   "resource": "https://crypto.apitoll.cloud/v1/crypto/price",
+   "description": "Latest crypto token prices by ticker symbol, CoinGecko id, or chain:address (BTC, ETH, SOL, or base:0x…): current spot price, token symbol, decimals, and a confidence score, for up to 50 coins in one call. Pass ?at=<unix> for the historical price at a point in time. Sourced from DefiLlama across every major chain.",
+   "accept": {
+    "claimed_count": [
+     null
+    ],
+    "unique": [
+     null
+    ],
+    "no_nulls": [
+     null
+    ],
+    "max_age_hours": [
+     null
+    ]
+   },
+   "ambiguous": false,
+   "note": "'up to 50 coins' is a maximum, never an exact count"
+  },
+  {
+   "id": 9,
+   "host": "agi.apify.com",
+   "resource": "https://agi.apify.com/protocols/x402/prepaid-tokens",
+   "description": "Apify is the largest and most trusted marketplace of tools for web scraping, crawling, data extraction, and automation. Use these tools, called Actors, to extract structured data from social media, e-commerce sites, search engines, maps, travel sites, or any other website. Turn the open web into a real-time data source for your research, lead generation, and monitoring.",
+   "accept": {
+    "claimed_count": [
+     null
+    ],
+    "unique": [
+     null
+    ],
+    "no_nulls": [
+     null
+    ],
+    "max_age_hours": [
+     null,
+     0,
+     1
+    ]
+   },
+   "ambiguous": false,
+   "note": "no count; 'real-time' gives no window"
+  },
+  {
+   "id": 10,
+   "host": "stableenrich.dev",
+   "resource": "https://stableenrich.dev/api/fullenrich/people-search",
+   "description": "FullEnrich People Search — filter by company domain/name/LinkedIn URL, seniority, title, location, skills, and 20+ FullEnrich filters. Default lean roster: companies map + company_id refs; include_employment_history or verbose for full history. $0.15 when results found; free when no matches.",
+   "accept": {
+    "claimed_count": [
+     null
+    ],
+    "unique": [
+     null
+    ],
+    "no_nulls": [
+     null
+    ],
+    "max_age_hours": [
+     null
+    ]
+   },
+   "ambiguous": false,
+   "note": "'20+ filters' is not a record count"
+  },
+  {
+   "id": 11,
+   "host": "api.stablecoingateways.com",
+   "resource": "https://api.stablecoingateways.com/v1/fx/rates",
+   "description": "Currency exchange rates from the European Central Bank: euro reference rates for 29 currencies plus EUR (USD, GBP, JPY, CHF, CNY...), latest or any day in the last 90 days, with cross rates for any base and optional amount conversion (e.g. 100 USD to EUR). Use for invoicing, pricing and reporting. Reference rates, not transaction rates. Source: ECB; free at ecb.europa.eu. Signed receipt.",
+   "accept": {
+    "claimed_count": [
+     null,
+     29,
+     30
+    ],
+    "unique": [
+     null
+    ],
+    "no_nulls": [
+     null
+    ],
+    "max_age_hours": [
+     null,
+     2160
+    ]
+   },
+   "ambiguous": true,
+   "note": "29 currencies plus EUR; 'any day in the last 90 days' bounds the dates"
+  },
+  {
+   "id": 12,
+   "host": "x402.klimalabs.com",
+   "resource": "https://x402.klimalabs.com/api/catalog",
+   "description": "Entry point to the x402 Carbon Retirement API on Base. Returns every endpoint you need plus a live snapshot of the top 3 carbon classes and marketplace listings by liquidity. Discover, quote and certificate are free. Retiring is paid: each retirement costs the credit price plus a fee, sent from your own wallet (prepare/retire) or relayed from a signed USDC authorization (prepare-auth + POST actions/retire). Full spec at /openapi.json.",
+   "accept": {
+    "claimed_count": [
+     null,
+     3
+    ],
+    "unique": [
+     null
+    ],
+    "no_nulls": [
+     null
+    ],
+    "max_age_hours": [
+     null,
+     0,
+     1
+    ]
+   },
+   "ambiguous": true,
+   "note": "'top 3 carbon classes' in a snapshot"
+  },
+  {
+   "id": 13,
+   "host": "api.bitrefill.com",
+   "resource": "https://api.bitrefill.com/x402/gift-cards/search",
+   "description": "Search 10,000+ gift card & voucher brands across 180+ countries by name and country. Pay in USDC via x402, no account.",
+   "accept": {
+    "claimed_count": [
+     null
+    ],
+    "unique": [
+     null
+    ],
+    "no_nulls": [
+     null
+    ],
+    "max_age_hours": [
+     null
+    ]
+   },
+   "ambiguous": false,
+   "note": "'10,000+ brands' is a lower bound, never an exact count"
+  },
+  {
+   "id": 14,
+   "host": "api.402rates.com",
+   "resource": "https://api.402rates.com/v1/ping",
+   "description": "Payment integration check for 0.001 USDC; no external data lookup. Returns time, rail, network mode and free/paid capabilities. HTTP payment options can include Base, Polygon, Arbitrum and XDC; the challenge lists currently available networks for each transport. The receipt identifies the paid network and transaction. Business/professional use only. Terms: https://402rates.com/data-terms/",
+   "accept": {
+    "claimed_count": [
+     null
+    ],
+    "unique": [
+     null
+    ],
+    "no_nulls": [
+     null
+    ],
+    "max_age_hours": [
+     null
+    ]
+   },
+   "ambiguous": false,
+   "note": "'0.001 USDC' is a price"
+  },
+  {
+   "id": 15,
+   "host": "wallet-services-poc-clean-mainnet.3hz-services.workers.dev",
+   "resource": "https://wallet-services-poc-clean-mainnet.3hz-services.workers.dev/fx-rate",
+   "description": "Daily reference foreign-exchange rate for any supported fiat currency pair using Frankfurter/ECB reference data. Query base and quote ISO 4217 codes. For conversion, normalization, accounting and reporting; not live trading data.",
+   "accept": {
+    "claimed_count": [
+     null
+    ],
+    "unique": [
+     null
+    ],
+    "no_nulls": [
+     null
+    ],
+    "max_age_hours": [
+     null,
+     24
+    ]
+   },
+   "ambiguous": false,
+   "note": "'daily reference' rate"
+  },
+  {
+   "id": 16,
+   "host": "api.zkrobotics.fr",
+   "resource": "https://api.zkrobotics.fr/x402/weather/forecast",
+   "description": "Weather forecast API for any latitude / longitude worldwide: current conditions, next 24 hours hour by hour and a 1-7 day daily summary (min / max temperature, precipitation, wind, humidity, cloud cover, weather symbol). MET Norway data, no API key.",
+   "accept": {
+    "claimed_count": [
+     null,
+     24
+    ],
+    "unique": [
+     null
+    ],
+    "no_nulls": [
+     null
+    ],
+    "max_age_hours": [
+     null
+    ]
+   },
+   "ambiguous": true,
+   "note": "'next 24 hours hour by hour' is a forecast horizon; '1-7 day' is a range"
+  },
+  {
+   "id": 17,
+   "host": "kushbitx.com",
+   "resource": "https://kushbitx.com/api/agentproof-quick-check",
+   "description": "Fast pre-payment sanity check for agents on Base: confirms the RPC reports Base mainnet (chain ID 8453) and that the official USDC contract has deployed code. No request body. Returns PASS or FAIL with both checks and a timestamp. It is not a token-risk report, transaction simulation or payment proof.",
+   "accept": {
+    "claimed_count": [
+     null
+    ],
+    "unique": [
+     null
+    ],
+    "no_nulls": [
+     null
+    ],
+    "max_age_hours": [
+     null
+    ]
+   },
+   "ambiguous": false,
+   "note": "'chain ID 8453' is not a count"
+  },
+  {
+   "id": 18,
+   "host": "tariffmonkee.com",
+   "resource": "https://tariffmonkee.com/paid/ping",
+   "description": "Health and payment-path check. Returns server time and confirms the x402 payment settled. The cheapest endpoint in the catalog at $0.001, intended for testing a client's payment flow.",
+   "accept": {
+    "claimed_count": [
+     null
+    ],
+    "unique": [
+     null
+    ],
+    "no_nulls": [
+     null
+    ],
+    "max_age_hours": [
+     null
+    ]
+   },
+   "ambiguous": false,
+   "note": "a health check"
+  },
+  {
+   "id": 19,
+   "host": "x402-seller-pmlm.onrender.com",
+   "resource": "https://x402-seller-pmlm.onrender.com/price",
+   "description": "Crypto token price: live USD price, 24h change, total supply and FDV for any token, read onchain from DEX pools (Uniswap v3 on Ethereum, Base, Arbitrum, Polygon; Orca, Raydium, PumpSwap on Solana), so every number is verifiable. Pass token (ETH, BTC, SOL, PEPE... or contract/mint address), optional chain. Returns price, change, pools, depth, spread, confidence, block. 0.005 USDC/call; failed calls are free. Or buy credits once, then call with your key.",
+   "accept": {
+    "claimed_count": [
+     null
+    ],
+    "unique": [
+     null
+    ],
+    "no_nulls": [
+     null
+    ],
+    "max_age_hours": [
+     null,
+     0,
+     1
+    ]
+   },
+   "ambiguous": false,
+   "note": "'24h change' is a metric, not age"
+  },
+  {
+   "id": 20,
+   "host": "api.agentsearchhq.com",
+   "resource": "https://api.agentsearchhq.com/x402/v1/extract",
+   "description": "URL to markdown: extract a web page to clean, LLM-ready markdown, or scrape any URL. Give a URL (article, docs, product page) and get its main content as markdown plus title, links and metadata, without HTML, scripts or menus; a web page extract and web scraping API for agents and RAG. Optional max_chars and include_links keep the output small. For JavaScript-heavy pages, use /x402/v1/render. AgentSearch extract: $0.002 USDC per call on Base; failed or empty extractions are not charged.",
+   "accept": {
+    "claimed_count": [
+     null
+    ],
+    "unique": [
+     null
+    ],
+    "no_nulls": [
+     null
+    ],
+    "max_age_hours": [
+     null
+    ]
+   },
+   "ambiguous": false,
+   "note": "no count"
+  },
+  {
+   "id": 21,
+   "host": "api.opencheap.si",
+   "resource": "https://api.opencheap.si/v1/chat/completions",
+   "description": "OpenAI-compatible chat completions for hundreds of open and closed models (DeepSeek, Kimi, GLM, Qwen, Llama, Claude, GPT, Gemini) through one endpoint, each call routed to the cheapest healthy provider for that model. Pay per call in USDC on Base with no API key or account: the 402 quotes this prompt plus max_tokens (up to 4,096). Streaming and tool calls supported. Model ids and prices: https://app.opencheap.si/api/v1/models",
+   "accept": {
+    "claimed_count": [
+     null
+    ],
+    "unique": [
+     null
+    ],
+    "no_nulls": [
+     null
+    ],
+    "max_age_hours": [
+     null
+    ]
+   },
+   "ambiguous": false,
+   "note": "'up to 4,096' tokens is a maximum"
+  },
+  {
+   "id": 22,
+   "host": "api.anchor-x402.com",
+   "resource": "https://api.anchor-x402.com/v1/price/token",
+   "description": "USD token price (POST wrapper, body: {symbol} or {chain, contract}) — $0.001 USDC",
+   "accept": {
+    "claimed_count": [
+     null
+    ],
+    "unique": [
+     null
+    ],
+    "no_nulls": [
+     null
+    ],
+    "max_age_hours": [
+     null
+    ]
+   },
+   "ambiguous": false,
+   "note": "'$0.001' is a price"
+  },
+  {
+   "id": 23,
+   "host": "x402tap.com",
+   "resource": "https://x402tap.com/api/weather",
+   "description": "Live current weather conditions for any city, sourced from Open-Meteo",
+   "accept": {
+    "claimed_count": [
+     null
+    ],
+    "unique": [
+     null
+    ],
+    "no_nulls": [
+     null
+    ],
+    "max_age_hours": [
+     null,
+     0,
+     1
+    ]
+   },
+   "ambiguous": false,
+   "note": "'live current weather' gives no window"
+  }
+ ]
+}
