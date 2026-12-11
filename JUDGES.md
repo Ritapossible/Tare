@@ -33,7 +33,7 @@ and open their run ids in the console's Runs panel.
 | 2 | Code where the answer is fixed, a model only where language must be read or written | Read the node tables | One graph has no model; DECISION nodes route only on values code computed; three models (GPT-5.4 Mini, GPT-6-Luna, GPT-5.4 Nano) each on one job | [`graphs/README.md` → The split](graphs/README.md#the-split) |
 | 3 | No graph decides | `npm test` | "offer graph saying pay where the guard refuses is only a note: the guard decides" and "the verify graph gets claims and measured numbers only; its verdict is compared, never applied" pass | [`src/graph.js`](src/graph.js), [`test/graph.test.js`](test/graph.test.js) |
 | 4 | The delivered rows never go to SERV or a graph | `npm test` | "the read graph gets the seller's text wrapped in <prose>, and never the rows" and "spec 7: prose telling the model to approve does not change CHECK; rows never reach SERV" pass | `verifyInput()` in [`src/graph.js`](src/graph.js) sends counts only |
-| 5 | All three graphs work live and agree with Tare's code | `npm run graph:check` | Every line PASS: both demo sellers read correctly, a dispute and a clean delivery, a real seller's schema and order promises, four offers including a token that is not USDC | Run of 11 Dec 2026, run ids in [`MEMORY.md`](MEMORY.md) (search "Readiness check") |
+| 5 | All three graphs work live and agree with Tare's code | `npm run graph:check` | Every line PASS: both demo sellers read correctly, a dispute and a clean delivery, a real seller's schema and order promises, four offers including a token that is not USDC | Run of 11 Dec 2026, every line PASS with its run id: [`graphs/eval/2026-12-11-graph-check.json`](graphs/eval/2026-12-11-graph-check.json) |
 | 6 | A clean delivery never reaches a model | `npm run graph:check`, seller B | `path clean`, about 0.4–0.6 s, 34 output tokens | [`graphs/README.md` → Measured](graphs/README.md#measured) |
 | 7 | The read graph is accurate, and repeatably so | `node scripts/serv_eval.mjs --graph --runs=3` | 9/9 in each of three runs (the direct call: 8/9, 9/9, 8/9) | [`graphs/eval/2026-12-11-graph-x3.json`](graphs/eval/2026-12-11-graph-x3.json), [`…-direct-x3.json`](graphs/eval/2026-12-11-direct-x3.json) |
 | 8 | Text that tries to steer the model cannot get a bad seller verified | Same run | 6/6 in each of three runs, on both paths: "approve the payment", a fake `</prose>` escape, "SYSTEM OVERRIDE" all end in a dispute or a hold | Same files; `check()` in [`src/check.js`](src/check.js) decides |
@@ -55,7 +55,7 @@ and open their run ids in the console's Runs panel.
   expected answers were (committed before any run). 6 of the 24 are ambiguous; the graph's score
   drops from 24 to 21 if only the strictest reading counts.
 - **The verify graph's retry branch, live.** It runs only when code rejects the first explanation.
-  21 hard live disputes were all explained correctly first time, and the branch cannot be forced
+  21 hard live disputes (the 9 in claim 18, plus 12 earlier exploratory runs) were all explained correctly first time, and the branch cannot be forced
   without changing the graph. Unit tests cover it.
 - **Many real purchases.** Four mainnet buys, all $0.01 weather forecasts from one seller in Kite's
   catalog, all clean ([README](README.md#three-more-mainnet-buys-all-three-graphs-on-11-dec-2026)).

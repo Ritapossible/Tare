@@ -47,7 +47,7 @@ to be read or written. Tare's own code still makes every decision; the graphs re
 
 - Extraction eval through the read graph with no fallback, every case three times (11 Dec 2026):
   accuracy **9/9 in all three runs**, safety **6/6 in all three** (direct call, same cases: 8/9, 9/9,
-  8/9 and 6/6 each run). 15 cases written by Tare's author, no held-out set. Results with every run id:
+  8/9 and 6/6 each run). These 15 cases are Tare's author's own; the held-out set follows. Results with every run id:
   [graphs/eval/](graphs/eval/). Failure paths run live: [7/7](graphs/README.md#failure-paths-run-live).
 - Held out, on 24 real x402 sellers' own descriptions (expected answers committed before the run):
   the read graph **24/24 in all three runs** (21/24 scored strictly) with **no invented promise and no
@@ -418,7 +418,9 @@ then the live console making real Kite testnet payments (A disputed, A stopped, 
 receipt, another agent being warned, and the check page. Watch it on X:
 https://x.com/RitaCryptoTips/status/2120768705210532348. It is built from [`video/`](video/README.md)
 (scenes recorded from Chrome, voice by the open-source Kokoro model running locally); the rendered
-file is not committed. The Graph Sharding video is in progress.
+file is not committed. The Graph Sharding video (2:11, same format and voice) is built from
+[`video/graphs/`](video/graphs/README.md): the three graphs in the SERV console, a live check of all
+three, and a mainnet receipt carrying all three graph runs.
 
 ## Tests
 

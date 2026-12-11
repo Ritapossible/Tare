@@ -5,6 +5,8 @@ Anyone (human or agent) picking this up should read this file and `SPEC.md` firs
 
 ## Status
 
+- **Now (11 Dec 2026):** Expansion Round entry ready. Three graphs live (21 nodes); `graph_check` 9/9 PASS (`graphs/eval/2026-12-11-graph-check.json`); eval ×3, real-seller held-out eval, failure paths 7/7, retry stress and cost ranges saved in `graphs/eval/`. Four Base mainnet buys through Kite Passport, all clean, the last three with all three graphs on (`docs/MAINNET_BUYS.md`). Video rebuilt (2:11). New publisher key `0xC0982A31…6091`. Owner's next steps: X post, Expansion Round form, December Builder Rewards claim.
+- **Kite-track history (Nov 2026), below:**
 - **Phase:** Live run re-done 2026-11-10 on the audited code (fixes 1-8, 11-14): A dispute paid `0xa239ac6d39c87ccda06a6fbe6458b162fa51eec3e75a34c648075e631803d79c`, A stopped, B verified paid `0x3f4740410068026e4d568bb5fcff98e8f1298e37bfb899ef1df1534e0a253219`; verified on-chain; published (rail recorded on receipts). Earlier run hashes `0xcb23c2e8f7…`, `0x222d5cfcb7…` remain valid on-chain.
 - **System prompt sha256:** `7b5d603d7c140d3cf34afc3b525cac2e7ddb4bd001a092f26fa28c89437bec86`
 - **Real testnet hashes (Kite testnet, verified on-chain):** first manual payment to B `0x7b93d0e5f0b72ffb919a0fc73acf6d8f840f000aa2588f2c441ae695156f693f`; Tare run: A `0xcb23c2e8f789145ab5e6741daaf53fd098f2c8dfd50333c2ad2af4117753635a`, B `0x222d5cfcb7d6c73c40676f8ac109c904f22a7f97ea9285be60859356b59e2b76`. Payer `0x7979989aD2A57dC6bBf28fFB120b18aC0aB10895` (testnet key), payee `0x9Ef47eA89403c6a2637271B655b0C5b99c68C447`, facilitator submitter `0x12343e649e6b2b2b77649dfab88f103c02f3c78b`.
