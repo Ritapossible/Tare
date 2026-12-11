@@ -1,0 +1,81 @@
+{
+ "at": "2026-12-11T21:03:34.219Z",
+ "method": "median tokens per branch over every saved run, priced at the cheapest and dearest agent model Tare uses; JEV (routing) is not on SERV's price list and is assumed within that range; the console's Runs panel shows exact cost",
+ "unit": "US cents per million tokens",
+ "prices": {
+  "gpt-6-luna": {
+   "input": 13,
+   "output": 65
+  },
+  "gpt-5.4-mini": {
+   "input": 100,
+   "output": 600
+  },
+  "gpt-5.4-nano": {
+   "input": 25,
+   "output": 160
+  }
+ },
+ "rows": [
+  {
+   "branch": "tare-check-offer · pay",
+   "runs": 2,
+   "median_tokens": {
+    "input": 2237,
+    "output": 36
+   },
+   "usd_low": 0.00031421,
+   "usd_high": 0.002453
+  },
+  {
+   "branch": "tare-check-offer · refuse",
+   "runs": 2,
+   "median_tokens": {
+    "input": 2237,
+    "output": 36
+   },
+   "usd_low": 0.00031421,
+   "usd_high": 0.002453
+  },
+  {
+   "branch": "tare-read-claims · read",
+   "runs": 86,
+   "median_tokens": {
+    "input": 5800,
+    "output": 239
+   },
+   "usd_low": 0.0009093500000000001,
+   "usd_high": 0.007234
+  },
+  {
+   "branch": "tare-read-claims · read+window",
+   "runs": 48,
+   "median_tokens": {
+    "input": 7737,
+    "output": 466
+   },
+   "usd_low": 0.00130871,
+   "usd_high": 0.010533
+  },
+  {
+   "branch": "tare-verify-delivery · clean",
+   "runs": 1,
+   "median_tokens": {
+    "input": 2759,
+    "output": 34
+   },
+   "usd_low": 0.00038077,
+   "usd_high": 0.002963
+  },
+  {
+   "branch": "tare-verify-delivery · explain",
+   "runs": 11,
+   "median_tokens": {
+    "input": 8304,
+    "output": 545
+   },
+   "usd_low": 0.00143377,
+   "usd_high": 0.011574
+  }
+ ]
+}

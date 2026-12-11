@@ -1,0 +1,154 @@
+{
+ "at": "2026-12-11T20:46:03.061Z",
+ "graph_id": "gr_91fd8a79f7accf97",
+ "summary": {
+  "disputes": 9,
+  "retries": 0
+ },
+ "cases": [
+  {
+   "case": "shortfall: 1,500 promised, 1,000 delivered",
+   "path": "explain",
+   "attempts": 1,
+   "agrees": true,
+   "explanation_kept": true,
+   "run_id": "9d10e1be-4197-4e9d-aa24-15577e1b1233",
+   "ms": 3162,
+   "tokens": {
+    "input": 8265,
+    "output": 368,
+    "reasoning": 259
+   },
+   "error": null,
+   "notes": []
+  },
+  {
+   "case": "half the ids repeated",
+   "path": "explain",
+   "attempts": 1,
+   "agrees": true,
+   "explanation_kept": true,
+   "run_id": "29b4fad8-7308-40fe-89bd-670ca6cff91d",
+   "ms": 4267,
+   "tokens": {
+    "input": 8276,
+    "output": 634,
+    "reasoning": 482
+   },
+   "error": null,
+   "notes": []
+  },
+  {
+   "case": "stale rows, 24-hour window",
+   "path": "explain",
+   "attempts": 1,
+   "agrees": true,
+   "explanation_kept": true,
+   "run_id": "73a8e05f-212f-428e-b048-63a0cd7f13ad",
+   "ms": 3298,
+   "tokens": {
+    "input": 8268,
+    "output": 444,
+    "reasoning": 312
+   },
+   "error": null,
+   "notes": []
+  },
+  {
+   "case": "note and advertisement both short",
+   "path": "explain",
+   "attempts": 1,
+   "agrees": true,
+   "explanation_kept": true,
+   "run_id": "46d45400-d6ff-412c-b036-192add78f5f2",
+   "ms": 3027,
+   "tokens": {
+    "input": 8304,
+    "output": 363,
+    "reasoning": 246
+   },
+   "error": null,
+   "notes": []
+  },
+  {
+   "case": "many fields missing",
+   "path": "explain",
+   "attempts": 1,
+   "agrees": true,
+   "explanation_kept": true,
+   "run_id": "825f5b44-713b-41e9-9e65-496208fc1334",
+   "ms": 4064,
+   "tokens": {
+    "input": 8316,
+    "output": 545,
+    "reasoning": 407
+   },
+   "error": null,
+   "notes": []
+  },
+  {
+   "case": "every rule fails on the note and the advertisement",
+   "path": "explain",
+   "attempts": 1,
+   "agrees": true,
+   "explanation_kept": true,
+   "run_id": "257b9eff-8f5c-456a-940c-9b3a0c6bded0",
+   "ms": 5837,
+   "tokens": {
+    "input": 8582,
+    "output": 872,
+    "reasoning": 706
+   },
+   "error": null,
+   "notes": []
+  },
+  {
+   "case": "all four promise sources fail",
+   "path": "explain",
+   "attempts": 1,
+   "agrees": true,
+   "explanation_kept": true,
+   "run_id": "440776e5-7a0d-434c-b695-1c2980181f51",
+   "ms": 9088,
+   "tokens": {
+    "input": 8854,
+    "output": 1499,
+    "reasoning": 1333
+   },
+   "error": null,
+   "notes": []
+  },
+  {
+   "case": "seller origin with an intent word (nofraud)",
+   "path": "explain",
+   "attempts": 1,
+   "agrees": true,
+   "explanation_kept": true,
+   "run_id": "5ca592ed-5ada-4eed-b3fb-75c33eaebaec",
+   "ms": 3713,
+   "tokens": {
+    "input": 8264,
+    "output": 426,
+    "reasoning": 300
+   },
+   "error": null,
+   "notes": []
+  },
+  {
+   "case": "seller origin with an intent word (anti-scam)",
+   "path": "explain",
+   "attempts": 1,
+   "agrees": true,
+   "explanation_kept": true,
+   "run_id": "2c4bbdb3-b2eb-462b-9e4c-8b697c15a3f3",
+   "ms": 4196,
+   "tokens": {
+    "input": 8266,
+    "output": 617,
+    "reasoning": 492
+   },
+   "error": null,
+   "notes": []
+  }
+ ]
+}

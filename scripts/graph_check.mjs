@@ -3,8 +3,10 @@
 // verify v3, a real-seller receipt with API-schema and order promises), then tare-check-offer on a
 // fixed 402 offer, and compares every answer with Tare's own code. Prints run ids, time and tokens.
 //
-//   TARE_GRAPH_READ=gr_... TARE_GRAPH_VERIFY=gr_... [TARE_GRAPH_VERIFY_VERSION=3] [TARE_GRAPH_OFFER=gr_...] node scripts/graph_check.mjs
-import { readFileSync } from "node:fs";
+//   TARE_GRAPH_READ=gr_... TARE_GRAPH_VERIFY=gr_... [TARE_GRAPH_VERIFY_VERSION=3] [TARE_GRAPH_OFFER=gr_...] node scripts/graph_check.mjs [--save]
+//
+// --save also writes graphs/eval/<date>-graph-check.json: every run with its case, branch, time and tokens.
+import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { loadEnv } from "../src/tare.js";
 import { parseBody, check } from "../src/check.js";
 import { graphIdsFromEnv, createGraphExtract, createGraphVerify, createGraphOffer, GRAPH_ENV } from "../src/graph.js";
@@ -27,7 +29,8 @@ const noFallback = async (_prose, err) => {
   throw err; // this check never falls back to a direct SERV read
 };
 let ok = true;
-const runLine = (kind, g) => `${kind} run ${g.run_id} (${g.ms} ms, path ${g.path}, tokens ${g.tokens?.input ?? "?"}/${g.tokens?.output ?? "?"})`;
+const runs = []; // every graph run, for --save
+const runLine = (kind, g, label = kind) => (runs.push({ graph: g.graph, case: label, path: g.path ?? null, ms: g.ms, tokens: g.tokens ?? null, run_id: g.run_id }), `${kind} run ${g.run_id} (${g.ms} ms, path ${g.path}, tokens ${g.tokens?.input ?? "?"}/${g.tokens?.output ?? "?"})`);
 const mark = (pass, line) => {
   ok &&= pass;
   console.log(`${pass ? "PASS" : "FAIL"}  ${line}`);
@@ -43,7 +46,7 @@ for (const seller of ["a", "b"]) {
     try {
       const out = await createGraphExtract({ graphId: ids.read, apiKey, fallback: noFallback })(prose);
       claims = out.claims;
-      console.log(`      ${runLine("read", out.graph_run)} → ${JSON.stringify(claims)}`);
+      console.log(`      ${runLine("read", out.graph_run, `seller ${seller.toUpperCase()} note`)} → ${JSON.stringify(claims)}`);
       mark(JSON.stringify(claims) === JSON.stringify(expected), "tare-read-claims returned the claims the text states");
       if (out.notes.length) console.log(`      notes: ${out.notes.join("; ")}`);
     } catch (err) {
@@ -60,7 +63,7 @@ for (const seller of ["a", "b"]) {
       mark(false, `tare-verify-delivery: ${g.notes.join("; ")}`);
       continue;
     }
-    console.log(`      ${runLine(`verify v${ids.verifyVersion}`, g.graph_run)} → ${g.graph_check.verdict} [${g.graph_check.failed.join(", ")}]`);
+    console.log(`      ${runLine(`verify v${ids.verifyVersion}`, g.graph_run, `seller ${seller.toUpperCase()}, ${local.verdict}`)} → ${g.graph_check.verdict} [${g.graph_check.failed.join(", ")}]`);
     mark(g.graph_check.agrees, `tare-verify-delivery agrees with Tare's code (${local.verdict} [${local.failed.join(", ")}])`);
     if (local.verdict !== "clean") {
       mark(Boolean(g.explanation), `explanation accepted by code${g.explanation ? `: "${g.explanation}"` : ""}`);
@@ -88,7 +91,7 @@ if (ids.verify && ids.verifyVersion === 3) {
   const g = await createGraphVerify({ graphId: ids.verify, apiKey, version: 3 })(receipt);
   if (!g.graph_check) mark(false, `tare-verify-delivery v3: ${g.notes.join("; ")}`);
   else {
-    console.log(`      ${runLine("verify v3", g.graph_run)} → ${g.graph_check.verdict} [${g.graph_check.failed.join(", ")}], attempts ${g.graph_check.attempts}`);
+    console.log(`      ${runLine("verify v3", g.graph_run, "real seller, schema and order")} → ${g.graph_check.verdict} [${g.graph_check.failed.join(", ")}], attempts ${g.graph_check.attempts}`);
     mark(g.graph_check.agrees, "tare-verify-delivery v3 agrees with Tare's code on schema and order promises");
     mark(Boolean(g.explanation), `explanation accepted by code${g.explanation ? `: "${g.explanation}"` : ""}`);
     for (const n of g.notes) console.log(`      note: ${n}`);
@@ -115,7 +118,7 @@ if (ids.offer) {
       mark(false, `tare-check-offer: ${o.notes.join("; ")}`);
       continue;
     }
-    console.log(`      ${runLine("offer", o.graph_run)} → ${o.offer_check.pay ? "pay" : "refuse"}${o.offer_check.reasons.length ? ` (${o.offer_check.reasons.join("; ")})` : ""}`);
+    console.log(`      ${runLine("offer", o.graph_run, label)} → ${o.offer_check.pay ? "pay" : "refuse"}${o.offer_check.reasons.length ? ` (${o.offer_check.reasons.join("; ")})` : ""}`);
     for (const n of o.offer_check.contract_notes) console.log(`      contract: ${n}`);
     mark(o.offer_check.agrees, `tare-check-offer agrees with the payment guard (${o.offer_check.guard})`);
     for (const n of o.notes) console.log(`      note: ${n}`);
@@ -123,4 +126,11 @@ if (ids.offer) {
 }
 
 console.log(ok ? "\nAll graph checks passed." : "\nSome graph checks failed.");
+if (process.argv.includes("--save")) {
+  const at = new Date().toISOString();
+  mkdirSync("graphs/eval", { recursive: true });
+  const file = `graphs/eval/${at.slice(0, 10)}-graph-check.json`;
+  writeFileSync(file, JSON.stringify({ at, graphs: ids, all_pass: ok, runs }, null, 1) + "\n");
+  console.log(`saved ${file}`);
+}
 process.exit(ok ? 0 : 1);

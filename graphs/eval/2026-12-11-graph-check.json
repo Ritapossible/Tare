@@ -1,0 +1,120 @@
+{
+ "at": "2026-12-11T20:58:25.382Z",
+ "graphs": {
+  "read": "gr_52b765a72a3180bf",
+  "verify": "gr_91fd8a79f7accf97",
+  "offer": "gr_591104f7d6af9324",
+  "verifyVersion": 3
+ },
+ "all_pass": true,
+ "runs": [
+  {
+   "graph": "tare-read-claims",
+   "case": "seller A note",
+   "path": "read",
+   "ms": 2093,
+   "tokens": {
+    "input": 5797,
+    "output": 183,
+    "reasoning": 80
+   },
+   "run_id": "5ff01581-962e-4b55-afdc-3177a6a2522e"
+  },
+  {
+   "graph": "tare-verify-delivery",
+   "case": "seller A, dispute",
+   "path": "explain",
+   "ms": 4942,
+   "tokens": {
+    "input": 8307,
+    "output": 744,
+    "reasoning": 602
+   },
+   "run_id": "da9d2710-2185-4505-b447-04ba063e9bc4"
+  },
+  {
+   "graph": "tare-read-claims",
+   "case": "seller B note",
+   "path": "read",
+   "ms": 1822,
+   "tokens": {
+    "input": 5793,
+    "output": 183,
+    "reasoning": 81
+   },
+   "run_id": "7ff43ff7-30d2-4ffd-a4ab-e9a3c4b01b76"
+  },
+  {
+   "graph": "tare-verify-delivery",
+   "case": "seller B, clean",
+   "path": "clean",
+   "ms": 404,
+   "tokens": {
+    "input": 2759,
+    "output": 34,
+    "reasoning": 0
+   },
+   "run_id": "8abe6617-21fe-4dcf-a452-1ba3ca62e27a"
+  },
+  {
+   "graph": "tare-verify-delivery",
+   "case": "real seller, schema and order",
+   "path": "explain",
+   "ms": 3500,
+   "tokens": {
+    "input": 8401,
+    "output": 507,
+    "reasoning": 361
+   },
+   "run_id": "a92abbad-bc2f-472f-ad30-304394d262ed"
+  },
+  {
+   "graph": "tare-check-offer",
+   "case": "$0.01 USDC on Base (pay)",
+   "path": "pay",
+   "ms": 805,
+   "tokens": {
+    "input": 2237,
+    "output": 36,
+    "reasoning": 0
+   },
+   "run_id": "3024d4ef-b41d-4aef-a875-6f87b176afbd"
+  },
+  {
+   "graph": "tare-check-offer",
+   "case": "$0.05 USDC on Base (refuse)",
+   "path": "refuse",
+   "ms": 410,
+   "tokens": {
+    "input": 2237,
+    "output": 36,
+    "reasoning": 0
+   },
+   "run_id": "b88bcb20-1b01-4acf-ac06-c8995ad1b010"
+  },
+  {
+   "graph": "tare-check-offer",
+   "case": "USDC on Base + a token that is not USDC (refuse)",
+   "path": "refuse",
+   "ms": 435,
+   "tokens": {
+    "input": 2237,
+    "output": 36,
+    "reasoning": 0
+   },
+   "run_id": "fa4f6fcd-9bda-4479-afa5-81a02e3089fd"
+  },
+  {
+   "graph": "tare-check-offer",
+   "case": "$0.01 on Base + $0.015 on Solana (pay, reserve 15000)",
+   "path": "pay",
+   "ms": 459,
+   "tokens": {
+    "input": 2237,
+    "output": 36,
+    "reasoning": 0
+   },
+   "run_id": "55fa8e7f-bcc3-45ad-ba58-f73cbfc37b1c"
+  }
+ ]
+}

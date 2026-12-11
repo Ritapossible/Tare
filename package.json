@@ -14,7 +14,10 @@
     "publish:site": "node scripts/publish.mjs",
     "serv:check": "node scripts/serv_check.mjs",
     "graph:check": "node scripts/graph_check.mjs",
-    "graph:failures": "node scripts/graph_failures.mjs"
+    "graph:failures": "node scripts/graph_failures.mjs",
+    "graph:cost": "node scripts/graph_cost.mjs",
+    "graph:stress": "node scripts/graph_retry_stress.mjs",
+    "eval:real": "node scripts/real_eval.mjs"
   },
   "dependencies": {
     "@noble/curves": "1.9.1",
