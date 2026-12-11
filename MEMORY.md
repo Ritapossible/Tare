@@ -457,3 +457,10 @@ Anyone (human or agent) picking this up should read this file and `SPEC.md` firs
 - 11 Dec 2026: this container's git identity defaulted to "Claude"; Tare's repo config is set to the
   owner (`Rita`, GitHub noreply). Builder Rewards count commits from the owner's account only.
 
+- 11 Dec 2026: **Readiness check, all three graphs live, no payment:** `graph_check` 9/9 PASS (read
+  `b5d2e547…`, `efd0474e…`; verify v3 dispute `d4f663a8…` explanation accepted first time, clean
+  `ee585324…` in 392 ms, real-seller `3b9b1f74…`; offer pay `8156460b…`, refuse `6e0d4aa2…`, non-USDC
+  refuse `adec9590…`, Base+Solana pay `641167b6…`), plus the read graph's `read+window` branch
+  (`9f491d51…`, max_age_hours 48 from "last 48 hours") and `empty` branch (`209f55e0…`, 400 ms).
+  Every branch has now run live except verify's `explain+retry`, which needs the first explanation to
+  be rejected (unit-tested). No graph needs rebuilding.
