@@ -162,7 +162,7 @@
     {
       "id": "receipt",
       "kind": "page",
-      "url": "/app/receipt?id=rcpt_5a61c228-208b-4c47-b3f8-eb7259a3fb9c",
+      "url": "/app/receipt?id=rcpt_9fb07c22-89b8-4ec4-a7eb-e9ef0735a55d",
       "beats": [
         {
           "scroll": "h1",
@@ -174,8 +174,8 @@
         }
       ],
       "lines": [
-        "And a real purchase: one cent of USDC on Base, through Kite Passport, approved with a passkey.",
-        "Every graph run is on the receipt: its id, branch, time and tokens."
+        "And real purchases: one cent each, in USDC on Base, through Kite Passport, approved with a passkey.",
+        "All three graphs ran on this one, and every run is on the receipt: its id, branch, time and tokens."
       ]
     },
     {

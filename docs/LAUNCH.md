@@ -47,11 +47,11 @@ Six posts, each under 280 characters (links count as 23). Post 1 first, then rep
 
 > 4/ Proof.
 >
-> Live check of all 3 graphs today, no payment: every answer agrees with Tare's code.
+> Live check of all 3 graphs, no payment: every answer agrees with Tare's code.
 >
-> A real buy: $0.01 USDC on Base via Kite Passport, approved with a passkey, checked against the seller's own API schema. Every graph run is on the receipt.
+> 4 real buys on Base via Kite Passport, each approved with a passkey. The last 3 ran all 3 graphs: offer checked, promise read, delivery verified. All clean.
 >
-> https://basescan.org/tx/0x54f4f7384ab31b2bd79b62c5c76f203129bb962e0495971454af295729cbd021
+> https://basescan.org/tx/0x0fdf468ab17e935ed56f160b74c8a9f320cbca45aa216824a736dceec0c2f80c
 
 **Post 6.** No image.
 
@@ -74,7 +74,7 @@ The built video follows this outline; its script is `video/graphs/script.json`.
 | 10-30 s | console.openserv.ai: graph list, then the `tare-check-offer` canvas | "Before paying, a graph with no model checks the offer against the caps and the seller's own contract. Every node here is code." |
 | 30-50 s | `tare-read-claims` canvas, then `serv_eval --graph` output: 9/9, 6/6 | "A model reads the seller's promise. Code drops any claim the text does not state. Nine of nine, and six of six injection attempts stopped." |
 | 50-75 s | `tare-verify-delivery` canvas; terminal `graph_check`: seller A explain, seller B clean 526 ms | "After payment, the verify graph checks every promise on numbers only. A clean delivery never reaches a model. A dispute gets a short explanation, and code checks every number in it." |
-| 75-100 s | Console receipt for the weather buy: Paid on Base, schema and order checks, graph runs table | "The first mainnet buy: one cent of USDC on Base through Kite Passport, approved with a passkey, checked against the seller's API schema and the order." |
+| 75-100 s | Console receipt for the 11 Dec Tokyo buy: Paid on Base, schema and order checks, all three graph runs | "Real purchases: one cent of USDC on Base through Kite Passport, approved with a passkey, checked against the seller's API schema and the order." |
 | 100-115 s | Graph runs table on a receipt: run ids, time, tokens | "Every run is on the receipt. Graphs read and cross-check. Tare's code decides." |
 
 Only real run ids and real hashes on screen.

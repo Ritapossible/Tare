@@ -265,15 +265,17 @@
           <div class="demo-row">
             <div class="step-n">4</div>
             <div class="kv"><span>Buy</span><span>Weather, a real seller</span></div>
-            <div class="kv"><span>Ordered</span><span class="big-num">3</span></div>
-            <div class="kv"><span>Delivered</span><span class="big-num">3 <small class="dim" style="font-size:15px">days</small></span></div>
-            <div class="kv"><span>Checks</span><span>schema fields · order</span></div>
+            <div class="kv"><span>Ordered</span><span class="big-num">7</span></div>
+            <div class="kv"><span>Delivered</span><span class="big-num">7 <small class="dim" style="font-size:15px">days</small></span></div>
+            <div class="kv"><span>Checks</span><span>schema fields · order · 3 graphs</span></div>
             <div class="kv"><span>Result</span><span class="chip tone-ok">Verified · USDC on Base</span></div>
           </div>
         </div>
         <p class="dim" style="margin-top:22px;font-size:15px">
-          Buy 4 paid $0.01 in USDC on Base through Kite Passport and checked the seller's JSON against its own API schema
-          and the order (<a class="u" href="https://basescan.org/tx/0x54f4f7384ab31b2bd79b62c5c76f203129bb962e0495971454af295729cbd021">settlement on basescan</a>).
+          Buy 4 is the latest of four real buys, $0.01 each in USDC on Base through Kite Passport: a 7-day Tokyo forecast,
+          checked against the seller's own API schema and the order, with all three graphs on
+          (<a class="u" href="https://basescan.org/tx/0x0fdf468ab17e935ed56f160b74c8a9f320cbca45aa216824a736dceec0c2f80c">settlement on basescan</a>,
+          <a class="u" href="/app/receipt?id=rcpt_9fb07c22-89b8-4ec4-a7eb-e9ef0735a55d">receipt</a>).
           Counts for sellers A and B come from the committed seller payloads. Transaction hashes appear only in the
           <a href="/app" class="u">console</a>, and only once a payment has returned them.
         </p>
@@ -356,7 +358,7 @@ npm run app</pre>
           </details>
           <details>
             <summary>Does real money move?<span data-icon="chevron"></span></summary>
-            <div class="answer"><p>Only on purpose, and only a little. The demo sellers run on Kite testnet with faucet pieUSD. A seller in Kite's catalog is paid in real USDC on Base, only through a Kite Passport session the owner approves with a passkey, at most $0.02 per call. The first such buy cost $0.01. Tare never holds a key with mainnet funds, and never uses a card.</p></div>
+            <div class="answer"><p>Only on purpose, and only a little. The demo sellers run on Kite testnet with faucet pieUSD. A seller in Kite's catalog is paid in real USDC on Base, only through a Kite Passport session the owner approves with a passkey, at most $0.02 per call. Four such buys so far, $0.01 each, all verified. Tare never holds a key with mainnet funds, and never uses a card.</p></div>
           </details>
         </div>
       </div>
