@@ -69,3 +69,15 @@ committed or printed). If the machine is replaced, it is lost too: keep a copy s
 - The receipt carries the settlement hash and every graph run (id, branch, time, tokens).
 
 What it will not show: that the seller is honest in general. Each verdict covers one delivery.
+
+## Result (11 Dec 2026)
+
+Session `agent_session_01a26703-ad2d-77cc-a01a-6df67951015f`, approved by the owner with a passkey
+($0.02 per call, $0.05 total). All three buys clean; the offer graph agreed with the guard and the
+verify graph with code each time. Spent $0.03.
+
+| Order | Ordered | Arrived | Verdict | Settlement on Base | Receipt |
+|---|---|---|---|---|---|
+| Lagos, 1 day | 1 | 1 | clean | [`0x8d725f3c…`](https://basescan.org/tx/0x8d725f3ca3dd7592ed348ab0c3f89510538a848f68c4958ad09b51839a76f476) (block 69,171,329) | `rcpt_faeeb670-32a5-42b9-843c-c9ff5143495b` |
+| London, 5 days | 5 | 5 | clean | [`0xa67064c7…`](https://basescan.org/tx/0xa67064c7a1cb3d9362c64ba6771812830576c0aeaccd3a1681ff78d606742db7) (block 69,171,778) | `rcpt_c94247dc-6fb8-4bf8-be37-dd89bd5ed6cf` |
+| Tokyo, 7 days | 7 | 7 | clean | [`0x0fdf468a…`](https://basescan.org/tx/0x0fdf468ab17e935ed56f160b74c8a9f320cbca45aa216824a736dceec0c2f80c) (block 69,171,891) | `rcpt_9fb07c22-89b8-4ec4-a7eb-e9ef0735a55d` |

@@ -140,6 +140,15 @@ the fields the seller's own API schema requires and against the order of 3 days,
 The verify graph then in use (v2) sees only the delivery note and the advertisement; on those alone it
 matched Tare's code. That gap is why v3 now takes the schema and order promises too. Receipt `rcpt_5a61c228-208b-4c47-b3f8-eb7259a3fb9c` is on the live site.
 
+## Three more mainnet buys (11 Dec 2026)
+
+With all three graphs on, Tare bought 1-, 5- and 7-day forecasts (Lagos, London, Tokyo) from the same
+seller inside a new passkey-approved session ($0.02 per call, $0.05 total). Each was clean: the
+records ordered arrived, with every field the seller's schema requires. The offer graph agreed with
+the payment guard and the verify graph (v3) with Tare's code every time. Settlements, each 0.01 USDC
+and checked on Base: `0x8d725f3ca3dd7592ed348ab0c3f89510538a848f68c4958ad09b51839a76f476` (block 69,171,329), `0xa67064c7a1cb3d9362c64ba6771812830576c0aeaccd3a1681ff78d606742db7` (block 69,171,778),
+`0x0fdf468ab17e935ed56f160b74c8a9f320cbca45aa216824a736dceec0c2f80c` (block 69,171,891). Receipts `rcpt_faeeb670-32a5-42b9-843c-c9ff5143495b`, `rcpt_c94247dc-6fb8-4bf8-be37-dd89bd5ed6cf` and `rcpt_9fb07c22-89b8-4ec4-a7eb-e9ef0735a55d` are on the live site.
+
 ## What was built during the hackathon
 
 All of it, from 8 Nov 2026:

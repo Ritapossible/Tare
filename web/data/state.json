@@ -1,6 +1,6 @@
 {
   "mode": "published",
-  "generated_at": "2026-12-11T21:22:55.887Z",
+  "generated_at": "2026-12-11T21:32:52.167Z",
   "model": "gpt-5.4-mini-serv-multipath",
   "prompt_sha256": "7b5d603d7c140d3cf34afc3b525cac2e7ddb4bd001a092f26fa28c89437bec86",
   "sellers": {
@@ -356,6 +356,435 @@
         "agrees": true,
         "version": 2
       }
+    },
+    {
+      "id": "rcpt_faeeb670-32a5-42b9-843c-c9ff5143495b",
+      "request_id": "e64dca9b-b37f-4e11-8463-d93e3ff1305e",
+      "idempotency_key": "https://weather.hugen.tokyo|e64dca9b-b37f-4e11-8463-d93e3ff1305e",
+      "url": "https://weather.hugen.tokyo/weather/forecast?city=Lagos&days=1",
+      "origin": "https://weather.hugen.tokyo",
+      "tx_hash": "0x8d725f3ca3dd7592ed348ab0c3f89510538a848f68c4958ad09b51839a76f476",
+      "body_sha256": "9e3c357d4acd1ab91cddad11d13487c0ad361dde5f2ebd6fcdb29b8ad18d7981",
+      "prompt_sha256": "7b5d603d7c140d3cf34afc3b525cac2e7ddb4bd001a092f26fa28c89437bec86",
+      "payment_rail": "kpass",
+      "payment_network": "eip155:8453",
+      "claims": null,
+      "count": 1,
+      "unique_count": 0,
+      "failed": [],
+      "reason": null,
+      "error": null,
+      "feed_notes": [],
+      "promise": null,
+      "advertised": "Daily weather forecast (1-7 days) by city name — max/min temperature, precipitation amount and probability, peak wind speed per day. Automatic geocoding from city name to coordinates. Structured JSON ready for immediate use in agent workflows. No API keys, no coordinate lookups, no setup needed. Accepts USDC payments on Base and Solana",
+      "advertised_claims": {
+        "claimed_count": null,
+        "unique": null,
+        "fields": null,
+        "no_nulls": null,
+        "max_age_hours": null
+      },
+      "ad_notes": [],
+      "oldest_age_hours": null,
+      "seller_identity": null,
+      "identity_notes": [
+        "this seller origin is not registered as an agent in Kite Passport's directory"
+      ],
+      "requested_claims": {
+        "claimed_count": 1,
+        "unique": null,
+        "fields": null,
+        "no_nulls": null,
+        "max_age_hours": null
+      },
+      "api_schema_url": "https://weather.hugen.tokyo/openapi.json",
+      "schema_notes": [],
+      "graph_runs": [
+        {
+          "graph": "tare-check-offer",
+          "graph_id": "gr_591104f7d6af9324",
+          "run_id": "be96f08a-e3d9-4006-a4af-53d02d02905e",
+          "ms": 937,
+          "tokens": {
+            "input": 2237,
+            "output": 36,
+            "reasoning": 0
+          },
+          "path": "pay"
+        },
+        {
+          "graph": "tare-read-claims",
+          "graph_id": "gr_52b765a72a3180bf",
+          "run_id": "48691ee4-c4e4-41fe-84d5-6471dde4b15c",
+          "ms": 6839,
+          "tokens": {
+            "input": 7725,
+            "output": 614,
+            "reasoning": 474
+          },
+          "path": "read+window"
+        },
+        {
+          "graph": "tare-verify-delivery",
+          "graph_id": "gr_91fd8a79f7accf97",
+          "run_id": "1f8a6a29-755e-41ed-95c4-36815ce90dac",
+          "ms": 696,
+          "tokens": {
+            "input": 2759,
+            "output": 34,
+            "reasoning": 0
+          },
+          "path": "clean"
+        }
+      ],
+      "graph_notes": [],
+      "offer_check": {
+        "pay": true,
+        "units": "10000",
+        "reasons": [],
+        "contract_notes": [
+          "the order (1) matches the query days=1"
+        ],
+        "agrees": true,
+        "guard": "pay"
+      },
+      "created_at": "2026-12-11T21:30:34.230Z",
+      "status": "clean",
+      "payment_notes": [],
+      "payment_amount_units": "10000",
+      "delivery_kind": "json",
+      "records_path": "days",
+      "schema_claims": {
+        "claimed_count": null,
+        "unique": null,
+        "fields": [
+          "date",
+          "condition",
+          "weather_code",
+          "temp_max_c",
+          "temp_min_c",
+          "precipitation_mm",
+          "precipitation_probability_pct",
+          "wind_max_kmh"
+        ],
+        "no_nulls": null,
+        "max_age_hours": null
+      },
+      "advertised_details": {
+        "rows": 1,
+        "unique_ids": 0,
+        "duplicate_ids": 0
+      },
+      "schema_details": {
+        "rows": 1,
+        "unique_ids": 0,
+        "duplicate_ids": 0,
+        "rows_missing_field": {}
+      },
+      "requested_details": {
+        "rows": 1,
+        "unique_ids": 0,
+        "duplicate_ids": 0
+      },
+      "details": {
+        "rows": 1,
+        "unique_ids": 0,
+        "duplicate_ids": 0
+      },
+      "graph_check": {
+        "verdict": "clean",
+        "failed": [],
+        "hold": false,
+        "agrees": true,
+        "version": 3,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "rcpt_c94247dc-6fb8-4bf8-be37-dd89bd5ed6cf",
+      "request_id": "b1a4a4f8-8190-402f-9bd4-af656f198438",
+      "idempotency_key": "https://weather.hugen.tokyo|b1a4a4f8-8190-402f-9bd4-af656f198438",
+      "url": "https://weather.hugen.tokyo/weather/forecast?city=London&days=5",
+      "origin": "https://weather.hugen.tokyo",
+      "tx_hash": "0xa67064c7a1cb3d9362c64ba6771812830576c0aeaccd3a1681ff78d606742db7",
+      "body_sha256": "a8a13b1fbdd0d4b027d959e7dbcb5c4645bdd8df2442c23455e4ef1be222e6fb",
+      "prompt_sha256": "7b5d603d7c140d3cf34afc3b525cac2e7ddb4bd001a092f26fa28c89437bec86",
+      "payment_rail": "kpass",
+      "payment_network": "eip155:8453",
+      "claims": null,
+      "count": 5,
+      "unique_count": 0,
+      "failed": [],
+      "reason": null,
+      "error": null,
+      "feed_notes": [],
+      "promise": null,
+      "advertised": "Daily weather forecast (1-7 days) by city name — max/min temperature, precipitation amount and probability, peak wind speed per day. Automatic geocoding from city name to coordinates. Structured JSON ready for immediate use in agent workflows. No API keys, no coordinate lookups, no setup needed. Accepts USDC payments on Base and Solana",
+      "advertised_claims": {
+        "claimed_count": null,
+        "unique": null,
+        "fields": null,
+        "no_nulls": null,
+        "max_age_hours": null
+      },
+      "ad_notes": [],
+      "oldest_age_hours": null,
+      "seller_identity": null,
+      "identity_notes": [
+        "this seller origin is not registered as an agent in Kite Passport's directory"
+      ],
+      "requested_claims": {
+        "claimed_count": 5,
+        "unique": null,
+        "fields": null,
+        "no_nulls": null,
+        "max_age_hours": null
+      },
+      "api_schema_url": "https://weather.hugen.tokyo/openapi.json",
+      "schema_notes": [],
+      "graph_runs": [
+        {
+          "graph": "tare-check-offer",
+          "graph_id": "gr_591104f7d6af9324",
+          "run_id": "15299384-b31a-45f1-9bba-f94c8b24ff87",
+          "ms": 1014,
+          "tokens": {
+            "input": 2237,
+            "output": 36,
+            "reasoning": 0
+          },
+          "path": "pay"
+        },
+        {
+          "graph": "tare-read-claims",
+          "graph_id": "gr_52b765a72a3180bf",
+          "run_id": "0270976f-b8d1-475b-ba7b-b0a6a61b1988",
+          "ms": 7430,
+          "tokens": {
+            "input": 7725,
+            "output": 773,
+            "reasoning": 635
+          },
+          "path": "read+window"
+        },
+        {
+          "graph": "tare-verify-delivery",
+          "graph_id": "gr_91fd8a79f7accf97",
+          "run_id": "b8767393-36b2-4b09-a58c-d2cfbe5b0d44",
+          "ms": 439,
+          "tokens": {
+            "input": 2759,
+            "output": 34,
+            "reasoning": 0
+          },
+          "path": "clean"
+        }
+      ],
+      "graph_notes": [],
+      "offer_check": {
+        "pay": true,
+        "units": "10000",
+        "reasons": [],
+        "contract_notes": [
+          "the order (5) matches the query days=5"
+        ],
+        "agrees": true,
+        "guard": "pay"
+      },
+      "created_at": "2026-12-11T21:32:04.049Z",
+      "status": "clean",
+      "payment_notes": [],
+      "payment_amount_units": "10000",
+      "delivery_kind": "json",
+      "records_path": "days",
+      "schema_claims": {
+        "claimed_count": null,
+        "unique": null,
+        "fields": [
+          "date",
+          "condition",
+          "weather_code",
+          "temp_max_c",
+          "temp_min_c",
+          "precipitation_mm",
+          "precipitation_probability_pct",
+          "wind_max_kmh"
+        ],
+        "no_nulls": null,
+        "max_age_hours": null
+      },
+      "advertised_details": {
+        "rows": 5,
+        "unique_ids": 0,
+        "duplicate_ids": 0
+      },
+      "schema_details": {
+        "rows": 5,
+        "unique_ids": 0,
+        "duplicate_ids": 0,
+        "rows_missing_field": {}
+      },
+      "requested_details": {
+        "rows": 5,
+        "unique_ids": 0,
+        "duplicate_ids": 0
+      },
+      "details": {
+        "rows": 5,
+        "unique_ids": 0,
+        "duplicate_ids": 0
+      },
+      "graph_check": {
+        "verdict": "clean",
+        "failed": [],
+        "hold": false,
+        "agrees": true,
+        "version": 3,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "rcpt_9fb07c22-89b8-4ec4-a7eb-e9ef0735a55d",
+      "request_id": "6877f535-dd58-4c37-9581-a6a1f70d532a",
+      "idempotency_key": "https://weather.hugen.tokyo|6877f535-dd58-4c37-9581-a6a1f70d532a",
+      "url": "https://weather.hugen.tokyo/weather/forecast?city=Tokyo&days=7",
+      "origin": "https://weather.hugen.tokyo",
+      "tx_hash": "0x0fdf468ab17e935ed56f160b74c8a9f320cbca45aa216824a736dceec0c2f80c",
+      "body_sha256": "bf6f19deb0cafc740887fd2a6ab2272838db5ed867c95fde7494baf67a24cc9b",
+      "prompt_sha256": "7b5d603d7c140d3cf34afc3b525cac2e7ddb4bd001a092f26fa28c89437bec86",
+      "payment_rail": "kpass",
+      "payment_network": "eip155:8453",
+      "claims": null,
+      "count": 7,
+      "unique_count": 0,
+      "failed": [],
+      "reason": null,
+      "error": null,
+      "feed_notes": [],
+      "promise": null,
+      "advertised": "Daily weather forecast (1-7 days) by city name — max/min temperature, precipitation amount and probability, peak wind speed per day. Automatic geocoding from city name to coordinates. Structured JSON ready for immediate use in agent workflows. No API keys, no coordinate lookups, no setup needed. Accepts USDC payments on Base and Solana",
+      "advertised_claims": {
+        "claimed_count": null,
+        "unique": null,
+        "fields": null,
+        "no_nulls": null,
+        "max_age_hours": null
+      },
+      "ad_notes": [],
+      "oldest_age_hours": null,
+      "seller_identity": null,
+      "identity_notes": [
+        "this seller origin is not registered as an agent in Kite Passport's directory"
+      ],
+      "requested_claims": {
+        "claimed_count": 7,
+        "unique": null,
+        "fields": null,
+        "no_nulls": null,
+        "max_age_hours": null
+      },
+      "api_schema_url": "https://weather.hugen.tokyo/openapi.json",
+      "schema_notes": [],
+      "graph_runs": [
+        {
+          "graph": "tare-check-offer",
+          "graph_id": "gr_591104f7d6af9324",
+          "run_id": "521dda4e-3525-4bbd-8d94-93b68a5ef267",
+          "ms": 728,
+          "tokens": {
+            "input": 2237,
+            "output": 36,
+            "reasoning": 0
+          },
+          "path": "pay"
+        },
+        {
+          "graph": "tare-read-claims",
+          "graph_id": "gr_52b765a72a3180bf",
+          "run_id": "f0ae45ed-726a-4e88-8a8d-436eeb18f465",
+          "ms": 6849,
+          "tokens": {
+            "input": 7725,
+            "output": 803,
+            "reasoning": 665
+          },
+          "path": "read+window"
+        },
+        {
+          "graph": "tare-verify-delivery",
+          "graph_id": "gr_91fd8a79f7accf97",
+          "run_id": "dc3b2712-dda4-48ba-a521-69f3a7a5e04f",
+          "ms": 425,
+          "tokens": {
+            "input": 2759,
+            "output": 34,
+            "reasoning": 0
+          },
+          "path": "clean"
+        }
+      ],
+      "graph_notes": [],
+      "offer_check": {
+        "pay": true,
+        "units": "10000",
+        "reasons": [],
+        "contract_notes": [
+          "the order (7) matches the query days=7"
+        ],
+        "agrees": true,
+        "guard": "pay"
+      },
+      "created_at": "2026-12-11T21:32:27.270Z",
+      "status": "clean",
+      "payment_notes": [],
+      "payment_amount_units": "10000",
+      "delivery_kind": "json",
+      "records_path": "days",
+      "schema_claims": {
+        "claimed_count": null,
+        "unique": null,
+        "fields": [
+          "date",
+          "condition",
+          "weather_code",
+          "temp_max_c",
+          "temp_min_c",
+          "precipitation_mm",
+          "precipitation_probability_pct",
+          "wind_max_kmh"
+        ],
+        "no_nulls": null,
+        "max_age_hours": null
+      },
+      "advertised_details": {
+        "rows": 7,
+        "unique_ids": 0,
+        "duplicate_ids": 0
+      },
+      "schema_details": {
+        "rows": 7,
+        "unique_ids": 0,
+        "duplicate_ids": 0,
+        "rows_missing_field": {}
+      },
+      "requested_details": {
+        "rows": 7,
+        "unique_ids": 0,
+        "duplicate_ids": 0
+      },
+      "details": {
+        "rows": 7,
+        "unique_ids": 0,
+        "duplicate_ids": 0
+      },
+      "graph_check": {
+        "verdict": "clean",
+        "failed": [],
+        "hold": false,
+        "agrees": true,
+        "version": 3,
+        "attempts": 0
+      }
     }
   ],
   "blocklist": {
@@ -365,6 +794,6 @@
       "at": "2026-12-05T18:26:09.506Z"
     }
   },
-  "kpass_calls": 3,
+  "kpass_calls": 6,
   "payment_rail": "kpass"
 }

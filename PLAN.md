@@ -172,7 +172,7 @@ Afternoon:
       `graph_check` all PASS (6 Dec)
 - [x] Full audit and fixes (6 Dec): Passport guard hardening, input limits, CSP, buy lock, records evidence
 - [x] Owner rebuilt `tare-check-offer` with the native-USDC rule: `gr_591104f7d6af9324`, graph_check all PASS (7 Dec)
-- [ ] Owner: one Passport buy with verify v3 (`TARE_KPASS_NETWORK=mainnet`, new session)
+- [x] Owner: one Passport buy with verify v3 (`TARE_KPASS_NETWORK=mainnet`, new session) — done 11 Dec, three buys
 - [x] Graph Sharding demo video (8 Dec; white-frame version the same day). Its landing scene still shows the old 6-node read card
 - [ ] X post and the form
 
@@ -197,5 +197,5 @@ claim form at month end. From the Duet and Drawwell comparison (11 Dec):
 - [ ] Re-render the video's landing scene with the 8-node card
 - [ ] 🧑 X progress post every 2 weeks; December claim form at month end
 - [x] `restore_store.mjs`: rebuild the receipt store from the published site on a fresh machine (round trip identical, 11 Dec)
-- [ ] 🧑 More mainnet buys with all three graphs: steps in `docs/MAINNET_BUYS.md` (owner approves each session with a passkey; new publisher key created 11 Dec)
+- [x] 🧑 More mainnet buys with all three graphs: steps in `docs/MAINNET_BUYS.md` (owner approves each session with a passkey; new publisher key created 11 Dec) — done 11 Dec: Lagos 1, London 5, Tokyo 7, all clean, hashes in `docs/MAINNET_BUYS.md`
 

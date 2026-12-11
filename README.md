@@ -13,7 +13,7 @@ stops buying from it.
 - **Demo video (first round):** https://x.com/RitaCryptoTips/status/2120768705210532348 (1:50, voice-over and subtitles)
 - **Built for:** SERV Hackathon 02, Kite track, and the Expansion Round (SERV Graph Sharding)
 - **Networks:** Kite testnet by default. Base mainnet only through a Kite Passport session the owner
-  approves with a passkey, at most $0.02 per call (first mainnet buy below).
+  approves with a passkey, at most $0.02 per call (four mainnet buys below).
 
 > Pay per record? Then someone has to count the records.
 
@@ -94,6 +94,23 @@ Passport session the owner approved with a passkey ($0.02 per call, $0.15 total,
 - **Receipt:** `rcpt_5a61c228-208b-4c47-b3f8-eb7259a3fb9c` on the live site.
 
 ![Mainnet receipt: Weather seller, clean](docs/screenshots/08-receipt-weather-mainnet-clean-full.png)
+
+## Three more mainnet buys, all three graphs on (11 Dec 2026)
+
+Same seller, a new Passport session the owner approved with a passkey ($0.02 per call, $0.05 total).
+Each buy ran `tare-check-offer` before paying, `tare-read-claims` on the seller's 402 description and
+`tare-verify-delivery` v3 on what arrived. Every settlement was checked on Base: 0.01 USDC from the
+Passport wallet to the seller's `payTo`.
+
+| Order | Ordered | Arrived | Verdict | Settlement on Base | Receipt |
+|---|---|---|---|---|---|
+| Lagos, 1 day | 1 | 1 | clean | [`0x8d725f3c…`](https://basescan.org/tx/0x8d725f3ca3dd7592ed348ab0c3f89510538a848f68c4958ad09b51839a76f476) (block 69,171,329) | `rcpt_faeeb670-32a5-42b9-843c-c9ff5143495b` |
+| London, 5 days | 5 | 5 | clean | [`0xa67064c7…`](https://basescan.org/tx/0xa67064c7a1cb3d9362c64ba6771812830576c0aeaccd3a1681ff78d606742db7) (block 69,171,778) | `rcpt_c94247dc-6fb8-4bf8-be37-dd89bd5ed6cf` |
+| Tokyo, 7 days | 7 | 7 | clean | [`0x0fdf468a…`](https://basescan.org/tx/0x0fdf468ab17e935ed56f160b74c8a9f320cbca45aa216824a736dceec0c2f80c) (block 69,171,891) | `rcpt_9fb07c22-89b8-4ec4-a7eb-e9ef0735a55d` |
+
+In all three the offer graph agreed with the payment guard and the verify graph agreed with Tare's code.
+The read graph took the read+window branch (about 7 s); offer and verify each took under 1.1 s. The
+graph run ids are on each receipt's **Graph runs** card.
 
 ## Quick start
 

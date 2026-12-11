@@ -1,7 +1,7 @@
 {
   "version": 1,
   "publisher": "tare",
-  "generated_at": "2026-12-11T21:22:55.900Z",
+  "generated_at": "2026-12-11T21:32:52.175Z",
   "records": [
     {
       "origin": "https://tare-seller-a.onrender.com",
@@ -102,17 +102,17 @@
       "reason": null,
       "since": null,
       "evidence": {
-        "receipt_id": "rcpt_5a61c228-208b-4c47-b3f8-eb7259a3fb9c",
+        "receipt_id": "rcpt_9fb07c22-89b8-4ec4-a7eb-e9ef0735a55d",
         "status": "clean",
-        "url": "https://weather.hugen.tokyo/weather/forecast?city=Tokyo&days=3",
+        "url": "https://weather.hugen.tokyo/weather/forecast?city=Tokyo&days=7",
         "promised": null,
         "delivered": {
-          "count": 3,
+          "count": 7,
           "unique_count": 0
         },
         "failed": [],
-        "tx_hash": "0x54f4f7384ab31b2bd79b62c5c76f203129bb962e0495971454af295729cbd021",
-        "body_sha256": "c17bc8d93072d43b1f3823076fec1cd081a089e04959ce7debf3f3a9fdabbd33",
+        "tx_hash": "0x0fdf468ab17e935ed56f160b74c8a9f320cbca45aa216824a736dceec0c2f80c",
+        "body_sha256": "bf6f19deb0cafc740887fd2a6ab2272838db5ed867c95fde7494baf67a24cc9b",
         "prompt_sha256": "7b5d603d7c140d3cf34afc3b525cac2e7ddb4bd001a092f26fa28c89437bec86",
         "payment_rail": "kpass",
         "payment_network": "eip155:8453",
@@ -133,7 +133,7 @@
           "max_age_hours": null
         },
         "requested_claims": {
-          "claimed_count": 3,
+          "claimed_count": 7,
           "unique": null,
           "fields": null,
           "no_nulls": null,
@@ -143,10 +143,10 @@
         "advertised": "Daily weather forecast (1-7 days) by city name — max/min temperature, precipitation amount and probability, peak wind speed per day. Automatic geocoding from city name to coordinates. Structured JSON ready for immediate use in agent workflows. No API keys, no coordinate lookups, no setup needed. Accepts USDC payments on Base and Solana",
         "explanation": null,
         "seller_identity": null,
-        "checked_at": "2026-12-06T20:29:57.175Z"
+        "checked_at": "2026-12-11T21:32:27.270Z"
       },
       "counts": {
-        "verified": 1,
+        "verified": 4,
         "disputes": 0,
         "unverifiable": 0,
         "stopped": 0
@@ -157,7 +157,7 @@
     "scheme": "tare-feed-eip191-sha256-v1",
     "signer": "0xC0982A3115D80AcFC30E17544478F544204b6091",
     "did": null,
-    "digest": "4a38e11af99f6e46ba5b2a0357d020ea3ebe795fab74e1fccc7a936e4d69c78d",
-    "value": "0x3d12de3ceb10dfc11fad335a8090ff7d1e4b31be238f60e657474dfbaeca91781e4e7e4ca209a7f46d876e1c302362666360eb3d6e0c0d4feee27a49624a1e761c"
+    "digest": "c279312a56e935a36a027e00f5f2229938088edfa28828f31c54cfef6cfc7bba",
+    "value": "0x950eec3887e2b959714572a20f856cefef3ed77c31898cbc0456823b2ab87533155fec38f9778906cf9ec40a63316e51667127a60be3a840201be319cc914af11c"
   }
 }
