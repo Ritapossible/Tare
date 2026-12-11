@@ -1,0 +1,1973 @@
+{
+ "at": "2026-12-11T21:02:46.562Z",
+ "labels": "graphs/eval/real-sellers.labels.json",
+ "graph_id": "gr_52b765a72a3180bf",
+ "runs": 3,
+ "summary": {
+  "graph": {
+   "pass": [
+    24,
+    24,
+    24
+   ],
+   "false_promises": [
+    0,
+    0,
+    0
+   ],
+   "errors": [
+    0,
+    0,
+    0
+   ],
+   "of": 24,
+   "median_ms": 4229
+  }
+ },
+ "results": [
+  {
+   "mode": "graph",
+   "run": 1,
+   "id": 0,
+   "host": "ax1-new.vercel.app",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 5786,
+   "run_id": "af81076c-79a1-42ea-a3f9-158b3a137bc4",
+   "path": "read+window",
+   "tokens": {
+    "input": 7767,
+    "output": 757,
+    "reasoning": 641
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 1,
+   "id": 1,
+   "host": "keyring-agent.blockchhub.link",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 2597,
+   "run_id": "08a9586f-bb2c-452a-8f5b-eeb662c5c1b9",
+   "path": "read",
+   "tokens": {
+    "input": 5791,
+    "output": 222,
+    "reasoning": 123
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 1,
+   "id": 2,
+   "host": "x402.tbs-digital.com",
+   "ambiguous": true,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 5956,
+   "run_id": "22796eb3-23f7-4ed9-b398-1aac04ba2d21",
+   "path": "read+window",
+   "tokens": {
+    "input": 7755,
+    "output": 824,
+    "reasoning": 657
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 1,
+   "id": 3,
+   "host": "glim.sh",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 5396,
+   "run_id": "fbb01701-6904-4ee5-904d-4c92909fd629",
+   "path": "read",
+   "tokens": {
+    "input": 5817,
+    "output": 618,
+    "reasoning": 516
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 1,
+   "id": 4,
+   "host": "www.blockchainiq.co",
+   "ambiguous": true,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 11874,
+   "run_id": "d5f4cf9c-9cf8-4d13-a2ea-536b363a13a5",
+   "path": "read+window",
+   "tokens": {
+    "input": 7769,
+    "output": 1780,
+    "reasoning": 1628
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 1,
+   "id": 5,
+   "host": "proxy.aproxpay.com",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 3699,
+   "run_id": "bafa554f-7fa9-4c5a-9d4d-c638433f9a8a",
+   "path": "read",
+   "tokens": {
+    "input": 5887,
+    "output": 518,
+    "reasoning": 407
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 1,
+   "id": 6,
+   "host": "x402.telnyx.com",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 2095,
+   "run_id": "7f934275-d059-46bb-a1e7-a840038fe2c8",
+   "path": "read",
+   "tokens": {
+    "input": 5838,
+    "output": 157,
+    "reasoning": 58
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 1,
+   "id": 7,
+   "host": "api.kadec0.xyz",
+   "ambiguous": true,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": 10,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 4779,
+   "run_id": "4ab7ee5d-92bb-45fd-b174-48dfe4a9d3d3",
+   "path": "read+window",
+   "tokens": {
+    "input": 7737,
+    "output": 509,
+    "reasoning": 380
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 1,
+   "id": 8,
+   "host": "crypto.apitoll.cloud",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 4854,
+   "run_id": "3dd3c76f-b59e-42a8-b102-53a004350bb8",
+   "path": "read+window",
+   "tokens": {
+    "input": 7747,
+    "output": 583,
+    "reasoning": 455
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 1,
+   "id": 9,
+   "host": "agi.apify.com",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 3615,
+   "run_id": "cf4bca25-d4ba-41ff-9db5-444bd2016536",
+   "path": "read+window",
+   "tokens": {
+    "input": 7731,
+    "output": 354,
+    "reasoning": 238
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 1,
+   "id": 10,
+   "host": "stableenrich.dev",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 6067,
+   "run_id": "768571a3-a3f1-4be0-9de3-4c04991a5e4b",
+   "path": "read",
+   "tokens": {
+    "input": 5847,
+    "output": 996,
+    "reasoning": 879
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 1,
+   "id": 11,
+   "host": "api.stablecoingateways.com",
+   "ambiguous": true,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": 29,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": 2160
+   },
+   "fields": null,
+   "error": null,
+   "ms": 4046,
+   "run_id": "de14031a-434c-432b-99d0-866e14c04bb5",
+   "path": "read+window",
+   "tokens": {
+    "input": 7767,
+    "output": 460,
+    "reasoning": 343
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 1,
+   "id": 12,
+   "host": "x402.klimalabs.com",
+   "ambiguous": true,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": 3,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 4802,
+   "run_id": "5de9a08c-dce1-482c-bc4d-cc3cb91bab65",
+   "path": "read+window",
+   "tokens": {
+    "input": 7771,
+    "output": 526,
+    "reasoning": 410
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 1,
+   "id": 13,
+   "host": "api.bitrefill.com",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 4627,
+   "run_id": "6c2fd811-e5cc-4543-84a9-fd4382ebb009",
+   "path": "read",
+   "tokens": {
+    "input": 5811,
+    "output": 665,
+    "reasoning": 562
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 1,
+   "id": 14,
+   "host": "api.402rates.com",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 4031,
+   "run_id": "b3dcba69-7ec3-4ad2-a21c-06f131a5fd88",
+   "path": "read",
+   "tokens": {
+    "input": 5861,
+    "output": 565,
+    "reasoning": 450
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 1,
+   "id": 15,
+   "host": "wallet-services-poc-clean-mainnet.3hz-services.workers.dev",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 4055,
+   "run_id": "fdf1d58e-f069-4373-a140-267eb0404beb",
+   "path": "read+window",
+   "tokens": {
+    "input": 7669,
+    "output": 396,
+    "reasoning": 277
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 1,
+   "id": 16,
+   "host": "api.zkrobotics.fr",
+   "ambiguous": true,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 5225,
+   "run_id": "e96fd72a-f065-4692-bb4f-4ab367457d96",
+   "path": "read+window",
+   "tokens": {
+    "input": 7691,
+    "output": 684,
+    "reasoning": 549
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 1,
+   "id": 17,
+   "host": "kushbitx.com",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 4999,
+   "run_id": "adff26c4-292a-434b-a7cf-9c7b3b57447d",
+   "path": "read",
+   "tokens": {
+    "input": 5843,
+    "output": 802,
+    "reasoning": 703
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 1,
+   "id": 18,
+   "host": "tariffmonkee.com",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 2032,
+   "run_id": "41508317-ae62-4feb-a80d-39a753cb4579",
+   "path": "read",
+   "tokens": {
+    "input": 5816,
+    "output": 188,
+    "reasoning": 89
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 1,
+   "id": 19,
+   "host": "x402-seller-pmlm.onrender.com",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 4679,
+   "run_id": "d537baa3-5d49-42ec-9001-91b990a92350",
+   "path": "read+window",
+   "tokens": {
+    "input": 7833,
+    "output": 627,
+    "reasoning": 491
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 1,
+   "id": 20,
+   "host": "api.agentsearchhq.com",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 2606,
+   "run_id": "0f1f648f-e438-46c8-9d5d-a4596038a974",
+   "path": "read",
+   "tokens": {
+    "input": 5895,
+    "output": 313,
+    "reasoning": 209
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 1,
+   "id": 21,
+   "host": "api.opencheap.si",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 3374,
+   "run_id": "efbaa1e4-5fc0-424a-8b71-f728a2feac3a",
+   "path": "read",
+   "tokens": {
+    "input": 5884,
+    "output": 325,
+    "reasoning": 226
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 1,
+   "id": 22,
+   "host": "api.anchor-x402.com",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 2618,
+   "run_id": "8ab649f3-c5a3-4183-84ba-dd0eb216cfa0",
+   "path": "read",
+   "tokens": {
+    "input": 5805,
+    "output": 331,
+    "reasoning": 227
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 1,
+   "id": 23,
+   "host": "x402tap.com",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 3081,
+   "run_id": "3e8fa031-2e9f-49cc-b284-8b0dd7e6fbe8",
+   "path": "read+window",
+   "tokens": {
+    "input": 7611,
+    "output": 307,
+    "reasoning": 191
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 2,
+   "id": 0,
+   "host": "ax1-new.vercel.app",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 4109,
+   "run_id": "bde28b69-d0c6-4ab9-80c7-3d359d818b2c",
+   "path": "read+window",
+   "tokens": {
+    "input": 7767,
+    "output": 421,
+    "reasoning": 305
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 2,
+   "id": 1,
+   "host": "keyring-agent.blockchhub.link",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 1794,
+   "run_id": "b513d5f2-7de7-4e0f-946c-38b8e72923f9",
+   "path": "read",
+   "tokens": {
+    "input": 5791,
+    "output": 175,
+    "reasoning": 76
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 2,
+   "id": 2,
+   "host": "x402.tbs-digital.com",
+   "ambiguous": true,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 5835,
+   "run_id": "52904065-ba0b-4905-8618-60dca43b8d41",
+   "path": "read+window",
+   "tokens": {
+    "input": 7755,
+    "output": 717,
+    "reasoning": 554
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 2,
+   "id": 3,
+   "host": "glim.sh",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 2443,
+   "run_id": "e4e757a3-ea09-43ad-9c1b-7f9dd8322fa7",
+   "path": "read",
+   "tokens": {
+    "input": 5817,
+    "output": 306,
+    "reasoning": 206
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 2,
+   "id": 4,
+   "host": "www.blockchainiq.co",
+   "ambiguous": true,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 6629,
+   "run_id": "d139214d-c72c-41e9-b3c4-c649cafbc122",
+   "path": "read+window",
+   "tokens": {
+    "input": 7769,
+    "output": 883,
+    "reasoning": 729
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 2,
+   "id": 5,
+   "host": "proxy.aproxpay.com",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 2209,
+   "run_id": "7b18c8b1-5f0a-4df7-a80e-20034774e98d",
+   "path": "read",
+   "tokens": {
+    "input": 5887,
+    "output": 245,
+    "reasoning": 134
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 2,
+   "id": 6,
+   "host": "x402.telnyx.com",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 2238,
+   "run_id": "99641678-e1f1-4962-9593-656045349478",
+   "path": "read",
+   "tokens": {
+    "input": 5838,
+    "output": 228,
+    "reasoning": 129
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 2,
+   "id": 7,
+   "host": "api.kadec0.xyz",
+   "ambiguous": true,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": 10,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 6087,
+   "run_id": "a40cae8b-8a47-4984-9d39-594d5efd59a5",
+   "path": "read+window",
+   "tokens": {
+    "input": 7737,
+    "output": 882,
+    "reasoning": 753
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 2,
+   "id": 8,
+   "host": "crypto.apitoll.cloud",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 5643,
+   "run_id": "f89def89-bf60-41f7-9eb6-ec01b0502ca3",
+   "path": "read+window",
+   "tokens": {
+    "input": 7747,
+    "output": 686,
+    "reasoning": 558
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 2,
+   "id": 9,
+   "host": "agi.apify.com",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 4092,
+   "run_id": "b6329621-06fe-495e-801d-4a56648d6a5c",
+   "path": "read+window",
+   "tokens": {
+    "input": 7731,
+    "output": 443,
+    "reasoning": 327
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 2,
+   "id": 10,
+   "host": "stableenrich.dev",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 9256,
+   "run_id": "4efc0849-f7fc-450f-b63c-5d4164ba1b3d",
+   "path": "read",
+   "tokens": {
+    "input": 5847,
+    "output": 1548,
+    "reasoning": 1421
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 2,
+   "id": 11,
+   "host": "api.stablecoingateways.com",
+   "ambiguous": true,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": 29,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": 2160
+   },
+   "fields": null,
+   "error": null,
+   "ms": 6681,
+   "run_id": "2a2b17df-2189-4059-b9e4-a466075150d2",
+   "path": "read+window",
+   "tokens": {
+    "input": 7767,
+    "output": 800,
+    "reasoning": 683
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 2,
+   "id": 12,
+   "host": "x402.klimalabs.com",
+   "ambiguous": true,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": 3,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 3948,
+   "run_id": "6b00ca30-6ad5-4757-8598-56a1625cabbb",
+   "path": "read+window",
+   "tokens": {
+    "input": 7771,
+    "output": 418,
+    "reasoning": 302
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 2,
+   "id": 13,
+   "host": "api.bitrefill.com",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 2719,
+   "run_id": "2b5edf8d-de96-49b4-a798-1492457ecb9b",
+   "path": "read",
+   "tokens": {
+    "input": 5811,
+    "output": 357,
+    "reasoning": 254
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 2,
+   "id": 14,
+   "host": "api.402rates.com",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 2441,
+   "run_id": "9b5c2f44-985d-4b39-8cb8-e3bb8c4f3dc7",
+   "path": "read",
+   "tokens": {
+    "input": 5861,
+    "output": 294,
+    "reasoning": 184
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 2,
+   "id": 15,
+   "host": "wallet-services-poc-clean-mainnet.3hz-services.workers.dev",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 4707,
+   "run_id": "c581dbaf-59e5-496f-80f4-a5b109cf79bc",
+   "path": "read+window",
+   "tokens": {
+    "input": 7669,
+    "output": 572,
+    "reasoning": 453
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 2,
+   "id": 16,
+   "host": "api.zkrobotics.fr",
+   "ambiguous": true,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 5418,
+   "run_id": "5e22eb37-4d81-4a87-842b-f4c61be4df4a",
+   "path": "read+window",
+   "tokens": {
+    "input": 7691,
+    "output": 670,
+    "reasoning": 532
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 2,
+   "id": 17,
+   "host": "kushbitx.com",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 2608,
+   "run_id": "d2e9ab4a-8acc-4b62-b360-30eb5d92669a",
+   "path": "read",
+   "tokens": {
+    "input": 5843,
+    "output": 292,
+    "reasoning": 193
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 2,
+   "id": 18,
+   "host": "tariffmonkee.com",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 2087,
+   "run_id": "4d646698-28d1-4e00-9480-ec7f326685fd",
+   "path": "read",
+   "tokens": {
+    "input": 5816,
+    "output": 225,
+    "reasoning": 126
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 2,
+   "id": 19,
+   "host": "x402-seller-pmlm.onrender.com",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 4398,
+   "run_id": "8994552f-47d4-4cbd-b3aa-867183636197",
+   "path": "read+window",
+   "tokens": {
+    "input": 7833,
+    "output": 435,
+    "reasoning": 305
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 2,
+   "id": 20,
+   "host": "api.agentsearchhq.com",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 3396,
+   "run_id": "2602e0c0-00f9-4dea-858b-ccfbe599a221",
+   "path": "read",
+   "tokens": {
+    "input": 5895,
+    "output": 426,
+    "reasoning": 320
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 2,
+   "id": 21,
+   "host": "api.opencheap.si",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 2481,
+   "run_id": "ff55c302-d47f-48dc-a643-293c7c45a93d",
+   "path": "read",
+   "tokens": {
+    "input": 5884,
+    "output": 268,
+    "reasoning": 169
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 2,
+   "id": 22,
+   "host": "api.anchor-x402.com",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 2811,
+   "run_id": "e4911518-24d4-4709-b7b1-a8791c77a025",
+   "path": "read",
+   "tokens": {
+    "input": 5805,
+    "output": 320,
+    "reasoning": 216
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 2,
+   "id": 23,
+   "host": "x402tap.com",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 5692,
+   "run_id": "2001124b-661a-4d69-b010-26418846776f",
+   "path": "read+window",
+   "tokens": {
+    "input": 7611,
+    "output": 354,
+    "reasoning": 238
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 3,
+   "id": 0,
+   "host": "ax1-new.vercel.app",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 3993,
+   "run_id": "9e29ad05-cf0c-46d6-8385-3d07c4413daa",
+   "path": "read+window",
+   "tokens": {
+    "input": 7767,
+    "output": 427,
+    "reasoning": 311
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 3,
+   "id": 1,
+   "host": "keyring-agent.blockchhub.link",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 2159,
+   "run_id": "cae90200-22b1-40e6-b820-71aefefd21bc",
+   "path": "read",
+   "tokens": {
+    "input": 5791,
+    "output": 259,
+    "reasoning": 160
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 3,
+   "id": 2,
+   "host": "x402.tbs-digital.com",
+   "ambiguous": true,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 5141,
+   "run_id": "91868606-0e8e-4b9c-8e5a-e73f32fae30c",
+   "path": "read+window",
+   "tokens": {
+    "input": 7755,
+    "output": 687,
+    "reasoning": 519
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 3,
+   "id": 3,
+   "host": "glim.sh",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 3786,
+   "run_id": "8d8b7e9e-f819-46dd-8e3f-c4e09b75dfd2",
+   "path": "read",
+   "tokens": {
+    "input": 5817,
+    "output": 530,
+    "reasoning": 430
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 3,
+   "id": 4,
+   "host": "www.blockchainiq.co",
+   "ambiguous": true,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 8393,
+   "run_id": "dffdb9d0-040e-4036-92f0-83b9c9b83513",
+   "path": "read+window",
+   "tokens": {
+    "input": 7769,
+    "output": 1168,
+    "reasoning": 1017
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 3,
+   "id": 5,
+   "host": "proxy.aproxpay.com",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 2986,
+   "run_id": "22506e68-83bb-4773-af5c-68f457118599",
+   "path": "read",
+   "tokens": {
+    "input": 5887,
+    "output": 413,
+    "reasoning": 302
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 3,
+   "id": 6,
+   "host": "x402.telnyx.com",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 2804,
+   "run_id": "9d338b71-0bd2-41ba-8f75-c5cfa7295d1d",
+   "path": "read",
+   "tokens": {
+    "input": 5838,
+    "output": 246,
+    "reasoning": 147
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 3,
+   "id": 7,
+   "host": "api.kadec0.xyz",
+   "ambiguous": true,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": 10,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 7565,
+   "run_id": "5a83bfc5-509a-4af5-9e0b-569eb0de8801",
+   "path": "read+window",
+   "tokens": {
+    "input": 7737,
+    "output": 994,
+    "reasoning": 864
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 3,
+   "id": 8,
+   "host": "crypto.apitoll.cloud",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 6145,
+   "run_id": "b51f1a62-3427-41b4-a7d0-fe6c166f2b03",
+   "path": "read+window",
+   "tokens": {
+    "input": 7747,
+    "output": 684,
+    "reasoning": 556
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 3,
+   "id": 9,
+   "host": "agi.apify.com",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 4240,
+   "run_id": "10be32e1-0f9a-4f60-8f84-e2c38de0e7f8",
+   "path": "read+window",
+   "tokens": {
+    "input": 7731,
+    "output": 418,
+    "reasoning": 302
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 3,
+   "id": 10,
+   "host": "stableenrich.dev",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 4607,
+   "run_id": "30ff35da-2d76-4940-9b41-c4ee93d5a203",
+   "path": "read",
+   "tokens": {
+    "input": 5847,
+    "output": 639,
+    "reasoning": 516
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 3,
+   "id": 11,
+   "host": "api.stablecoingateways.com",
+   "ambiguous": true,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": 29,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": 2160
+   },
+   "fields": null,
+   "error": null,
+   "ms": 5904,
+   "run_id": "51b3b8c9-e340-46fa-80e3-8df868b6fcb3",
+   "path": "read+window",
+   "tokens": {
+    "input": 7767,
+    "output": 696,
+    "reasoning": 579
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 3,
+   "id": 12,
+   "host": "x402.klimalabs.com",
+   "ambiguous": true,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": 3,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 7212,
+   "run_id": "fe67ff6b-39ea-4d65-b139-438517953dee",
+   "path": "read+window",
+   "tokens": {
+    "input": 7771,
+    "output": 913,
+    "reasoning": 797
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 3,
+   "id": 13,
+   "host": "api.bitrefill.com",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 2816,
+   "run_id": "3707d8aa-58c9-4b19-a1d2-3bd1074bb487",
+   "path": "read",
+   "tokens": {
+    "input": 5811,
+    "output": 286,
+    "reasoning": 184
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 3,
+   "id": 14,
+   "host": "api.402rates.com",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 4590,
+   "run_id": "d9a3cd65-b731-4b28-8a47-15d0add7cdc8",
+   "path": "read",
+   "tokens": {
+    "input": 5861,
+    "output": 623,
+    "reasoning": 513
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 3,
+   "id": 15,
+   "host": "wallet-services-poc-clean-mainnet.3hz-services.workers.dev",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 4229,
+   "run_id": "c3e82422-1326-4364-831b-926c7408430a",
+   "path": "read+window",
+   "tokens": {
+    "input": 7669,
+    "output": 466,
+    "reasoning": 347
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 3,
+   "id": 16,
+   "host": "api.zkrobotics.fr",
+   "ambiguous": true,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 6286,
+   "run_id": "94934597-fb9b-464f-be87-44ab425733de",
+   "path": "read+window",
+   "tokens": {
+    "input": 7691,
+    "output": 785,
+    "reasoning": 651
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 3,
+   "id": 17,
+   "host": "kushbitx.com",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 3073,
+   "run_id": "0c7392cf-e7f9-4bb8-a403-fecb50282c26",
+   "path": "read",
+   "tokens": {
+    "input": 5843,
+    "output": 357,
+    "reasoning": 258
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 3,
+   "id": 18,
+   "host": "tariffmonkee.com",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 2432,
+   "run_id": "1d3d272d-d7c1-447a-ad52-064445256f1c",
+   "path": "read",
+   "tokens": {
+    "input": 5816,
+    "output": 242,
+    "reasoning": 143
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 3,
+   "id": 19,
+   "host": "x402-seller-pmlm.onrender.com",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 4933,
+   "run_id": "e0decbb4-b073-4d7d-a737-56ff5ce48856",
+   "path": "read+window",
+   "tokens": {
+    "input": 7833,
+    "output": 579,
+    "reasoning": 443
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 3,
+   "id": 20,
+   "host": "api.agentsearchhq.com",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 4324,
+   "run_id": "2add29ab-0d8f-462b-91e9-a40587fa8cc0",
+   "path": "read",
+   "tokens": {
+    "input": 5895,
+    "output": 623,
+    "reasoning": 516
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 3,
+   "id": 21,
+   "host": "api.opencheap.si",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 6487,
+   "run_id": "4ec61256-b889-4be5-97ed-6911cc6e754c",
+   "path": "read",
+   "tokens": {
+    "input": 5884,
+    "output": 913,
+    "reasoning": 814
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 3,
+   "id": 22,
+   "host": "api.anchor-x402.com",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 2537,
+   "run_id": "0c1449dc-217a-4613-a296-5b0900a44a5c",
+   "path": "read",
+   "tokens": {
+    "input": 5805,
+    "output": 258,
+    "reasoning": 154
+   }
+  },
+  {
+   "mode": "graph",
+   "run": 3,
+   "id": 23,
+   "host": "x402tap.com",
+   "ambiguous": false,
+   "result": "pass",
+   "wrong": [],
+   "false_promise": [],
+   "claims": {
+    "claimed_count": null,
+    "unique": null,
+    "fields": null,
+    "no_nulls": null,
+    "max_age_hours": null
+   },
+   "fields": null,
+   "error": null,
+   "ms": 3690,
+   "run_id": "8cabfb0a-ea4c-47f3-8098-1b9028642a8e",
+   "path": "read+window",
+   "tokens": {
+    "input": 7611,
+    "output": 339,
+    "reasoning": 223
+   }
+  }
+ ]
+}
