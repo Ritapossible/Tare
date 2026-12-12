@@ -272,6 +272,8 @@ Anyone (human or agent) picking this up should read this file and `SPEC.md` firs
 
 - 2026-12-12 **Graph Sharding video published:** on X at https://x.com/RitaCryptoTips/status/2131639940853248321 (owner's post). X compresses it, so the full 1080p file is committed as `web/video/tare-graph-sharding.mp4` (12.8 MB, `.gitignore` exception) and served by the site at /video/tare-graph-sharding.mp4; the README shows a poster linking to it and the landing page's graphs section plays it (`preload=none`; the CSP's default-src 'self' covers media).
 
+- 2026-12-12 **Expansion Round submitted:** owner sent the OpenServ Graph Sharding form (confirmation screen seen) and is filling the SERV Graph Sharding feedback form (scenarios: payments/fintech, data checks/validation). Demo post on X: https://x.com/RitaCryptoTips/status/2131639940853248321.
+
 ## Open questions
 
 1. `kpass agent session execute` output format (body, headers, `--json`?).

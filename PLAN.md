@@ -176,6 +176,8 @@ Afternoon:
 - [x] Graph Sharding demo video (8 Dec; white-frame version the same day). Its landing scene still shows the old 6-node read card
 - [ ] X post and the form
 
+- [x] 🧑 Expansion Round: X post with the video and graph images, and the submission form — done 12 Dec
+
 ## Kite × SERV Builder Rewards (Dec 2026 – Feb 2027)
 
 Each month: at least one meaningful feature, fix or test merged into `main`, authored by the owner's
