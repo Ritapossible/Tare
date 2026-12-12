@@ -270,6 +270,8 @@ Anyone (human or agent) picking this up should read this file and `SPEC.md` firs
 
 - 2026-12-11 **Video rebuilt (2:11), same format and voice (Kokoro af_heart, 0.95, white frame):** the receipt scene now shows `rcpt_9fb07c22-89b8-4ec4-a7eb-e9ef0735a55d` (all three graph runs). Rendering found the landing read-claims card's big number still said 6 while its text said 8; fixed and `test/steps.test.js` now checks the big number too (fails on 6). Kokoro model files are fetched from the kokoro-onnx GitHub release `model-files-v1.0`.
 
+- 2026-12-12 **Graph Sharding video published:** on X at https://x.com/RitaCryptoTips/status/2131639940853248321 (owner's post). X compresses it, so the full 1080p file is committed as `web/video/tare-graph-sharding.mp4` (12.8 MB, `.gitignore` exception) and served by the site at /video/tare-graph-sharding.mp4; the README shows a poster linking to it and the landing page's graphs section plays it (`preload=none`; the CSP's default-src 'self' covers media).
+
 ## Open questions
 
 1. `kpass agent session execute` output format (body, headers, `--json`?).

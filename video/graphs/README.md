@@ -1,6 +1,6 @@
 # Graph Sharding demo video
 
-`tare-graph-sharding.mp4` (2:11, 1920x1080, not committed: `*.mp4` is gitignored) and its captions
+`tare-graph-sharding.mp4` (2:11, 1920x1080; the build output here is gitignored, and the published copy is committed as `web/video/tare-graph-sharding.mp4`, served at tare-agent.vercel.app/video/tare-graph-sharding.mp4) and its captions
 `tare-graph-sharding.srt` are built from this folder:
 
 | Step | Command | What it does |

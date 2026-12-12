@@ -10,6 +10,7 @@ plain code, and keeps an evidence-backed record of every seller that over-promis
 stops buying from it.
 
 - **Live site:** https://tare-agent.vercel.app (the published run, read-only)
+- **Demo video (Graph Sharding, 2:11):** [full quality, 1080p](https://tare-agent.vercel.app/video/tare-graph-sharding.mp4) · [on X](https://x.com/RitaCryptoTips/status/2131639940853248321)
 - **Demo video (first round):** https://x.com/RitaCryptoTips/status/2120768705210532348 (1:50, voice-over and subtitles)
 - **Built for:** SERV Hackathon 02, Kite track, and the Expansion Round (SERV Graph Sharding)
 - **Networks:** Kite testnet by default. Base mainnet only through a Kite Passport session the owner
@@ -18,6 +19,10 @@ stops buying from it.
 > Pay per record? Then someone has to count the records.
 
 ## What's new: SERV Graph Sharding (Expansion Round)
+
+[![Watch the Graph Sharding demo (2:11, 1080p, voice-over and subtitles)](web/video/tare-graph-sharding.jpg)](https://tare-agent.vercel.app/video/tare-graph-sharding.mp4)
+
+**▶ [Watch the demo in full quality (2:11, 1080p)](https://tare-agent.vercel.app/video/tare-graph-sharding.mp4)** · [the same video on X](https://x.com/RitaCryptoTips/status/2131639940853248321) · [file in this repo](web/video/tare-graph-sharding.mp4)
 
 > **Judging?** [`JUDGES.md`](JUDGES.md): a three-minute path, each claim with how to check it and the
 > evidence, and what this does not show.
@@ -418,9 +423,13 @@ then the live console making real Kite testnet payments (A disputed, A stopped, 
 receipt, another agent being warned, and the check page. Watch it on X:
 https://x.com/RitaCryptoTips/status/2120768705210532348. It is built from [`video/`](video/README.md)
 (scenes recorded from Chrome, voice by the open-source Kokoro model running locally); the rendered
-file is not committed. The Graph Sharding video (2:11, same format and voice) is built from
+file is not committed.
+
+Graph Sharding: a 2:11 video in the same format and voice, built from
 [`video/graphs/`](video/graphs/README.md): the three graphs in the SERV console, a live check of all
-three, and a mainnet receipt carrying all three graph runs.
+three, and a mainnet receipt carrying all three graph runs. Watch it in full quality at
+https://tare-agent.vercel.app/video/tare-graph-sharding.mp4 (committed as [`web/video/tare-graph-sharding.mp4`](web/video/tare-graph-sharding.mp4)) or on X:
+https://x.com/RitaCryptoTips/status/2131639940853248321.
 
 ## Tests
 

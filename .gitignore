@@ -7,3 +7,5 @@ node_modules/
 # demo video: build output is not committed (sources in video/ are)
 /video/build/
 *.mp4
+# the Graph Sharding demo, served by the site in full quality
+!web/video/*.mp4

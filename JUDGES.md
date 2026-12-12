@@ -12,6 +12,7 @@ and open their run ids in the console's Runs panel.
 
 ## Three minutes
 
+0. **The 2:11 demo video**, [full quality](https://tare-agent.vercel.app/video/tare-graph-sharding.mp4) or [on X](https://x.com/RitaCryptoTips/status/2131639940853248321).
 1. **The landing page's graph cards**: [tare-agent.vercel.app/#graphs](https://tare-agent.vercel.app/#graphs).
    Three graphs with their `gr_` ids and node mix.
 2. **The console**: [README → In the SERV console](README.md#whats-new-serv-graph-sharding-expansion-round).
