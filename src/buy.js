@@ -42,7 +42,7 @@ export function createBuyer(deps) {
     return run;
   }
 
-  async function buyOnce(url, { requestId, allowFeedHold = false, expect = null } = {}) {
+  async function buyOnce(url, { requestId, allowFeedHold = false, expect = null, shop = null } = {}) {
     const origin = originOf(url);
     const request_id = requestId ?? newId();
     const idempotency_key = `${origin}|${request_id}`;
@@ -79,6 +79,7 @@ export function createBuyer(deps) {
       graph_runs: [], // SERV Graph Sharding runs for this buy: { graph, graph_id, run_id, ms, path?, error? }
       graph_notes: [],
       offer_check: null, // tare-check-offer vs the payment guard, before payment (evidence only)
+      shop: shop && typeof shop === "object" ? shop : null, // how the seller was chosen from Kite's catalog (src/shop.js), if it was
       created_at: now(),
     };
 

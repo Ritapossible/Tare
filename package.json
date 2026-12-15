@@ -17,7 +17,8 @@
     "graph:failures": "node scripts/graph_failures.mjs",
     "graph:cost": "node scripts/graph_cost.mjs",
     "graph:stress": "node scripts/graph_retry_stress.mjs",
-    "eval:real": "node scripts/real_eval.mjs"
+    "eval:real": "node scripts/real_eval.mjs",
+    "shop": "node scripts/shop.mjs"
   },
   "dependencies": {
     "@noble/curves": "1.9.1",

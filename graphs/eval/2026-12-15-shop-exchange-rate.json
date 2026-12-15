@@ -1,0 +1,740 @@
+{
+  "at": "2026-12-15T17:44:18.495Z",
+  "words": [
+    "exchange rate"
+  ],
+  "values": {},
+  "expect_count": null,
+  "matched": 36,
+  "candidates": [
+    {
+      "id": "0c8de202937f0c1617b916e0",
+      "host": "toolcall.click",
+      "origin": "https://toolcall.click",
+      "catalog": {
+        "rank": 1,
+        "job": "get currency exchange rates from the European Central Bank",
+        "summary": "Returns European Central Bank foreign exchange reference rates for a base currency, optionally filtered to chosen target currencies. Updated daily.",
+        "price_usd": 0.002,
+        "state": "works",
+        "state_date": "2026-10-07",
+        "example": true
+      },
+      "url": "https://toolcall.click/t/fx/rates?base=USD",
+      "status": "ranked",
+      "why": null,
+      "units": "2000",
+      "offer": {
+        "pay": true,
+        "units": "2000",
+        "usd": 0.002
+      },
+      "offer_check": {
+        "pay": true,
+        "units": "2000",
+        "reasons": [],
+        "contract_notes": [],
+        "agrees": true,
+        "guard": "pay"
+      },
+      "advertised": "Foreign exchange reference rates from the European Central Bank. Base currency plus optional symbols filter. Updated daily on ECB schedule. JSON response. $0.002 USDC per call, pay via x402, no API key.",
+      "claims": {
+        "claimed_count": null,
+        "unique": null,
+        "fields": null,
+        "no_nulls": null,
+        "max_age_hours": null
+      },
+      "read_notes": [
+        "claims dropped, not in the seller's text: fields"
+      ],
+      "graph_runs": [
+        {
+          "graph": "tare-check-offer",
+          "graph_id": "gr_591104f7d6af9324",
+          "run_id": "e77e90f5-a9fd-434b-9068-ccaa5951bede",
+          "ms": 1089,
+          "tokens": {
+            "input": 2237,
+            "output": 36,
+            "reasoning": 0
+          },
+          "path": "pay"
+        },
+        {
+          "graph": "tare-read-claims",
+          "graph_id": "gr_52b765a72a3180bf",
+          "run_id": "fa3c8d4d-21aa-424f-93c8-c03c2ca46ec6",
+          "ms": 3138,
+          "tokens": {
+            "input": 5823,
+            "output": 395,
+            "reasoning": 292
+          },
+          "path": "read"
+        }
+      ],
+      "notes": [
+        "no values given: this is the catalog's own example call"
+      ],
+      "record": {
+        "buys": 0,
+        "clean": 0,
+        "disputes": 0,
+        "held": null
+      },
+      "place": 3
+    },
+    {
+      "id": "3a941d3901f889c69e14f2e1",
+      "host": "bykaranteli.com",
+      "origin": "https://bykaranteli.com",
+      "catalog": {
+        "rank": 2,
+        "job": "get settled funding rate history per exchange and settlement",
+        "summary": "Settled funding rate history at per-venue, per-settlement level (each 8h print with its exchange) for carry and basis work.",
+        "price_usd": 0.1,
+        "state": "works",
+        "state_date": "2026-10-20",
+        "example": true
+      },
+      "url": "https://bykaranteli.com/api/x402/funding-history?symbol=BTC&limit=500",
+      "status": "skipped",
+      "why": "the payment guard refuses: a payment option asks 100000 units on eip155:8453, above the per-call cap of 20000",
+      "units": null,
+      "offer": {
+        "pay": false,
+        "reason": "a payment option asks 100000 units on eip155:8453, above the per-call cap of 20000"
+      },
+      "offer_check": {
+        "pay": false,
+        "units": null,
+        "reasons": [
+          "100000 units on eip155:8453 is above the per-call cap",
+          "100000 units on solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp is above the per-call cap"
+        ],
+        "contract_notes": [],
+        "agrees": true,
+        "guard": "refuse"
+      },
+      "advertised": null,
+      "claims": null,
+      "read_notes": [],
+      "graph_runs": [
+        {
+          "graph": "tare-check-offer",
+          "graph_id": "gr_591104f7d6af9324",
+          "run_id": "66f39414-817e-46d0-ba8a-1ea0d641802b",
+          "ms": 733,
+          "tokens": {
+            "input": 2237,
+            "output": 36,
+            "reasoning": 0
+          },
+          "path": "refuse"
+        }
+      ],
+      "notes": [
+        "no values given: this is the catalog's own example call"
+      ],
+      "record": {
+        "buys": 0,
+        "clean": 0,
+        "disputes": 0,
+        "held": null
+      }
+    },
+    {
+      "id": "c8cc0be6fceb38c07195a968",
+      "host": "api.sitecheck-api.workers.dev",
+      "origin": "https://api.sitecheck-api.workers.dev",
+      "catalog": {
+        "rank": 3,
+        "job": "convert currency amount with ECB exchange rates",
+        "summary": "Currency exchange rates from the European Central Bank (about 30 currencies, back to 1999): latest or by date, amount conversion, or a daily series.",
+        "price_usd": 0.001,
+        "state": "works",
+        "state_date": "2026-10-21",
+        "example": true
+      },
+      "url": "https://api.sitecheck-api.workers.dev/api/fx?amount=250&from=USD&to=EUR%2CGBP%2CTRY",
+      "status": "skipped",
+      "why": "the payment guard refuses: the seller offers a payment option that is not native USDC on a known network with the exact scheme (exact on eip155:5042); Tare pays only when every option is",
+      "units": null,
+      "offer": {
+        "pay": false,
+        "reason": "the seller offers a payment option that is not native USDC on a known network with the exact scheme (exact on eip155:5042); Tare pays only when every option is"
+      },
+      "offer_check": {
+        "pay": false,
+        "units": null,
+        "reasons": [
+          "exact on eip155:5042 is not native USDC with the exact scheme",
+          "exact on eip155:480 is not native USDC with the exact scheme",
+          "exact on eip155:42220 is not native USDC with the exact scheme",
+          "exact on stellar:pubnet is not native USDC with the exact scheme",
+          "exact on xrpl:0 is not native USDC with the exact scheme",
+          "unreadable amount on xrpl:0",
+          "exact on xrpl:0 is not native USDC with the exact scheme"
+        ],
+        "contract_notes": [],
+        "agrees": true,
+        "guard": "refuse"
+      },
+      "advertised": null,
+      "claims": null,
+      "read_notes": [],
+      "graph_runs": [
+        {
+          "graph": "tare-check-offer",
+          "graph_id": "gr_591104f7d6af9324",
+          "run_id": "7a2bc6cf-873f-4929-891e-b16c08be7d24",
+          "ms": 639,
+          "tokens": {
+            "input": 2237,
+            "output": 36,
+            "reasoning": 0
+          },
+          "path": "refuse"
+        }
+      ],
+      "notes": [
+        "no values given: this is the catalog's own example call"
+      ],
+      "record": {
+        "buys": 0,
+        "clean": 0,
+        "disputes": 0,
+        "held": null
+      }
+    },
+    {
+      "id": "6e5e041321c4e340cb94f3d9",
+      "host": "api.printmoneylab.com",
+      "origin": "https://api.printmoneylab.com",
+      "catalog": {
+        "rank": 4,
+        "job": "get current USD/KRW exchange rate",
+        "summary": "Returns the current USD/KRW foreign exchange rate, no inputs. Use for the dollar to Korean won rate only, not crypto prices.",
+        "price_usd": 0.001,
+        "state": "works",
+        "state_date": "2026-10-06",
+        "example": true
+      },
+      "url": "https://api.printmoneylab.com/api/v1/fx-rate",
+      "status": "ranked",
+      "why": null,
+      "units": "1000",
+      "offer": {
+        "pay": true,
+        "units": "1000",
+        "usd": 0.001
+      },
+      "offer_check": {
+        "pay": true,
+        "units": "1000",
+        "reasons": [],
+        "contract_notes": [],
+        "agrees": true,
+        "guard": "pay"
+      },
+      "advertised": "Current USD/KRW foreign exchange rate",
+      "claims": {
+        "claimed_count": null,
+        "unique": null,
+        "fields": null,
+        "no_nulls": null,
+        "max_age_hours": null
+      },
+      "read_notes": [],
+      "graph_runs": [
+        {
+          "graph": "tare-check-offer",
+          "graph_id": "gr_591104f7d6af9324",
+          "run_id": "5e3f2ac1-854f-4f11-ba4d-df48fc227d7b",
+          "ms": 733,
+          "tokens": {
+            "input": 2237,
+            "output": 36,
+            "reasoning": 0
+          },
+          "path": "pay"
+        },
+        {
+          "graph": "tare-read-claims",
+          "graph_id": "gr_52b765a72a3180bf",
+          "run_id": "4bcfb67e-9af2-467c-81ab-8e5f9ebbf961",
+          "ms": 2791,
+          "tokens": {
+            "input": 5787,
+            "output": 261,
+            "reasoning": 162
+          },
+          "path": "read"
+        }
+      ],
+      "notes": [
+        "no values given: this is the catalog's own example call"
+      ],
+      "record": {
+        "buys": 0,
+        "clean": 0,
+        "disputes": 0,
+        "held": null
+      },
+      "place": 1
+    },
+    {
+      "id": "f2a2d407ecdba3ae53b89d10",
+      "host": "rubric-protocol.com",
+      "origin": "https://rubric-protocol.com",
+      "catalog": {
+        "rank": 5,
+        "job": "get HBAR exchange rate (attested Hedera fact)",
+        "summary": "Returns the attested HBAR exchange rate on Hedera, with the ML-DSA-65 attestation ID of the served snapshot.",
+        "price_usd": 0.001,
+        "state": "works",
+        "state_date": "2026-10-20",
+        "example": true
+      },
+      "url": "https://rubric-protocol.com/v1/x402/hedera-facts/exchange-rate",
+      "status": "skipped",
+      "why": "the payment guard refuses: the seller offers a payment option that is not native USDC on a known network with the exact scheme (exact on algorand:wGHE2Pwdvd7S12BL5FaOP20EGYesN73); Tare pays only when every option is",
+      "units": null,
+      "offer": {
+        "pay": false,
+        "reason": "the seller offers a payment option that is not native USDC on a known network with the exact scheme (exact on algorand:wGHE2Pwdvd7S12BL5FaOP20EGYesN73); Tare pays only when every option is"
+      },
+      "offer_check": {
+        "pay": false,
+        "units": null,
+        "reasons": [
+          "exact on algorand:wGHE2Pwdvd7S12BL5FaOP20EGYesN73ktiC1qzkkit8= is not native USDC with the exact scheme"
+        ],
+        "contract_notes": [],
+        "agrees": true,
+        "guard": "refuse"
+      },
+      "advertised": null,
+      "claims": null,
+      "read_notes": [],
+      "graph_runs": [
+        {
+          "graph": "tare-check-offer",
+          "graph_id": "gr_591104f7d6af9324",
+          "run_id": "393aa77d-cf91-4edd-aa0d-c7fc72e0b3ae",
+          "ms": 600,
+          "tokens": {
+            "input": 2237,
+            "output": 36,
+            "reasoning": 0
+          },
+          "path": "refuse"
+        }
+      ],
+      "notes": [
+        "no values given: this is the catalog's own example call"
+      ],
+      "record": {
+        "buys": 0,
+        "clean": 0,
+        "disputes": 0,
+        "held": null
+      }
+    },
+    {
+      "id": "d7b2bc76b5db1f4e9e68eb7e",
+      "host": "4yearcycle.com",
+      "origin": "https://4yearcycle.com",
+      "catalog": {
+        "rank": 6,
+        "job": "get ECB daily foreign exchange reference rates for a base currency",
+        "summary": "Returns official daily ECB reference exchange rates for about 30 currencies, rebased to any listed base currency and optionally filtered to chosen currency codes.",
+        "price_usd": 0.005,
+        "state": "works",
+        "state_date": "2026-10-07",
+        "example": true
+      },
+      "url": "https://4yearcycle.com/x402/fx-rates?base=USD",
+      "status": "ranked",
+      "why": null,
+      "units": "5000",
+      "offer": {
+        "pay": true,
+        "units": "5000",
+        "usd": 0.005
+      },
+      "offer_check": {
+        "pay": true,
+        "units": "5000",
+        "reasons": [],
+        "contract_notes": [],
+        "agrees": true,
+        "guard": "pay"
+      },
+      "advertised": "Official daily foreign exchange reference rates from the European Central Bank (~30 currencies vs EUR, published each business day around 16:00 CET), rebased on request to any listed currency via EUR cross-rates and filtered to a requested symbol list; returns the reference date, the rate table and the ECB source attribution.",
+      "claims": {
+        "claimed_count": null,
+        "unique": null,
+        "fields": null,
+        "no_nulls": null,
+        "max_age_hours": null
+      },
+      "read_notes": [
+        "claims dropped, not in the seller's text: fields"
+      ],
+      "graph_runs": [
+        {
+          "graph": "tare-check-offer",
+          "graph_id": "gr_591104f7d6af9324",
+          "run_id": "00f6e7cc-bfaf-4026-87d2-456cf73c4748",
+          "ms": 589,
+          "tokens": {
+            "input": 2237,
+            "output": 36,
+            "reasoning": 0
+          },
+          "path": "pay"
+        },
+        {
+          "graph": "tare-read-claims",
+          "graph_id": "gr_52b765a72a3180bf",
+          "run_id": "b32a91f4-8e7f-431f-81c3-764b0aaed0c7",
+          "ms": 5289,
+          "tokens": {
+            "input": 7707,
+            "output": 538,
+            "reasoning": 413
+          },
+          "path": "read+window"
+        }
+      ],
+      "notes": [
+        "no values given: this is the catalog's own example call"
+      ],
+      "record": {
+        "buys": 0,
+        "clean": 0,
+        "disputes": 0,
+        "held": null
+      },
+      "place": 7
+    },
+    {
+      "id": "9f8975b2a78b02c7613f22e1",
+      "host": "toolsmith-api.dassad10.workers.dev",
+      "origin": "https://toolsmith-api.dassad10.workers.dev",
+      "catalog": {
+        "rank": 7,
+        "job": "get currency exchange rates from the European Central Bank",
+        "summary": "European Central Bank reference rates, updated daily on the ECB schedule: foreign exchange rates for a base currency, with an optional symbols filter. Returns the base currency, the rate date and a map of currency rates.",
+        "price_usd": 0.002,
+        "state": "works",
+        "state_date": "2026-10-07",
+        "example": true
+      },
+      "url": "https://toolsmith-api.dassad10.workers.dev/t/fx/rates?base=USD&symbols=EUR%2CGBP%2CJPY",
+      "status": "ranked",
+      "why": null,
+      "units": "2000",
+      "offer": {
+        "pay": true,
+        "units": "2000",
+        "usd": 0.002
+      },
+      "offer_check": {
+        "pay": true,
+        "units": "2000",
+        "reasons": [],
+        "contract_notes": [],
+        "agrees": true,
+        "guard": "pay"
+      },
+      "advertised": "Foreign exchange reference rates from the European Central Bank. Base currency plus optional symbols filter. Updated daily on ECB schedule. JSON response. $0.002 USDC per call, pay via x402, no API key.",
+      "claims": {
+        "claimed_count": null,
+        "unique": null,
+        "fields": null,
+        "no_nulls": null,
+        "max_age_hours": null
+      },
+      "read_notes": [
+        "claims dropped, not in the seller's text: fields"
+      ],
+      "graph_runs": [
+        {
+          "graph": "tare-check-offer",
+          "graph_id": "gr_591104f7d6af9324",
+          "run_id": "43892663-515a-45f2-aaa2-ffd09d9809a8",
+          "ms": 1062,
+          "tokens": {
+            "input": 2237,
+            "output": 36,
+            "reasoning": 0
+          },
+          "path": "pay"
+        },
+        {
+          "graph": "tare-read-claims",
+          "graph_id": "gr_52b765a72a3180bf",
+          "run_id": "612a1d31-c2ec-47ab-af30-2cf0105578bf",
+          "ms": 4357,
+          "tokens": {
+            "input": 5823,
+            "output": 536,
+            "reasoning": 433
+          },
+          "path": "read"
+        }
+      ],
+      "notes": [
+        "no values given: this is the catalog's own example call"
+      ],
+      "record": {
+        "buys": 0,
+        "clean": 0,
+        "disputes": 0,
+        "held": null
+      },
+      "place": 4
+    },
+    {
+      "id": "2759bc1d6bc61dba53dfb82a",
+      "host": "x402.ottoai.services",
+      "origin": "https://x402.ottoai.services",
+      "catalog": {
+        "rank": 8,
+        "job": "get foreign exchange rates against USD",
+        "summary": "USD-base FX rates: 12 live majors refreshed every minute with a market-open flag, plus the ECB daily reference for about 30 currencies.",
+        "price_usd": 0.001,
+        "state": "works",
+        "state_date": "2026-10-06",
+        "example": true
+      },
+      "url": "https://x402.ottoai.services/fx-rates",
+      "status": "ranked",
+      "why": null,
+      "units": "1000",
+      "offer": {
+        "pay": true,
+        "units": "1000",
+        "usd": 0.001
+      },
+      "offer_check": {
+        "pay": true,
+        "units": "1000",
+        "reasons": [],
+        "contract_notes": [],
+        "agrees": true,
+        "guard": "pay"
+      },
+      "advertised": "Live + reference foreign-exchange (forex) rates, base USD. LIVE near-real-time mid quotes for the 12 most-traded currencies (EUR, GBP, JPY, CHF, CAD, AUD, NZD, CNY, HKD, SGD, SEK, KRW), refreshed every minute with a market-open flag, PLUS the official ECB daily reference table for ~30 currencies. Derive any cross-rate or pair. For agents pricing cross-border ops, treasury, invoicing and FX conversion. Keyless, pay-per-call.",
+      "claims": {
+        "claimed_count": 12,
+        "unique": null,
+        "fields": null,
+        "no_nulls": null,
+        "max_age_hours": null
+      },
+      "read_notes": [],
+      "graph_runs": [
+        {
+          "graph": "tare-check-offer",
+          "graph_id": "gr_591104f7d6af9324",
+          "run_id": "4d0e92f2-2a3d-4e08-b3dd-6435ee9cde79",
+          "ms": 648,
+          "tokens": {
+            "input": 2237,
+            "output": 36,
+            "reasoning": 0
+          },
+          "path": "pay"
+        },
+        {
+          "graph": "tare-read-claims",
+          "graph_id": "gr_52b765a72a3180bf",
+          "run_id": "ce58b700-e21e-4533-b8e3-32f97bb33a61",
+          "ms": 17099,
+          "tokens": {
+            "input": 7801,
+            "output": 2213,
+            "reasoning": 2097
+          },
+          "path": "read+window"
+        }
+      ],
+      "notes": [
+        "no values given: this is the catalog's own example call"
+      ],
+      "record": {
+        "buys": 0,
+        "clean": 0,
+        "disputes": 0,
+        "held": null
+      },
+      "place": 2
+    },
+    {
+      "id": "a60905259365f587f29b6706",
+      "host": "vibesprings.net",
+      "origin": "https://vibesprings.net",
+      "catalog": {
+        "rank": 9,
+        "job": "get currency exchange rates from the European Central Bank",
+        "summary": "European Central Bank (ECB) data, over 30 fiat currencies: spot and historical currency exchange rates for a base currency. Covers USD, EUR, GBP, JPY, CAD, CHF and AUD among others.",
+        "price_usd": 0.002,
+        "state": "works",
+        "state_date": "2026-10-20",
+        "example": true
+      },
+      "url": "https://vibesprings.net/api/exchange?base=USD&to=EUR%2CGBP%2CJPY&date=latest",
+      "status": "ranked",
+      "why": null,
+      "units": "2000",
+      "offer": {
+        "pay": true,
+        "units": "2000",
+        "usd": 0.002
+      },
+      "offer_check": {
+        "pay": true,
+        "units": "2000",
+        "reasons": [],
+        "contract_notes": [],
+        "agrees": true,
+        "guard": "pay"
+      },
+      "advertised": "Foreign exchange (Forex) rate database sourced from the European Central Bank (ECB). Access real-time spot rates, historical currency matrices, and cross-rate charts for over 30 global fiat currencies (including USD, EUR, GBP, JPY, CAD, CHF, AUD). Ideal for international billing, accounting ledger reconciliations, and currency pricing calculators.",
+      "claims": {
+        "claimed_count": null,
+        "unique": null,
+        "fields": null,
+        "no_nulls": null,
+        "max_age_hours": null
+      },
+      "read_notes": [
+        "claims dropped, not in the seller's text: claimed_count"
+      ],
+      "graph_runs": [
+        {
+          "graph": "tare-check-offer",
+          "graph_id": "gr_591104f7d6af9324",
+          "run_id": "9adcf877-bc17-4b44-bf14-3d9c7954001a",
+          "ms": 516,
+          "tokens": {
+            "input": 2237,
+            "output": 36,
+            "reasoning": 0
+          },
+          "path": "pay"
+        },
+        {
+          "graph": "tare-read-claims",
+          "graph_id": "gr_52b765a72a3180bf",
+          "run_id": "a41a40b3-9028-40c8-ae0a-d480ad127121",
+          "ms": 7342,
+          "tokens": {
+            "input": 7721,
+            "output": 845,
+            "reasoning": 729
+          },
+          "path": "read+window"
+        }
+      ],
+      "notes": [
+        "no values given: this is the catalog's own example call"
+      ],
+      "record": {
+        "buys": 0,
+        "clean": 0,
+        "disputes": 0,
+        "held": null
+      },
+      "place": 5
+    },
+    {
+      "id": "d7ff5cda1b5411b6daba8ac3",
+      "host": "brasil-dados-api.onrender.com",
+      "origin": "https://brasil-dados-api.onrender.com",
+      "catalog": {
+        "rank": 10,
+        "job": "get USD/BRL and EUR/BRL exchange rates from the Central Bank of Brazil",
+        "summary": "Returns official USD/BRL and EUR/BRL exchange rates based on PTAX from the Central Bank of Brazil. No inputs.",
+        "price_usd": 0.002,
+        "state": "works",
+        "state_date": "2026-10-06",
+        "example": true
+      },
+      "url": "https://brasil-dados-api.onrender.com/cambio",
+      "status": "ranked",
+      "why": null,
+      "units": "2000",
+      "offer": {
+        "pay": true,
+        "units": "2000",
+        "usd": 0.002
+      },
+      "offer_check": {
+        "pay": true,
+        "units": "2000",
+        "reasons": [],
+        "contract_notes": [],
+        "agrees": true,
+        "guard": "pay"
+      },
+      "advertised": "Official USD/BRL and EUR/BRL exchange rates (PTAX, Central Bank of Brazil).",
+      "claims": {
+        "claimed_count": null,
+        "unique": null,
+        "fields": null,
+        "no_nulls": null,
+        "max_age_hours": null
+      },
+      "read_notes": [],
+      "graph_runs": [
+        {
+          "graph": "tare-check-offer",
+          "graph_id": "gr_591104f7d6af9324",
+          "run_id": "5e955a7b-8ad9-494e-867a-29302e217636",
+          "ms": 529,
+          "tokens": {
+            "input": 2237,
+            "output": 36,
+            "reasoning": 0
+          },
+          "path": "pay"
+        },
+        {
+          "graph": "tare-read-claims",
+          "graph_id": "gr_52b765a72a3180bf",
+          "run_id": "5cb8cecc-d9ca-47b6-8a5d-4421773d3d27",
+          "ms": 2122,
+          "tokens": {
+            "input": 5801,
+            "output": 200,
+            "reasoning": 101
+          },
+          "path": "read"
+        }
+      ],
+      "notes": [
+        "no values given: this is the catalog's own example call"
+      ],
+      "record": {
+        "buys": 0,
+        "clean": 0,
+        "disputes": 0,
+        "held": null
+      },
+      "place": 6
+    }
+  ],
+  "ranked": 7,
+  "best": {
+    "id": "6e5e041321c4e340cb94f3d9",
+    "host": "api.printmoneylab.com",
+    "url": "https://api.printmoneylab.com/api/v1/fx-rate",
+    "usd": 0.001
+  },
+  "graph_runs": 17
+}

@@ -3,7 +3,9 @@
 import { createBuyer, paymentKey } from "./buy.js";
 import { withLock } from "./lock.js";
 import { randomUUID } from "node:crypto";
-import { createKpass, passportCapsFromEnv, checkPassportChallenge, readChallenge, kpassProfileFromEnv } from "./kpass.js";
+import { createKpass, passportCapsFromEnv, checkPassportChallenge, readChallenge, kpassProfileFromEnv, PROFILES } from "./kpass.js";
+import { createCatalog } from "./catalog.js";
+import { shopAround } from "./shop.js";
 import { createX402Direct } from "./x402direct.js";
 import { readFileSync, appendFileSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
@@ -154,5 +156,29 @@ export function withRawLog(rail, onRaw) {
       log(res.raw, url);
       return res;
     },
+  };
+}
+
+// Shop around in Kite's catalog before buying (src/shop.js). Reads only: nothing is paid. Sellers are
+// judged as Tare would pay them on mainnet: the Passport guard with the mainnet profile and caps, and
+// the session's spend so far when a session is pinned. Graphs run when their ids are set.
+export function createShopper({ storePath = STORE_PATH, graphs = graphIdsFromEnv(), catalog = createCatalog(), fetchImpl } = {}) {
+  const store = fileStore(storePath);
+  const profile = PROFILES.mainnet;
+  const caps = passportCapsFromEnv();
+  const session = process.env.TARE_KPASS_SESSION || "(no session)";
+  const spent = () => store.passportSpent(`mainnet|${session}`);
+  const guard = (ch) => checkPassportChallenge(ch, { spent: spent(), caps, profile });
+  let complete;
+  const direct = (prose) => {
+    complete ??= createServComplete({ apiKey: process.env.SERV_API_KEY });
+    return extractClaims(prose, { complete });
+  };
+  const apiKey = process.env.SERV_API_KEY;
+  const extract = graphs?.read && apiKey ? createGraphExtract({ graphId: graphs.read, apiKey, fallback: direct, source: "advertisement" }) : null;
+  const checkOffer = graphs?.offer && apiKey ? createGraphOffer({ graphId: graphs.offer, apiKey, caps, spent, own: (ch, { spent: s }) => checkPassportChallenge(ch, { spent: s, caps, profile }) }) : null;
+  return {
+    store,
+    shop: (args) => shopAround(args, { catalog, store, readAdvertisement: (u) => readAdvertisement(u, fetchImpl ? { fetchImpl } : {}), guard, checkOffer, extract }),
   };
 }

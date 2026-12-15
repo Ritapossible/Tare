@@ -117,6 +117,46 @@ In all three the offer graph agreed with the payment guard and the verify graph 
 The read graph took the read+window branch (about 7 s); offer and verify each took under 1.1 s. The
 graph run ids are on each receipt's **Graph runs** card.
 
+## Shop around in Kite's catalog before paying (15 Dec 2026)
+
+Until now Tare checked a seller you chose. Now it can choose: give it the kind of data you want and
+your values, and it searches **Kite's paid-service catalog**, reads every candidate's 402 offer
+**without paying**, and ranks the sellers it would pay. `--buy` then buys from the first one through
+the normal buy flow, and the receipt says how the seller was chosen.
+
+```
+node scripts/shop.mjs weather forecast --set lat=51.5074 --set lon=-0.1278 --save
+node scripts/shop.mjs exchange rate --top 10 --save
+```
+
+For each catalog seller, **Tare's code decides**, in this order, and the first failure is the reason
+it is skipped:
+
+1. **Tare's own record:** a seller Tare holds is skipped and its 402 is never even read.
+2. **Kite's record of the endpoint:** only ones whose latest real call worked (`untested` and `broken` are skipped).
+3. **Your order:** the seller must take every value you gave (a seller that ignores `lat`/`lon` would answer
+   for the catalog's example city instead), and it must be a GET without a body. With no values, Tare uses
+   the catalog's own verified example call and says so.
+4. **The payment guard** on the seller's 402: every option native USDC, one on Base, at most $0.02 a call.
+5. **The price:** a 402 asking more than Kite's catalog lists is skipped.
+6. **Ranking:** cheapest first, then more clean buys on Tare's record, then the catalog's order.
+
+**The SERV graphs read and cross-check, never choose.** `tare-check-offer` runs on every offer that was read
+(its pay/refuse is compared with the guard's), and `tare-read-claims` reads each ranked seller's own 402
+description into claims, shown and kept for the buy, never ranked on. No catalog text goes to SERV.
+Catalog search uses Kite's `ksearch` CLI (public reads, spawned with an argv array).
+
+Measured live on 15 Dec, no payment ([`graphs/eval/`](graphs/eval/)):
+
+| Search | Looked at | Tare would pay | Skipped, and why | Graph runs |
+|---|---|---|---|---|
+| `exchange rate`, catalog examples | 10 | 7 (best: $0.001) | over the $0.02 cap (1); a payment option on another chain that is not native USDC: Arc, Algorand (2) | 17, every offer check agrees with the guard |
+| `weather forecast`, London by lat/lon | 12 | 1 (weather.hugen.tokyo, 4 clean buys on record) | needs a city or place name, or does not take lat/lon (8); a payment option on another chain (2); untested in Kite's catalog (1) | 4, all agree |
+
+Earlier runs the same day also caught two weather sellers whose 402 asked more than their catalog listing
+($0.002 against $0.001, and $0.01 against $0.005). Tests: `test/shop.test.js` (17), with a fake catalog,
+fake 402s and fake graphs.
+
 ## Quick start
 
 Requires Node 22 or newer.
@@ -124,7 +164,7 @@ Requires Node 22 or newer.
 ```
 git clone https://github.com/Ritapossible/Tare && cd Tare
 npm ci
-npm test                      # 294 tests; SERV, graphs and the payment rail are faked, no network
+npm test                      # 311 tests; SERV, graphs and the payment rail are faked, no network
 cp .env.example .env          # then set SERV_API_KEY
 node scripts/serv_check.mjs   # one real SERV call through the production client
 npm run app                   # live console on http://127.0.0.1:4020/app
@@ -375,6 +415,7 @@ The graphs in use: `TARE_GRAPH_OFFER=gr_591104f7d6af9324`, `TARE_GRAPH_READ=gr_5
 |---|---|
 | `npm run app` | Local console with live Buy buttons |
 | `node scripts/buy.mjs <a\|b\|url>` | One buy (`--request-id`, `--expect-count N`, `--allow-feed-hold`) |
+| `node scripts/shop.mjs <kind of data>` (`npm run shop`) | Shop around in Kite's catalog: rank the sellers Tare would pay, without paying (`--set name=value`, `--expect-count N`, `--top N`, `--save`; `--buy` buys from the first) |
 | `node scripts/graph_check.mjs` (`npm run graph:check`) | Live check of every configured graph against Tare's code, no payment |
 | `node scripts/graph_failures.mjs` (`npm run graph:failures`) | Live failure paths of every graph (an id no graph has, another graph's input, a short time budget), no payment; `--save` to `graphs/eval/` |
 | `node scripts/real_eval.mjs` | Held-out extraction eval on 24 real sellers' own descriptions (`--graph`, `--direct`, `--runs=3`, `--save`) |
@@ -437,7 +478,7 @@ https://x.com/RitaCryptoTips/status/2131639940853248321.
 npm test
 ```
 
-294 tests with `node --test`. SERV, the graphs and the payment rail are injected fakes, so tests never
+311 tests with `node --test`. SERV, the graphs and the payment rail are injected fakes, so tests never
 touch the network. Test hashes are obviously fake (`0xTEST…`, `0x7e57…`).
 
 ## License

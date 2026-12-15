@@ -38,6 +38,7 @@ a graph.
 | SERV output | No | Whitelisted to four typed fields; anything else dropped; grounded in the seller's text |
 | Graph output | No | Claims re-parsed and re-grounded; verdicts and pay/refuse only compared; explanation number-checked; branch checked |
 | `kpass` output | Yes, for payment facts | Hash taken only from kpass's `payment.transaction_hash` or `PAYMENT-RESPONSE`, 32-byte hex only; absent ⇒ no hash |
+| Kite catalog (`ksearch` output) | No | Ids and hosts validated; call URLs must be https on the card's host; only hosts, ids, prices and states are kept; never sent to SERV or a graph |
 | Seller URL from user | Yes | `new URL()` parsed; origin is the blocklist key |
 
 The decision path (`check.js` → `buy.js`) never reads a string a model or a graph wrote except the
@@ -55,6 +56,8 @@ src/
                  exampleFields (the 402's bazaar example)
   graph.js       the only caller of SERV graphs: runGraph (run id, ms, tokens), createGraphExtract,
                  createGraphVerify (v2/v3), createGraphOffer, graph schemas, graphIdsFromEnv
+  catalog.js     Kite's catalog through `ksearch` (argv, no shell): search(words), detail(id), parsers
+  shop.js        shopAround: read each catalog seller's 402 unpaid, guard, rank in code; callUrl, shopSummary
   explain.js     dispute explanation prompt + checkExplanation (every number must be in the facts)
   kpass.js       execute(url) → { status, bodyText, paymentHash|null, network?, raw }
                  the Passport guard (checkPassportChallenge, caps, ledger); spawns `kpass` with an

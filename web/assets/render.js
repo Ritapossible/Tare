@@ -443,3 +443,23 @@ export function graphRunsHTML(r) {
     <table class="rules"><thead><tr><th>Graph</th><th>Run id</th><th>Branch</th><th>Time</th><th>Tokens in / out</th></tr></thead><tbody>${runs.map(row).join("")}</tbody></table>${totalsText(runs)}${offer}${agree}</div>`;
 }
 
+
+// How the seller was chosen, when Tare shopped around in Kite's catalog first (src/shop.js).
+export function shopHTML(r) {
+  const s = r?.shop;
+  if (!s || typeof s !== "object") return "";
+  const n = (v) => (Number.isSafeInteger(v) ? v : 0);
+  const money = (v) => (typeof v === "number" && Number.isFinite(v) ? `$${esc(v)}` : "-");
+  const others = Array.isArray(s.others) ? s.others : [];
+  const skipped = Array.isArray(s.skipped) ? s.skipped : [];
+  const rows = [
+    ...others.map((o) => `<tr><td>${esc(o.place)}</td><td>${esc(o.host)}</td><td>${money(o.usd)}</td><td class="faint">passed every check</td></tr>`),
+    ...skipped.map((o) => `<tr><td>-</td><td>${esc(o.host)}</td><td>-</td><td class="faint">skipped: ${esc(o.why)}</td></tr>`),
+  ];
+  return `<div class="card shop-card"><h2>Chosen from Kite's catalog</h2>
+    <p>Tare searched Kite's catalog for <strong>${esc(s.words)}</strong>, looked at ${esc(n(s.looked_at))} sellers and read each one's 402 offer without paying.
+    ${esc(n(s.ranked))} passed every check (Tare's own record, Kite's record of the endpoint, the payment guard, and the price against the catalog listing).
+    This seller ranked <strong>#${esc(n(s.place) || 1)}</strong>${s.listed_usd !== null && s.listed_usd !== undefined ? `, listed at ${money(s.listed_usd)}` : ""}.</p>
+    ${rows.length ? `<table class="rules"><thead><tr><th>#</th><th>Other sellers</th><th>402 asks</th><th>Result</th></tr></thead><tbody>${rows.join("")}</tbody></table>` : ""}
+    <p class="faint">Tare's code ranked them: cheapest first, then more clean buys on Tare's record. The SERV graphs read and cross-checked each offer; they never chose.</p></div>`;
+}

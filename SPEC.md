@@ -144,6 +144,26 @@ Rules:
 - Verify v2 (`gr_1ccd8c966328cdd5`) sees only the note and the advertisement; for it, `graphScope()`
   compares only those sources. It verified the first mainnet buy and stays supported.
 
+## Shop around in Kite's catalog (added 15 Dec)
+
+`node scripts/shop.mjs <kind of data> [--set name=value]… [--expect-count N] [--top N] [--save] [--buy]`
+(`src/catalog.js`, `src/shop.js`). No payment unless `--buy`, and then only through the normal buy flow.
+
+- **Search:** Kite's `ksearch` CLI, spawned with an argv array; search words are plain words only (at most 6).
+  Catalog cards and detail views are untrusted data: ids and hosts are validated, and a call URL must be
+  https on the card's own host. No catalog text ever goes to SERV or a graph.
+- **Per candidate, code decides, first failure wins:** (1) an origin Tare holds is skipped and its 402 never
+  read; (2) the catalog state must be `works`; (3) the detail must name the same host and be payable on Base;
+  (4) the call is a GET without a body; with values given, only your values are sent, a value the seller does not
+  take or a required input you did not give is a skip reason; with none, the card's own example is used and marked;
+  (5) the 402 is read without paying; (6) the Passport guard (mainnet profile, caps) must allow it; (7) the 402
+  must not ask more than the catalog lists.
+- **Ranking:** price ascending, then clean buys on Tare's record descending, then catalog rank. Claims never rank.
+- **Graphs:** `tare-check-offer` on every 402 read (compared with the guard, never applied); `tare-read-claims` on
+  each ranked seller's own 402 description (source `advertisement`), shown only. Both runs listed in `graph_runs`.
+- **Receipt:** a buy made with `--buy` stores `shop` (looked at, ranked, place, catalog id and state, listed
+  price, skipped hosts with reasons, others with prices). It holds no catalog prose; the page escapes every value.
+
 ## Delivery and promise sources (added 6 Dec)
 
 - **Records.** Tare's demo sellers send `{prose, rows}`. For any other JSON body, `findRecords()`

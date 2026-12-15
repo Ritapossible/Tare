@@ -516,4 +516,15 @@ Anyone (human or agent) picking this up should read this file and `SPEC.md` firs
   records.json identical except `generated_at` and the signature. verifyFeedSignature ok; a pin of the
   new address passes, a pin of `0x9C81aD8f2B0e3Ff97604F4a3CFCbd6771Df89485` is refused ("signed by …, not the pinned …"). README, WRITEUP
   and the docs page name the new signer and why it changed. The key exists only in this container.
-
+- 15 Dec 2026: **Kite's catalog (`ksearch` 6.13.16).** `ksearch --output json --no-interactive service search
+  <words> --top N` gives `{matched, lines:[{rank, id (24 hex), host, method, path, job, summary, price_usd, route,
+  state works|untested|broken, state_date, example, match}]}`; `service search --example <id>` gives the call URL,
+  inputs (name, in, required), the verified example, reply fields seen and only promised, price and `payable_base`.
+  Reads need no account and no payment. kpass's own `agent directory search` lists one seller, so it is not used.
+- 15 Dec 2026: **Shop around (Builder Rewards, December feature).** Live, unpaid: `exchange rate` looked at 10,
+  Tare would pay 7 (cheapest $0.001), skipped one over the cap and two offering a non-USDC option on another chain
+  (Arc, Algorand); 17 graph runs, every offer check agreed with the guard. `weather forecast` for London by lat/lon:
+  12 looked at, 1 kept (weather.hugen.tokyo, $0.01, 4 clean buys on record); 8 did not take lat/lon or needed a
+  city. Earlier the same day, two weather sellers' 402s asked more than their listing ($0.002 vs $0.001,
+  $0.01 vs $0.005). First draft let a seller that ignores your value answer for the catalog example's city, and
+  mixed example values with yours; both fixed (skip; send only your values) and tested.
