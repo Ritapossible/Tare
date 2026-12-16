@@ -1,6 +1,6 @@
 {
   "mode": "published",
-  "generated_at": "2026-12-11T21:32:52.167Z",
+  "generated_at": "2026-12-16T04:58:12.567Z",
   "model": "gpt-5.4-mini-serv-multipath",
   "prompt_sha256": "7b5d603d7c140d3cf34afc3b525cac2e7ddb4bd001a092f26fa28c89437bec86",
   "sellers": {
@@ -785,6 +785,214 @@
         "version": 3,
         "attempts": 0
       }
+    },
+    {
+      "id": "rcpt_de753f2b-f491-471d-aed2-3d05ff26aa31",
+      "request_id": "5237c8d9-c13b-44be-8943-e1738509df1a",
+      "idempotency_key": "https://weather.hugen.tokyo|5237c8d9-c13b-44be-8943-e1738509df1a",
+      "url": "https://weather.hugen.tokyo/weather/forecast?lat=51.5074&lon=-0.1278&days=3",
+      "origin": "https://weather.hugen.tokyo",
+      "tx_hash": "0x8314363045dc47798efcaf863c0c956ee7d8b0250f55193c2f7b9162f0b21323",
+      "body_sha256": "6abd7b84e547d35d2ba0aa0c6a56504a3063447d9d93c104d9ad4a8f630fd2df",
+      "prompt_sha256": "7b5d603d7c140d3cf34afc3b525cac2e7ddb4bd001a092f26fa28c89437bec86",
+      "payment_rail": "kpass",
+      "payment_network": "eip155:8453",
+      "claims": null,
+      "count": 3,
+      "unique_count": 0,
+      "failed": [],
+      "reason": null,
+      "error": null,
+      "feed_notes": [],
+      "promise": null,
+      "advertised": "Daily weather forecast (1-7 days) by city name — max/min temperature, precipitation amount and probability, peak wind speed per day. Automatic geocoding from city name to coordinates. Structured JSON ready for immediate use in agent workflows. No API keys, no coordinate lookups, no setup needed. Accepts USDC payments on Base and Solana",
+      "advertised_claims": {
+        "claimed_count": null,
+        "unique": null,
+        "fields": null,
+        "no_nulls": null,
+        "max_age_hours": null
+      },
+      "ad_notes": [],
+      "oldest_age_hours": null,
+      "seller_identity": null,
+      "identity_notes": [
+        "this seller origin is not registered as an agent in Kite Passport's directory"
+      ],
+      "requested_claims": {
+        "claimed_count": 3,
+        "unique": null,
+        "fields": null,
+        "no_nulls": null,
+        "max_age_hours": null
+      },
+      "api_schema_url": "https://weather.hugen.tokyo/openapi.json",
+      "schema_notes": [],
+      "graph_runs": [
+        {
+          "graph": "tare-check-offer",
+          "graph_id": "gr_591104f7d6af9324",
+          "run_id": "7d198f70-1393-4a0d-bc50-5a604bb5dc72",
+          "ms": 698,
+          "tokens": {
+            "input": 2237,
+            "output": 36,
+            "reasoning": 0
+          },
+          "path": "pay"
+        },
+        {
+          "graph": "tare-read-claims",
+          "graph_id": "gr_52b765a72a3180bf",
+          "run_id": "2e779cab-504e-46d3-ae77-e16d5858d63b",
+          "ms": 5899,
+          "tokens": {
+            "input": 7725,
+            "output": 635,
+            "reasoning": 495
+          },
+          "path": "read+window"
+        },
+        {
+          "graph": "tare-verify-delivery",
+          "graph_id": "gr_91fd8a79f7accf97",
+          "run_id": "46bcb86c-f4bf-4a6b-b5aa-39e4be5087ca",
+          "ms": 444,
+          "tokens": {
+            "input": 2759,
+            "output": 34,
+            "reasoning": 0
+          },
+          "path": "clean"
+        }
+      ],
+      "graph_notes": [],
+      "offer_check": {
+        "pay": true,
+        "units": "10000",
+        "reasons": [],
+        "contract_notes": [
+          "the order (3) matches the query days=3"
+        ],
+        "agrees": true,
+        "guard": "pay"
+      },
+      "shop": {
+        "words": "weather forecast",
+        "at": "2026-12-16T04:57:51.574Z",
+        "looked_at": 14,
+        "ranked": 1,
+        "place": 1,
+        "catalog_id": "c348379470a9f8fea763f9c8",
+        "catalog_state": "works",
+        "listed_usd": 0.01,
+        "skipped": [
+          {
+            "host": "vibesprings.net",
+            "why": "the seller needs \"location\", which you did not give"
+          },
+          {
+            "host": "x402.tbs-digital.com",
+            "why": "the seller needs \"city\", which you did not give"
+          },
+          {
+            "host": "stabletravel.dev",
+            "why": "does not take lat, lon, days, so it would not answer your order"
+          },
+          {
+            "host": "agent402.tools",
+            "why": "does not take days, so it would not answer your order"
+          },
+          {
+            "host": "api.sitecheck-api.workers.dev",
+            "why": "does not take days, so it would not answer your order"
+          },
+          {
+            "host": "keyronne.com",
+            "why": "Kite's catalog lists it as untested"
+          },
+          {
+            "host": "store.agentexchange.work",
+            "why": "does not take lat, lon, days, so it would not answer your order"
+          },
+          {
+            "host": "api.kadec0.xyz",
+            "why": "does not take lon, days, so it would not answer your order"
+          },
+          {
+            "host": "x402.payperbyte.io",
+            "why": "does not take lat, lon, days, so it would not answer your order"
+          },
+          {
+            "host": "x402.ottoai.services",
+            "why": "the seller needs \"location\", which you did not give"
+          },
+          {
+            "host": "stabletravel.dev",
+            "why": "does not take lat, lon, days, so it would not answer your order"
+          },
+          {
+            "host": "stabletravel.dev",
+            "why": "does not take lat, lon, days, so it would not answer your order"
+          },
+          {
+            "host": "stabletravel.dev",
+            "why": "does not take lat, lon, days, so it would not answer your order"
+          }
+        ],
+        "others": []
+      },
+      "created_at": "2026-12-16T04:57:51.577Z",
+      "status": "clean",
+      "payment_notes": [],
+      "payment_amount_units": "10000",
+      "delivery_kind": "json",
+      "records_path": "days",
+      "schema_claims": {
+        "claimed_count": null,
+        "unique": null,
+        "fields": [
+          "date",
+          "condition",
+          "weather_code",
+          "temp_max_c",
+          "temp_min_c",
+          "precipitation_mm",
+          "precipitation_probability_pct",
+          "wind_max_kmh"
+        ],
+        "no_nulls": null,
+        "max_age_hours": null
+      },
+      "advertised_details": {
+        "rows": 3,
+        "unique_ids": 0,
+        "duplicate_ids": 0
+      },
+      "schema_details": {
+        "rows": 3,
+        "unique_ids": 0,
+        "duplicate_ids": 0,
+        "rows_missing_field": {}
+      },
+      "requested_details": {
+        "rows": 3,
+        "unique_ids": 0,
+        "duplicate_ids": 0
+      },
+      "details": {
+        "rows": 3,
+        "unique_ids": 0,
+        "duplicate_ids": 0
+      },
+      "graph_check": {
+        "verdict": "clean",
+        "failed": [],
+        "hold": false,
+        "agrees": true,
+        "version": 3,
+        "attempts": 0
+      }
     }
   ],
   "blocklist": {
@@ -794,6 +1002,6 @@
       "at": "2026-12-05T18:26:09.506Z"
     }
   },
-  "kpass_calls": 6,
+  "kpass_calls": 7,
   "payment_rail": "kpass"
 }

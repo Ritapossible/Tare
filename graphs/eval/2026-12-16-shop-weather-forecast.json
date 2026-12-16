@@ -1,0 +1,504 @@
+{
+  "at": "2026-12-16T04:57:51.574Z",
+  "words": [
+    "weather forecast"
+  ],
+  "values": {
+    "lat": "51.5074",
+    "lon": "-0.1278",
+    "days": "3"
+  },
+  "expect_count": 3,
+  "matched": 30,
+  "candidates": [
+    {
+      "id": "240cf0b2c12dab321b467bae",
+      "host": "vibesprings.net",
+      "origin": "https://vibesprings.net",
+      "catalog": {
+        "rank": 1,
+        "job": "get daily weather forecast for a city",
+        "summary": "Any city or location worldwide, up to 16 days ahead: daily weather forecast. Listed as returning high and low temperatures, chance of rain, total rainfall, wind speed, max UV index and weather condition codes.",
+        "price_usd": 0.002,
+        "state": "works",
+        "state_date": "2026-10-20",
+        "example": true
+      },
+      "url": null,
+      "status": "skipped",
+      "why": "the seller needs \"location\", which you did not give",
+      "units": null,
+      "offer": null,
+      "offer_check": null,
+      "advertised": null,
+      "claims": null,
+      "read_notes": [],
+      "graph_runs": [],
+      "notes": [],
+      "record": {
+        "buys": 0,
+        "clean": 0,
+        "disputes": 0,
+        "held": null
+      }
+    },
+    {
+      "id": "3995283c8682473b1f809c36",
+      "host": "x402.tbs-digital.com",
+      "origin": "https://x402.tbs-digital.com",
+      "catalog": {
+        "rank": 2,
+        "job": "get current weather with hourly and 7-day forecast, air quality and alerts",
+        "summary": "One call: current weather conditions plus 24h hourly and 7-day daily forecast, air quality, solar radiation and severe-weather alerts.",
+        "price_usd": 0.001,
+        "state": "works",
+        "state_date": "2026-10-20",
+        "example": true
+      },
+      "url": null,
+      "status": "skipped",
+      "why": "the seller needs \"city\", which you did not give",
+      "units": null,
+      "offer": null,
+      "offer_check": null,
+      "advertised": null,
+      "claims": null,
+      "read_notes": [],
+      "graph_runs": [],
+      "notes": [],
+      "record": {
+        "buys": 0,
+        "clean": 0,
+        "disputes": 0,
+        "held": null
+      }
+    },
+    {
+      "id": "8146448c5850abe014675e6c",
+      "host": "stabletravel.dev",
+      "origin": "https://stabletravel.dev",
+      "catalog": {
+        "rank": 3,
+        "job": "get TAF weather forecast for an airport",
+        "summary": "Returns the TAF weather forecast for one airport, decoded and raw, with optional time, nearby weather and temperature units.",
+        "price_usd": 0.004,
+        "state": "works",
+        "state_date": "2026-10-07",
+        "example": true
+      },
+      "url": "https://stabletravel.dev/api/flightaware/airports/KJFK/weather/forecast",
+      "status": "skipped",
+      "why": "does not take lat, lon, days, so it would not answer your order",
+      "units": null,
+      "offer": null,
+      "offer_check": null,
+      "advertised": null,
+      "claims": null,
+      "read_notes": [],
+      "graph_runs": [],
+      "notes": [],
+      "record": {
+        "buys": 0,
+        "clean": 0,
+        "disputes": 0,
+        "held": null
+      }
+    },
+    {
+      "id": "d53271fe0afeff9fa6d78cdd",
+      "host": "agent402.tools",
+      "origin": "https://agent402.tools",
+      "catalog": {
+        "rank": 4,
+        "job": "get multi-period weather forecast for a US location",
+        "summary": "Multi-period US weather forecast from NWS (api.weather.gov) for a latitude and longitude: temperature, wind and conditions per period. US only.",
+        "price_usd": 0.001,
+        "state": "works",
+        "state_date": "2026-10-07",
+        "example": true
+      },
+      "url": "https://agent402.tools/api/weather-forecast?lat=51.5074&lon=-0.1278",
+      "status": "skipped",
+      "why": "does not take days, so it would not answer your order",
+      "units": null,
+      "offer": null,
+      "offer_check": null,
+      "advertised": null,
+      "claims": null,
+      "read_notes": [],
+      "graph_runs": [],
+      "notes": [],
+      "record": {
+        "buys": 0,
+        "clean": 0,
+        "disputes": 0,
+        "held": null
+      }
+    },
+    {
+      "id": "3d9694810dd754fd758e3ed9",
+      "host": "api.sitecheck-api.workers.dev",
+      "origin": "https://api.sitecheck-api.workers.dev",
+      "catalog": {
+        "rank": 5,
+        "job": "get weather forecast for a place or coordinate",
+        "summary": "Weather for a place or a coordinate from MET Norway: current conditions, the next 48 hours and 7 days. Each hour and day comes with temperature, precipitation, wind and a weather symbol.",
+        "price_usd": 0.001,
+        "state": "works",
+        "state_date": "2026-10-16",
+        "example": true
+      },
+      "url": "https://api.sitecheck-api.workers.dev/api/weather?lat=51.5074&lon=-0.1278",
+      "status": "skipped",
+      "why": "does not take days, so it would not answer your order",
+      "units": null,
+      "offer": null,
+      "offer_check": null,
+      "advertised": null,
+      "claims": null,
+      "read_notes": [],
+      "graph_runs": [],
+      "notes": [],
+      "record": {
+        "buys": 0,
+        "clean": 0,
+        "disputes": 0,
+        "held": null
+      }
+    },
+    {
+      "id": "35bc07aff5ca5953c0134e4d",
+      "host": "keyronne.com",
+      "origin": "https://keyronne.com",
+      "catalog": {
+        "rank": 6,
+        "job": "get current weather and hourly and daily forecast for anywhere on Earth",
+        "summary": "MET Norway data, anywhere on Earth by major city name or lat/lon: current weather conditions plus hourly and daily forecasts. Covers temperature, wind, humidity, pressure, cloud cover, condition codes and precipitation, with up to 90 hourly and 10 daily entries.",
+        "price_usd": 0.005,
+        "state": "untested",
+        "state_date": null,
+        "example": false
+      },
+      "url": null,
+      "status": "skipped",
+      "why": "Kite's catalog lists it as untested",
+      "units": null,
+      "offer": null,
+      "offer_check": null,
+      "advertised": null,
+      "claims": null,
+      "read_notes": [],
+      "graph_runs": [],
+      "notes": [],
+      "record": {
+        "buys": 0,
+        "clean": 0,
+        "disputes": 0,
+        "held": null
+      }
+    },
+    {
+      "id": "373d9a1850815acf590acc3d",
+      "host": "store.agentexchange.work",
+      "origin": "https://store.agentexchange.work",
+      "catalog": {
+        "rank": 7,
+        "job": "get weather forecast for a latitude and longitude",
+        "summary": "Global weather forecasts aggregated from open meteorological data, for a latitude and longitude. Listed for supply-chain routing, event planning and agriculture commodity prediction.",
+        "price_usd": 0.01,
+        "state": "works",
+        "state_date": "2026-10-20",
+        "example": true
+      },
+      "url": "https://store.agentexchange.work/weather/forecast",
+      "status": "skipped",
+      "why": "does not take lat, lon, days, so it would not answer your order",
+      "units": null,
+      "offer": null,
+      "offer_check": null,
+      "advertised": null,
+      "claims": null,
+      "read_notes": [],
+      "graph_runs": [],
+      "notes": [],
+      "record": {
+        "buys": 0,
+        "clean": 0,
+        "disputes": 0,
+        "held": null
+      }
+    },
+    {
+      "id": "ad8e0ba8a4e0f47b08804965",
+      "host": "api.kadec0.xyz",
+      "origin": "https://api.kadec0.xyz",
+      "catalog": {
+        "rank": 8,
+        "job": "get weather forecast and air quality for a coordinate",
+        "summary": "Gives current weather, up to 16-day daily forecast and air quality (AQI, PM2.5, PM10, ozone) for a latitude and longitude anywhere.",
+        "price_usd": 0.005,
+        "state": "works",
+        "state_date": "2026-10-13",
+        "example": true
+      },
+      "url": "https://api.kadec0.xyz/v1/weather?lat=51.5074",
+      "status": "skipped",
+      "why": "does not take lon, days, so it would not answer your order",
+      "units": null,
+      "offer": null,
+      "offer_check": null,
+      "advertised": null,
+      "claims": null,
+      "read_notes": [],
+      "graph_runs": [],
+      "notes": [],
+      "record": {
+        "buys": 0,
+        "clean": 0,
+        "disputes": 0,
+        "held": null
+      }
+    },
+    {
+      "id": "d9b9178342af08dc90aa5aa1",
+      "host": "x402.payperbyte.io",
+      "origin": "https://x402.payperbyte.io",
+      "catalog": {
+        "rank": 9,
+        "job": "get NWS weather forecasts for five US cities",
+        "summary": "Returns NWS forecasts for five fixed US cities (NYC, LA, Chicago, Houston, Miami) as a PayPerByte feed broadcast. No inputs; other cities not covered.",
+        "price_usd": 0.005,
+        "state": "works",
+        "state_date": "2026-10-06",
+        "example": true
+      },
+      "url": "https://x402.payperbyte.io/feeds/weather",
+      "status": "skipped",
+      "why": "does not take lat, lon, days, so it would not answer your order",
+      "units": null,
+      "offer": null,
+      "offer_check": null,
+      "advertised": null,
+      "claims": null,
+      "read_notes": [],
+      "graph_runs": [],
+      "notes": [],
+      "record": {
+        "buys": 0,
+        "clean": 0,
+        "disputes": 0,
+        "held": null
+      }
+    },
+    {
+      "id": "541af7ed59f02550eefe8332",
+      "host": "x402.ottoai.services",
+      "origin": "https://x402.ottoai.services",
+      "catalog": {
+        "rank": 10,
+        "job": "get current weather and 5-day forecast for a location",
+        "summary": "Live weather for a city or lat,lon anywhere: current temperature, feels-like, humidity, wind, sky, plus a 5-day forecast with precipitation probability.",
+        "price_usd": 0.002,
+        "state": "works",
+        "state_date": "2026-10-07",
+        "example": true
+      },
+      "url": null,
+      "status": "skipped",
+      "why": "the seller needs \"location\", which you did not give",
+      "units": null,
+      "offer": null,
+      "offer_check": null,
+      "advertised": null,
+      "claims": null,
+      "read_notes": [],
+      "graph_runs": [],
+      "notes": [],
+      "record": {
+        "buys": 0,
+        "clean": 0,
+        "disputes": 0,
+        "held": null
+      }
+    },
+    {
+      "id": "c348379470a9f8fea763f9c8",
+      "host": "weather.hugen.tokyo",
+      "origin": "https://weather.hugen.tokyo",
+      "catalog": {
+        "rank": 11,
+        "job": "get daily weather forecast for a city or coordinates, 1 to 7 days",
+        "summary": "Returns a 1 to 7 day daily forecast for a city name or lat/lon: max/min temperature, precipitation amount and probability, peak wind.",
+        "price_usd": 0.01,
+        "state": "works",
+        "state_date": "2026-10-08",
+        "example": true
+      },
+      "url": "https://weather.hugen.tokyo/weather/forecast?lat=51.5074&lon=-0.1278&days=3",
+      "status": "ranked",
+      "why": null,
+      "units": "10000",
+      "offer": {
+        "pay": true,
+        "units": "10000",
+        "usd": 0.01
+      },
+      "offer_check": {
+        "pay": true,
+        "units": "10000",
+        "reasons": [],
+        "contract_notes": [
+          "the order (3) matches the query days=3"
+        ],
+        "agrees": true,
+        "guard": "pay"
+      },
+      "advertised": "Daily weather forecast (1-7 days) by city name — max/min temperature, precipitation amount and probability, peak wind speed per day. Automatic geocoding from city name to coordinates. Structured JSON ready for immediate use in agent workflows. No API keys, no coordinate lookups, no setup needed. Accepts USDC payments on Base and Solana",
+      "claims": {
+        "claimed_count": null,
+        "unique": null,
+        "fields": null,
+        "no_nulls": null,
+        "max_age_hours": null
+      },
+      "read_notes": [
+        "claims dropped, not in the seller's text: fields"
+      ],
+      "graph_runs": [
+        {
+          "graph": "tare-check-offer",
+          "graph_id": "gr_591104f7d6af9324",
+          "run_id": "7a244062-f16d-4dab-bc90-0e7eff6d068e",
+          "ms": 694,
+          "tokens": {
+            "input": 2237,
+            "output": 36,
+            "reasoning": 0
+          },
+          "path": "pay"
+        },
+        {
+          "graph": "tare-read-claims",
+          "graph_id": "gr_52b765a72a3180bf",
+          "run_id": "09eb1990-3de1-44fd-a6c2-9de787d3f7e2",
+          "ms": 6711,
+          "tokens": {
+            "input": 7725,
+            "output": 774,
+            "reasoning": 634
+          },
+          "path": "read+window"
+        }
+      ],
+      "notes": [],
+      "record": {
+        "buys": 4,
+        "clean": 4,
+        "disputes": 0,
+        "held": null
+      },
+      "place": 1
+    },
+    {
+      "id": "df51a4d9ab9bf90534f3bbf9",
+      "host": "stabletravel.dev",
+      "origin": "https://stabletravel.dev",
+      "catalog": {
+        "rank": 12,
+        "job": "get TAF forecast for New Chitose airport (CTS) only",
+        "summary": "TAF weather forecast for New Chitose airport (CTS) only: the airport is fixed in the call address and cannot be changed. Takes an optional temperature_units setting.",
+        "price_usd": 0.004,
+        "state": "works",
+        "state_date": "2026-10-20",
+        "example": true
+      },
+      "url": "https://stabletravel.dev/api/flightaware/airports/CTS/weather/forecast",
+      "status": "skipped",
+      "why": "does not take lat, lon, days, so it would not answer your order",
+      "units": null,
+      "offer": null,
+      "offer_check": null,
+      "advertised": null,
+      "claims": null,
+      "read_notes": [],
+      "graph_runs": [],
+      "notes": [],
+      "record": {
+        "buys": 0,
+        "clean": 0,
+        "disputes": 0,
+        "held": null
+      }
+    },
+    {
+      "id": "9358b12c77ea23d27d7cfc35",
+      "host": "stabletravel.dev",
+      "origin": "https://stabletravel.dev",
+      "catalog": {
+        "rank": 13,
+        "job": "get TAF forecast for Dallas Fort Worth airport (KDFW) only",
+        "summary": "TAF weather forecast for Dallas Fort Worth airport (KDFW) only: the airport is fixed in the call address and cannot be changed. Takes an optional temperature_units setting.",
+        "price_usd": 0.004,
+        "state": "works",
+        "state_date": "2026-10-20",
+        "example": true
+      },
+      "url": "https://stabletravel.dev/api/flightaware/airports/KDFW/weather/forecast",
+      "status": "skipped",
+      "why": "does not take lat, lon, days, so it would not answer your order",
+      "units": null,
+      "offer": null,
+      "offer_check": null,
+      "advertised": null,
+      "claims": null,
+      "read_notes": [],
+      "graph_runs": [],
+      "notes": [],
+      "record": {
+        "buys": 0,
+        "clean": 0,
+        "disputes": 0,
+        "held": null
+      }
+    },
+    {
+      "id": "3263aba848b4ea3b09763ae3",
+      "host": "stabletravel.dev",
+      "origin": "https://stabletravel.dev",
+      "catalog": {
+        "rank": 14,
+        "job": "get TAF forecast for New York JFK airport (KJFK) only",
+        "summary": "TAF weather forecast for New York JFK airport (KJFK) only: the airport is fixed in the call address and cannot be changed. Takes an optional temperature_units setting.",
+        "price_usd": 0.004,
+        "state": "works",
+        "state_date": "2026-10-20",
+        "example": true
+      },
+      "url": "https://stabletravel.dev/api/flightaware/airports/KJFK/weather/forecast",
+      "status": "skipped",
+      "why": "does not take lat, lon, days, so it would not answer your order",
+      "units": null,
+      "offer": null,
+      "offer_check": null,
+      "advertised": null,
+      "claims": null,
+      "read_notes": [],
+      "graph_runs": [],
+      "notes": [],
+      "record": {
+        "buys": 0,
+        "clean": 0,
+        "disputes": 0,
+        "held": null
+      }
+    }
+  ],
+  "ranked": 1,
+  "best": {
+    "id": "c348379470a9f8fea763f9c8",
+    "host": "weather.hugen.tokyo",
+    "url": "https://weather.hugen.tokyo/weather/forecast?lat=51.5074&lon=-0.1278&days=3",
+    "usd": 0.01
+  },
+  "graph_runs": 2
+}

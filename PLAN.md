@@ -199,7 +199,7 @@ claim form at month end. From the Duet and Drawwell comparison (11 Dec):
 - [x] Re-render the video with the 8-node card — done 11 Dec (2:11): rebuilt whole, the landing card number fixed (it still said 6) and the receipt scene moved to the 11 Dec Tokyo buy with all three graph runs
 - [x] December feature: **shop around in Kite's catalog** (`scripts/shop.mjs`, `src/catalog.js`, `src/shop.js`, 17 tests);
       live runs saved in `graphs/eval/2026-12-15-shop-*.json`, no payment (15 Dec)
-- [ ] 🧑 A passkey-approved session, then one `shop.mjs … --buy` on mainnet
+- [x] 🧑 A passkey-approved session, then one `shop.mjs … --buy` on mainnet — done 16 Dec: London 3-day forecast from weather.hugen.tokyo, clean, $0.01 on Base (block 71,033,507)
 - [ ] 🧑 X progress post every 2 weeks; December claim form at month end
 - [x] `restore_store.mjs`: rebuild the receipt store from the published site on a fresh machine (round trip identical, 11 Dec)
 - [x] 🧑 More mainnet buys with all three graphs: steps in `docs/MAINNET_BUYS.md` (owner approves each session with a passkey; new publisher key created 11 Dec) — done 11 Dec: Lagos 1, London 5, Tokyo 7, all clean, hashes in `docs/MAINNET_BUYS.md`

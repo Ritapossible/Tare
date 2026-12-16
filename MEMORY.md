@@ -528,3 +528,9 @@ Anyone (human or agent) picking this up should read this file and `SPEC.md` firs
   city. Earlier the same day, two weather sellers' 402s asked more than their listing ($0.002 vs $0.001,
   $0.01 vs $0.005). First draft let a seller that ignores your value answer for the catalog example's city, and
   mixed example values with yours; both fixed (skip; send only your values) and tested.
+- 16 Dec 2026: **First shop-and-buy on mainnet.** Owner approved a separate Passport session ($0.02 a call, $0.02 in
+  all, 1 hour) on the fifth link: the first four expired because each link reached the owner only after Claude's
+  10-minute wait inside the same reply. Fix: send the link, end the reply, check status when the owner says done.
+  `--top 8` missed weather.hugen.tokyo (catalog rank 11), so `--top 14`. Bought London lat/lon days=3: clean,
+  3 graph runs (offer pay = guard, read+window, verify clean), tx 0x8314363045dc47798efcaf863c0c956ee7d8b0250f55193c2f7b9162f0b21323,
+  block 71,033,507, 10000 units USDC to the seller's payTo, receipt rcpt_de753f2b-f491-471d-aed2-3d05ff26aa31. Published.

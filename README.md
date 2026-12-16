@@ -153,6 +153,15 @@ Measured live on 15 Dec, no payment ([`graphs/eval/`](graphs/eval/)):
 | `exchange rate`, catalog examples | 10 | 7 (best: $0.001) | over the $0.02 cap (1); a payment option on another chain that is not native USDC: Arc, Algorand (2) | 17, every offer check agrees with the guard |
 | `weather forecast`, London by lat/lon | 12 | 1 (weather.hugen.tokyo, 4 clean buys on record) | needs a city or place name, or does not take lat/lon (8); a payment option on another chain (2); untested in Kite's catalog (1) | 4, all agree |
 
+**Then it bought, on mainnet (16 Dec).** `shop.mjs weather forecast --set lat=51.5074 --set lon=-0.1278
+--set days=3 --expect-count 3 --top 14 --buy`, in a new session the owner approved with a passkey
+($0.02 a call, $0.02 in all): 14 sellers looked at, 1 passed every check, weather.hugen.tokyo at $0.01.
+Clean: 3 records, every schema field, the offer graph said pay like the guard, the verify graph agreed.
+Settled on Base: [`0x8314363045dc47798efcaf863c0c956ee7d8b0250f55193c2f7b9162f0b21323`](https://basescan.org/tx/0x8314363045dc47798efcaf863c0c956ee7d8b0250f55193c2f7b9162f0b21323)
+(block 71,033,507, 0.01 USDC). The receipt carries the "Chosen from Kite's catalog" card
+([screenshot](docs/screenshots/16-receipt-shop-london-mainnet.png); run saved in
+[`graphs/eval/2026-12-16-shop-weather-forecast.json`](graphs/eval/2026-12-16-shop-weather-forecast.json)).
+
 Earlier runs the same day also caught two weather sellers whose 402 asked more than their catalog listing
 ($0.002 against $0.001, and $0.01 against $0.005). Tests: `test/shop.test.js` (17), with a fake catalog,
 fake 402s and fake graphs.
