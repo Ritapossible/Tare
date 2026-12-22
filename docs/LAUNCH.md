@@ -1,5 +1,27 @@
 # Launch drafts
 
+## Builder Rewards X post (Kite × SERV, 22 Dec 2026; tags @GoKiteAI and @openservai)
+
+Attach `docs/screenshots/x-post-receipt.png` first, then `docs/screenshots/x-post-graph.png` (the SERV Graph screenshot the rules require).
+
+> Tare update for the Kite × SERV Builder Rewards
+>
+> Tare used to need you to name the seller. Now it finds the best one in Kite's catalog, pays it, and still verifies every delivery.
+>
+> I asked for a 3-day London forecast. Tare searched @GoKiteAI's paid-service catalog, read 14 sellers' x402 prices without paying, and its code skipped 13: they needed a city or place name, didn't take coordinates or days, or were untested.
+>
+> One passed every check. Tare paid it $0.01 USDC on Base through a Kite Passport session I approved with my passkey. The delivery was verified clean: 3 days, every promised field.
+>
+> Payment: basescan.org/tx/0x8314363045dc47798efcaf863c0c956ee7d8b0250f55193c2f7b9162f0b21323
+>
+> .@openservai SERV graphs checked the offer, read the seller's claims and verified the delivery. All three agreed with Tare's code.
+>
+> They never choose; code ranks, cheapest first, then the best record.
+>
+> Stack: Node 22, Kite Passport + catalog, SERV Graph Sharding (3 graphs), x402 on Base.
+>
+> Repo: github.com/Ritapossible/Tare
+
 ## Expansion Round X thread (Graph Sharding; tags @openservai)
 
 Rules (openserv.ai/hackathon-2-expansion-round, read 8 Dec 2026): eligible = Hackathon 02 submitters;

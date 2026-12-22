@@ -128,6 +128,19 @@ the receipt, and code checks the branch too (a clean delivery must take `clean`)
 - Run ids and per-case results are in `graphs/eval/` and `graphs/README.md`. The `explain+retry`
   branch has not been taken live yet (every explanation passed on the first try); unit tests cover it.
 
+## Shop around in Kite's catalog (Builder Rewards, 15–16 Dec)
+
+Tare no longer needs to be given a seller. `scripts/shop.mjs` searches Kite's paid-service catalog with
+Kite's `ksearch` CLI, reads every candidate's 402 offer without paying, and Tare's code skips any seller it
+holds, any endpoint Kite lists as untested or broken, any seller that cannot answer the order as given, any
+offer the payment guard refuses, and any 402 asking more than the catalog lists. The rest are ranked in code:
+cheapest first, then more clean buys on Tare's record. The offer graph checks every offer and the read graph
+reads each ranked seller's own description; neither chooses, and no catalog text goes to SERV.
+
+On 16 Dec it bought: a 3-day London forecast by coordinates. 14 sellers looked at, one passed every check
+(`weather.hugen.tokyo`, $0.01). Clean delivery, all three graphs agreeing with code, settled on Base in
+block 71,033,507 (`0x8314363045dc47798efcaf863c0c956ee7d8b0250f55193c2f7b9162f0b21323`). The receipt records how the seller was chosen.
+
 ## The first mainnet buy
 
 On 6 Dec 2026 Tare bought a 3-day Tokyo forecast from `weather.hugen.tokyo`, a seller in Kite's

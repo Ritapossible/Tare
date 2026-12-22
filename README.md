@@ -14,7 +14,7 @@ stops buying from it.
 - **Demo video (first round):** https://x.com/RitaCryptoTips/status/2120768705210532348 (1:50, voice-over and subtitles)
 - **Built for:** SERV Hackathon 02, Kite track, and the Expansion Round (SERV Graph Sharding)
 - **Networks:** Kite testnet by default. Base mainnet only through a Kite Passport session the owner
-  approves with a passkey, at most $0.02 per call (four mainnet buys below).
+  approves with a passkey, at most $0.02 per call (five mainnet buys below; in the latest, Tare chose the seller from Kite's catalog).
 
 > Pay per record? Then someone has to count the records.
 

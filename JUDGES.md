@@ -59,8 +59,9 @@ and open their run ids in the console's Runs panel.
 - **The verify graph's retry branch, live.** It runs only when code rejects the first explanation.
   21 hard live disputes (the 9 in claim 18, plus 12 earlier exploratory runs) were all explained correctly first time, and the branch cannot be forced
   without changing the graph. Unit tests cover it.
-- **Many real purchases.** Four mainnet buys, all $0.01 weather forecasts from one seller in Kite's
-  catalog, all clean ([README](README.md#three-more-mainnet-buys-all-three-graphs-on-11-dec-2026)).
+- **Many real purchases.** Five mainnet buys, all $0.01 weather forecasts from one seller in Kite's
+  catalog, all clean ([README](README.md#three-more-mainnet-buys-all-three-graphs-on-11-dec-2026)); in the fifth,
+  Tare chose that seller itself from 14 in the catalog ([README](README.md#shop-around-in-kites-catalog-before-paying-15-dec-2026)).
   No real seller has yet been caught short on mainnet. The demo sellers A and B are Tare's own, on Kite testnet.
 - **Graphs on the hosted site.** The site shows the runs recorded on each receipt; it does not run
   graphs. The local console (`npm run app`) and the scripts above do.
