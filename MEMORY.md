@@ -535,3 +535,4 @@ Anyone (human or agent) picking this up should read this file and `SPEC.md` firs
   3 graph runs (offer pay = guard, read+window, verify clean), tx 0x8314363045dc47798efcaf863c0c956ee7d8b0250f55193c2f7b9162f0b21323,
   block 71,033,507, 10000 units USDC to the seller's payTo, receipt rcpt_de753f2b-f491-471d-aed2-3d05ff26aa31. Published.
 - 2026-12-22 **Builder Rewards X post live** (shop around + London buy, tags @GoKiteAI @openservai, receipt and graph images): https://x.com/RitaCryptoTips/status/2135269206153150682. Owner is filling the December form (EC PR #3208; commit links).
+- 2026-12-22 **December Builder Rewards form submitted** (confirmation screen seen): EC PR #3208, 8 December code commits, the 22 Dec and 12 Dec X posts, Best Improvement write-up on shop around. Review 1–5 Jan; rewards and winners by 10 Jan.
