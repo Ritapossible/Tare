@@ -11,6 +11,7 @@ stops buying from it.
 
 - **Live site:** https://tare-agent.vercel.app (the published run, read-only)
 - **Demo video (Graph Sharding, 2:11):** [full quality, 1080p](https://tare-agent.vercel.app/video/tare-graph-sharding.mp4) · [on X](https://x.com/RitaCryptoTips/status/2131639940853248321)
+- **Builder Rewards update (shop around, 22 Dec):** [on X](https://x.com/RitaCryptoTips/status/2135269206153150682)
 - **Demo video (first round):** https://x.com/RitaCryptoTips/status/2120768705210532348 (1:50, voice-over and subtitles)
 - **Built for:** SERV Hackathon 02, Kite track, and the Expansion Round (SERV Graph Sharding)
 - **Networks:** Kite testnet by default. Base mainnet only through a Kite Passport session the owner
@@ -161,6 +162,8 @@ Settled on Base: [`0x8314363045dc47798efcaf863c0c956ee7d8b0250f55193c2f7b9162f0b
 (block 71,033,507, 0.01 USDC). The receipt carries the "Chosen from Kite's catalog" card
 ([screenshot](docs/screenshots/16-receipt-shop-london-mainnet.png); run saved in
 [`graphs/eval/2026-12-16-shop-weather-forecast.json`](graphs/eval/2026-12-16-shop-weather-forecast.json)).
+
+Posted on X for the Kite × SERV Builder Rewards: https://x.com/RitaCryptoTips/status/2135269206153150682.
 
 Earlier runs the same day also caught two weather sellers whose 402 asked more than their catalog listing
 ($0.002 against $0.001, and $0.01 against $0.005). Tests: `test/shop.test.js` (17), with a fake catalog,

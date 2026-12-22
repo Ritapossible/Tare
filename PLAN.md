@@ -200,7 +200,7 @@ claim form at month end. From the Duet and Drawwell comparison (11 Dec):
 - [x] December feature: **shop around in Kite's catalog** (`scripts/shop.mjs`, `src/catalog.js`, `src/shop.js`, 17 tests);
       live runs saved in `graphs/eval/2026-12-15-shop-*.json`, no payment (15 Dec)
 - [x] 🧑 A passkey-approved session, then one `shop.mjs … --buy` on mainnet — done 16 Dec: London 3-day forecast from weather.hugen.tokyo, clean, $0.01 on Base (block 71,033,507)
-- [ ] 🧑 X progress post every 2 weeks (draft for 22 Dec in `docs/LAUNCH.md`); December form is open (OpenServ email, 21 Dec)
+- [ ] 🧑 X progress post every 2 weeks (22 Dec post live: https://x.com/RitaCryptoTips/status/2135269206153150682; next by about 5 Jan); December form is open (OpenServ email, 21 Dec)
 - [x] `restore_store.mjs`: rebuild the receipt store from the published site on a fresh machine (round trip identical, 11 Dec)
 - [x] 🧑 More mainnet buys with all three graphs: steps in `docs/MAINNET_BUYS.md` (owner approves each session with a passkey; new publisher key created 11 Dec) — done 11 Dec: Lagos 1, London 5, Tokyo 7, all clean, hashes in `docs/MAINNET_BUYS.md`
 

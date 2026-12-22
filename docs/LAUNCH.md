@@ -2,6 +2,8 @@
 
 ## Builder Rewards X post (Kite × SERV, 22 Dec 2026; tags @GoKiteAI and @openservai)
 
+Live: https://x.com/RitaCryptoTips/status/2135269206153150682
+
 Attach `docs/screenshots/x-post-receipt.png` first, then `docs/screenshots/x-post-graph.png` (the SERV Graph screenshot the rules require).
 
 > Tare update for the Kite × SERV Builder Rewards
